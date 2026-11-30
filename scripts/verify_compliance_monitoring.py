@@ -92,6 +92,21 @@ def main():
         check("点击模块内数量单元格可跳转到详情页",
               page.url.endswith("report-compliance-monitoring.html"), page.url)
 
+        # ---------- 2d. 业务完整性校验表：已移除两项 ----------
+        # 注意：上一步点击后已跳到新详情页，需先回到合规报告详情页
+        page.goto(f"{BASE}/pages/report-compliance-detail.html", wait_until="networkidle")
+        page.wait_for_timeout(800)
+        tbl_txt = page.locator(".integrity-table").inner_text()
+        check("业务完整性校验表不含「赎货总额」", "赎货总额" not in tbl_txt)
+        check("业务完整性校验表不含「还款总额」", "还款总额" not in tbl_txt)
+        check("业务完整性校验表仍含「已付款（元）」", "已付款（元）" in tbl_txt)
+        check("业务完整性校验表仍含「回款情况」", "回款情况" in tbl_txt)
+        check("业务完整性校验表仍含「回款总额」", "回款总额" in tbl_txt)
+        up_span = page.evaluate(
+            "() => { const td = document.querySelector('.integrity-table td.module-cell.pay-up');"
+            " return td ? td.getAttribute('rowspan') : ''; }")
+        check("「上游资金流」分组 rowspan = 2", up_span == "2", f"实际 {up_span!r}")
+
         # ---------- 3. 新详情页内容 ----------
         page.goto(f"{BASE}/pages/report-compliance-monitoring.html", wait_until="networkidle")
         page.wait_for_timeout(900)
