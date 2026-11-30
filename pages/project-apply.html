@@ -775,7 +775,7 @@
             <div class="apply-survey-banner-icon">📋</div>
             <div class="apply-survey-banner-body">
               <div class="apply-survey-banner-title">企业合规调查 · 生成风控提醒</div>
-              <div class="apply-survey-banner-desc" id="applySurveyBannerText">针对 11 项合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果</div>
+              <div class="apply-survey-banner-desc" id="applySurveyBannerText">针对 10 项合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果</div>
             </div>
             <button type="button" class="apply-survey-banner-btn" id="applySurveyBannerBtn" onclick="openApplyComplianceSurveyDialog()">
               <span class="apply-survey-btn-label">开始填写</span>
@@ -2896,7 +2896,7 @@
     // ===== v1.7.99.281 合规问卷：步骤1 提交后自动弹出，提交后切到步骤2 =====
     // 简化版：当前企业固定为 A（apply 第一个关联企业），完整 COMPANIES + 风险表格在 v1.7.99.282 步骤2 重做后回写
     var applyCurrentCompanyId = 'A';
-    var applySurveyAnswers = {};   // { A: {q1:'yes',q2:'no',...}, ... }
+    var applySurveyAnswers = {};   // { A: {q1:'yes',q3:'no',...}, ... }
     var applySurveyHasRun = {};    // { A: true, ... }
     var applySurveyRiskCount = {}; // { A: 5, ... } 问卷生成的风险数（用于 banner 显示）
 
@@ -3110,22 +3110,20 @@
       var questions = [
         // Q1：用户新增"对应上下游企业是否将开展单笔>500万大额贸易"
         { id: 'q1',  num: 1,  title: '本次与 ' + c.name + ' 是否将开展单笔>500万的大额贸易？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q1  || '' },
-        // Q2：原"无历史业务记录+新增品类"合并 → 改为"无员工工资、个税记录"
-        { id: 'q2',  num: 2,  title: c.name + ' 是否无员工工资、个税记录？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q2  || '' },
         // Q3：原"超范围经营" → 改为"一址多企 ≥5"
-        { id: 'q3',  num: 3,  title: '存在与 ' + c.name + ' 的注册地址相同的企业 ≥5 家？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q3  || '' },
+        { id: 'q3',  num: 2,  title: '存在与 ' + c.name + ' 的注册地址相同的企业 ≥5 家？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q3  || '' },
         // Q4：原"无历史业务+新增品类" → 改为"集团禁止开展业务范围"
-        { id: 'q4',  num: 4,  title: '本次与 ' + c.name + ' 开展业务品类是否属于集团公司禁止开展的业务范围？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q4  || '' },
+        { id: 'q4',  num: 3,  title: '本次与 ' + c.name + ' 开展业务品类是否属于集团公司禁止开展的业务范围？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q4  || '' },
         // Q5：原"仓储业务+协议" → 改为"清晰的供应链业务方向和模式"
-        { id: 'q5',  num: 5,  title: c.name + ' 公司是否具有清晰的供应链业务方向和模式？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q5  || '' },
+        { id: 'q5',  num: 4,  title: c.name + ' 公司是否具有清晰的供应链业务方向和模式？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q5  || '' },
         // Q6：原"上下游贸易类企业" → 改为"控制与集团主业关联度较低的业务规模"
-        { id: 'q6',  num: 6,  title: c.name + ' 是否控制与集团主业关联度较低的业务规模？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q6  || '' },
+        { id: 'q6',  num: 5,  title: c.name + ' 是否控制与集团主业关联度较低的业务规模？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q6  || '' },
         // Q7：原"上下游贸易类企业" → 改为"为另一方贸易合同提供连带责任担保"
-        { id: 'q7',  num: 7,  title: c.name + ' 是否为另一方贸易合同提供连带责任担保？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q7  || '' },
+        { id: 'q7',  num: 6,  title: c.name + ' 是否为另一方贸易合同提供连带责任担保？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q7  || '' },
         // Q8：保留"是否涉及品牌类商品" + 8.1 条件子项
-        { id: 'q8',  num: 8,  title: '本次与 ' + c.name + ' 的贸易是否涉及品牌类商品？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q8  || '' },
+        { id: 'q8',  num: 7,  title: '本次与 ' + c.name + ' 的贸易是否涉及品牌类商品？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q8  || '' },
         {
-          id: 'q8a', num: '8.1', title: '是否有正规授权书或授权已过期？', options: [], defaultV: answers.q8a || '',
+          id: 'q8a', num: '7.1', title: '是否有正规授权书或授权已过期？', options: [], defaultV: answers.q8a || '',
           conditional: function(state) {
             return '<div class="survey-q-extra" id="apply_q8a_extra" style="' + (state.q8 === 'yes' ? '' : 'display:none') + '">'
               + '<label style="margin-top:0;">基于上方「是否涉及品牌类商品？」展开</label>'
@@ -3136,11 +3134,11 @@
           }
         },
         // Q9：原"上下游贸易类企业" → 改为"贸易类企业占比超过 80%"
-        { id: 'q9',  num: 9,  title: c.name + ' 的合作客户中，贸易类企业占比超过 80%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q9  || '' },
+        { id: 'q9',  num: 8,  title: c.name + ' 的合作客户中，贸易类企业占比超过 80%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q9  || '' },
         // Q10：保留"前五大客户变动频繁"
-        { id: 'q10', num: 10, title: c.name + ' 的前五大客户变动频繁，连续三个月变动率＞50%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q10 || '' },
+        { id: 'q10', num: 9,  title: c.name + ' 的前五大客户变动频繁，连续三个月变动率＞50%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q10 || '' },
         // Q11：新增"是否具备固定物流合作、运输资质与稳定运力"（经营行为类，补充之前问卷缺失项）
-        { id: 'q11', num: 11, title: '本次与 ' + c.name + ' 是否具备固定物流合作、运输资质与稳定运力？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q11 || '' }
+        { id: 'q11', num: 10, title: '本次与 ' + c.name + ' 是否具备固定物流合作、运输资质与稳定运力？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q11 || '' }
       ];
 
       var questionsHtml = questions.map(function(q) {
@@ -3195,14 +3193,14 @@
         +          APPLY_PROJECT_DOWNSTREAM.map(function(n) { return '<span style="display: inline-block; padding: 1px 7px; background: rgba(16, 185, 129, 0.1); color: #047857; border-radius: 10px; font-size: 11px;">↓ ' + n + '</span>'; }).join('')
         +        '</span>'
         +      '</div>'
-        +      '<div style="margin-top: 4px; color: var(--text-tertiary); font-size: 11px;">请如实填写以下 11 项企业级合规考察项。系统会根据每家企业的答案自动在「企业尽调报告」企业风险扫描结果中生成对应风险条目。</div>'
+        +      '<div style="margin-top: 4px; color: var(--text-tertiary); font-size: 11px;">请如实填写以下 10 项企业级合规考察项。系统会根据每家企业的答案自动在「企业尽调报告」企业风险扫描结果中生成对应风险条目。</div>'
         +    '</div>'
         +    '<div id="applySurveyQuestionsBody">'
         +    questionsHtml
         +    '</div>'
         + '  </div>'
         + '  <div class="modal-footer">'
-        +    '<span style="font-size: 12px; color: var(--text-tertiary);"><span id="applySurveyProgress">0</span> / 11 已答（按当前企业统计）</span>'
+        +    '<span style="font-size: 12px; color: var(--text-tertiary);"><span id="applySurveyProgress">0</span> / 10 已答（按当前企业统计）</span>'
         +    '<div class="spacer"></div>'
         +    '<button type="button" class="btn btn-secondary" onclick="closeApplyComplianceSurveyDialog()">取消</button>'
         +    '<button type="button" class="btn btn-secondary" onclick="skipApplyComplianceSurvey()">暂不填写</button>'
@@ -3252,7 +3250,7 @@
     function updateApplySurveyProgress() {
       var temp = window.__applySurveyTemp || {};
       var count = 0;
-      ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q) { if (temp[q]) count++; });
+      ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q) { if (temp[q]) count++; });
       var el = document.getElementById('applySurveyProgress');
       if (el) el.textContent = count;
     }
@@ -3293,9 +3291,9 @@
     function submitApplyComplianceSurvey() {
       var temp = window.__applySurveyTemp || {};
       var answered = 0;
-      ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q) { if (temp[q]) answered++; });
+      ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q) { if (temp[q]) answered++; });
       if (answered < 11) {
-        alert('请完成全部 11 项问卷（已答 ' + answered + ' / 11）');
+        alert('请完成全部 10 项问卷（已答 ' + answered + ' / 10）');
         return;
       }
       // v1.7.99.306 替换旧 q4/q5 校验：仅保留 q8 → q8a 条件校验
@@ -3333,10 +3331,6 @@
       // Q1：本次与 [企业] 是否将开展单笔>500万的大额贸易？
       if (answers.q1 === 'yes') {
         risks.push({ tab: 'trade', name: '大额贸易风险', status: 'warn', desc: '截至 ' + c.scanTime + '，本次与 ' + c.shortName + ' 拟开展单笔金额＞500 万的大额贸易，需关注资金来源、付款方式及交易背景真实性。' });
-      }
-      // Q2：[企业] 是否无员工工资、个税记录？
-      if (answers.q2 === 'yes') {
-        risks.push({ tab: 'internal', name: '无工资个税记录', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 存在无员工工资、个税申报记录情形，可能为空壳经营或人员合规异常。', category: '主体合规类', rule: '企业是否无员工工资、个税申报记录' });
       }
       // Q3：存在与 [企业] 的注册地址相同的企业 ≥5 家？
       if (answers.q3 === 'yes') {
@@ -3391,7 +3385,7 @@
         btn.style.background = 'linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)';
         btn.style.color = '#047857';
       } else {
-        text.textContent = '针对 11 项企业级合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果';
+        text.textContent = '针对 10 项企业级合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果';
         btn.querySelector('.apply-survey-btn-label').textContent = '开始填写';
         btn.style.background = 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)';
         btn.style.color = '#fff';

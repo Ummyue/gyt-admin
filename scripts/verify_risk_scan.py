@@ -32,7 +32,6 @@ SPEC = [
     ]),
     ("空壳企业风险", [
         "成立时间＜6 个月且拟开展单笔＞500 万大额贸易",
-        "社保人数≤1 人、无工资个税记录、无水电消耗数据",
         "注册地址为虚拟/集群/托管地址、一址多企≥5 家",
         "长期零申报、非正常户、走逃失联、欠税≥3 次",
         "无实缴资本、经营范围宽泛无具体品类",
@@ -81,7 +80,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
 
     rows = panel.locator("tbody tr")
     n = rows.count()
-    check(f"{label}：主体风险共 16 项", n == 16, f"实际 {n} 项")
+    check(f"{label}：主体风险共 15 项", n == 15, f"实际 {n} 项")
 
     # ===== v1.38.7 助手：按 rowspan 语义还原每行的列文本 =====
     # 合并单元格覆盖的行**没有**该 td → 逐行 locator 会超时；
@@ -124,7 +123,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
         ".map(t => t.getAttribute('rowspan')).join(',')")
     check(f"{label}：分类列使用 rowspan 合并（内容跨行）", spans != "", f"实际 {spans!r}")
     if label == "项目详情":
-        check(f"{label}：主体风险分类合并 rowspan=4/6/5/1", spans == "4,6,5,1", f"实际 {spans}")
+        check(f"{label}：主体风险分类合并 rowspan=4/5/5/1", spans == "4,5,5,1", f"实际 {spans}")
     # 内容垂直居中
     valign = panel.evaluate(
         "(el) => { const t = el.querySelector('tbody td.risk-td-cat-merged');"
@@ -137,6 +136,21 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     bad = [x for x in sep_info.split(',') if x and x.split(':')[0] != str(int(x.split(':')[1]) + 1)]
     check(f"{label}：合并区域内横线已补回（数量=rowspan-1）", not bad,
           f"实际 {sep_info} / 不符 {bad}")
+
+    # ---- v1.42.0：服务集团主业 的检查过程已按业务口径给定 ----
+    sg_desc = panel.evaluate(
+        "(el) => { const rows = [...el.querySelectorAll('tbody tr')];"
+        " for (const r of rows) { const t = r.querySelector('td.risk-td-name');"
+        "   if (t && t.textContent.trim() === '服务集团主业') {"
+        "     const d = r.querySelector('td.risk-td-desc'); return d ? d.textContent.trim() : ''; } }"
+        " return ''; }")
+    check(f"{label}：服务集团主业 检查过程为给定说明",
+          sg_desc == "本次项目计划开展的贸易类型，符合服务集团主业的要求，为触发预警",
+          f"实际 {sg_desc!r}")
+    # 已移除的校验项不应再出现
+    all_names = " ".join(names)
+    check(f"{label}：已移除「社保人数≤1 人、无工资个税记录、无水电消耗数据」",
+          "社保人数" not in all_names)
 
     # ---- v1.38.6：风险逻辑（对应合规要求）按检查分类给固定合规要求 ----
     LOGIC = {
@@ -174,7 +188,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
         d = rows.nth(i).locator("td.risk-td-desc").inner_text().strip()
         if not d:
             desc_blanks += 1
-    check(f"{label}：未匹配到原型的检查过程留空（4 项）", desc_blanks == 4, f"实际留空 {desc_blanks} 项")
+    check(f"{label}：未匹配到原型的检查过程留空（3 项）", desc_blanks == 3, f"实际留空 {desc_blanks} 项")
     # 检查规则列不得出现无意义的兜底占位文案
     ph = 0
     for i in range(n):
@@ -416,6 +430,22 @@ def main():
         spec = page.evaluate("() => window.RISK_SCAN_SUBJECT ? "
                               "JSON.stringify(window.RISK_SCAN_SUBJECT.categories) : ''")
         check("共享清单已加载", bool(spec))
+
+        # ---- v1.42.0：企业合规调查问题 2 已去掉，题号重编 ----
+        page.goto(f"{BASE}/pages/project-detail.html", wait_until="networkidle")
+        page.wait_for_timeout(1000)
+        page.click('.step-label[data-step="2"]')
+        page.wait_for_timeout(1000)
+        srows = page.locator("#surveyReadonlyContainer .survey-readonly-table tbody tr")
+        snum = [srows.nth(i).locator("td").nth(0).inner_text().strip()
+                for i in range(srows.count())]
+        check("合规调查题目为 10 题", srows.count() == 10, f"实际 {srows.count()} 题")
+        check("合规调查题号连续 1~10",
+              snum == [str(i) for i in range(1, 11)], f"实际 {snum}")
+        stext = " ".join(srows.nth(i).locator("td").nth(1).inner_text()
+                         for i in range(srows.count()))
+        check("合规调查已去掉问题 2（无员工工资、个税记录）",
+              "无员工工资" not in stext, stext[:80])
 
         check("无 JS 错误", not errs, "; ".join(errs[:3]))
         check("无资源加载失败", not neterrs, "; ".join(neterrs[:3]))

@@ -22,14 +22,15 @@
           { name: '经营范围中无贸易、供应链管理', from: '经营范围中无贸易、供应链管理' },
           { name: '业务品类是否属于流通性强、易变现产品', from: null, aliases: ['禁止品类业务风险'] },
           { name: '企业具有清晰的供应链业务方向与模式', from: '公司具有清晰的供应链业务方向和模式', aliases: ['业务方向模糊风险'] },
-          { name: '服务集团主业', from: null, aliases: ['低关联业务规模风险'] },
+          // v1.42.0：检查过程按业务口径给定说明（覆盖源项的默认描述）
+          { name: '服务集团主业', from: null, aliases: ['低关联业务规模风险'],
+            desc: '本次项目计划开展的贸易类型，符合服务集团主业的要求，为触发预警' },
         ],
       },
       {
         label: '空壳企业风险',
         items: [
           { name: '成立时间＜6 个月且拟开展单笔＞500 万大额贸易', from: '成立时间＜6 个月', aliases: ['大额贸易风险', '拟开展单笔＞500 万大额贸易'] },
-          { name: '社保人数≤1 人、无工资个税记录、无水电消耗数据', from: '社保人数≤1 人', aliases: ['无工资个税记录'] },
           { name: '注册地址为虚拟/集群/托管地址、一址多企≥5 家', from: '注册地址为虚拟/集群/托管地址', aliases: ['一址多企 ≥5 家'] },
           { name: '长期零申报、非正常户、走逃失联、欠税≥3 次', from: null },
           { name: '无实缴资本、经营范围宽泛无具体品类', from: '无实缴资本' },
@@ -100,7 +101,8 @@
           from: hitName,
           // 未匹配到原型的检查过程 / 占位规则 → 留空
           rule: hit ? realRule(hit.rule) : '',
-          desc: hit && hit.desc ? hit.desc : '',
+          // 清单显式给出的检查过程优先于源项默认描述
+          desc: it.desc || (hit && hit.desc ? hit.desc : ''),
           status: isWarn ? 'warn' : (hit && hit.status ? hit.status : 'ok'),
           // 源项位置：改「系统诊断结论」时要写回原来的 trade / internal 条目
           srcTab: hit ? (hit.tab || '') : '',
