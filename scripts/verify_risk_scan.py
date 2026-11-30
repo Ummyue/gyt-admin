@@ -433,6 +433,7 @@ def main():
         check("共享清单已加载", bool(spec))
 
         # ---- v1.42.0：企业合规调查问题 2 已去掉，题号重编 ----
+        # ---- v1.44.0：问题 6（控制与集团主业关联度较低的业务规模）已去掉 → 11 题变 10 题 ----
         page.goto(f"{BASE}/pages/project-detail.html", wait_until="networkidle")
         page.wait_for_timeout(1000)
         page.click('.step-label[data-step="2"]')
@@ -442,18 +443,114 @@ def main():
                 for i in range(srows.count())]
         main_nums = [x for x in snum if x.isdigit()]
         sub_nums = [x for x in snum if not x.isdigit()]
-        check("合规调查主问题为 11 题", len(main_nums) == 11, f"实际 {len(main_nums)} 题")
-        check("合规调查主问题题号连续 1~11",
-              main_nums == [str(i) for i in range(1, 12)], f"实际 {main_nums}")
-        check("合规调查含 11.1 条件子项", "11.1" in sub_nums, f"实际子项 {sub_nums}")
+        check("合规调查主问题为 10 题", len(main_nums) == 10, f"实际 {len(main_nums)} 题")
+        check("合规调查主问题题号连续 1~10",
+              main_nums == [str(i) for i in range(1, 11)], f"实际 {main_nums}")
+        check("合规调查含 10.1 条件子项", "10.1" in sub_nums, f"实际子项 {sub_nums}")
         stext = " ".join(srows.nth(i).locator("td").nth(1).inner_text()
                          for i in range(srows.count()))
         check("合规调查已去掉问题 2（无员工工资、个税记录）",
               "无员工工资" not in stext, stext[:80])
         check("合规调查含新增问题「是否涉及特定种类货品贸易」",
               "涉及特定种类货品贸易" in stext, stext[:120])
-        check("合规调查含 11.1 专项存储空间及设备",
+        check("合规调查含 10.1 专项存储空间及设备",
               "专项存储空间及对应设备" in stext, stext[:120])
+        check("合规调查已去掉问题 6（控制与集团主业关联度较低的业务规模）",
+              "控制与集团主业关联度较低的业务规模" not in stext, stext[:120])
+
+        # ---- v1.44.0：q8a（显示 6.1）仅在 q8=yes 的企业下渲染 → 切到企业 B 校验 ----
+        page.select_option("#companySelect", "tielong")
+        page.wait_for_timeout(900)
+        srows2 = page.locator("#surveyReadonlyContainer .survey-readonly-table tbody tr")
+        snum2 = [srows2.nth(i).locator("td").nth(0).inner_text().strip()
+                 for i in range(srows2.count())]
+        main2 = [x for x in snum2 if x.isdigit()]
+        sub2 = [x for x in snum2 if not x.isdigit()]
+        check("合规调查（企业B）主问题题号连续 1~10",
+              main2 == [str(i) for i in range(1, 11)], f"实际 {main2}")
+        check("合规调查（企业B）含 6.1 条件子项（q8a 重编后）",
+              "6.1" in sub2, f"实际子项 {sub2}")
+        stext2 = " ".join(srows2.nth(i).locator("td").nth(1).inner_text()
+                          for i in range(srows2.count()))
+        check("合规调查（企业B）已去掉问题 6",
+              "控制与集团主业关联度较低的业务规模" not in stext2, stext2[:120])
+
+        # ---------- 申请页可交互问卷：题号 + 提交校验（v1.44.0）----------
+        page.goto(f"{BASE}/pages/project-apply.html", wait_until="networkidle")
+        page.wait_for_timeout(1200)
+        page.click('.step[data-step="2"]')
+        page.wait_for_timeout(900)
+        banner = page.locator("#applySurveyBannerText").inner_text().strip()
+        check("申请页：问卷横幅为「针对 10 项合规考察项填写问卷」",
+              "10 项" in banner and "11 项" not in banner, banner)
+        page.click("#applySurveyBannerBtn")
+        page.wait_for_timeout(900)
+
+        def _qnums():
+            return page.evaluate("""() => [...document.querySelectorAll('.survey-q-title .q-num')]
+                .map(e => e.textContent.replace(/\\.$/, '').trim())""")
+
+        anums = _qnums()
+        amain = [x for x in anums if x.isdigit()]
+        asub = [x for x in anums if not x.isdigit()]
+        check("申请页：问卷主问题题号 1~10 连续",
+              amain == [str(i) for i in range(1, 11)], f"实际 {amain}")
+        check("申请页：问卷条件子项号为 6.1 / 10.1",
+              "6.1" in asub and "10.1" in asub, f"实际 {asub}")
+        atitles = page.evaluate("""() => [...document.querySelectorAll('.survey-q-title')]
+            .map(e => e.textContent.trim())""")
+        check("申请页：问卷已去掉问题 6（控制与集团主业关联度较低的业务规模）",
+              not any("关联度较低" in t for t in atitles),
+              f"{[t for t in atitles if '关联度' in t]}")
+        check("申请页：问卷进度文案为「/ 10 已答」",
+              "/ 10 已答" in page.locator(".modal-footer").first.inner_text(),
+              page.locator(".modal-footer").first.inner_text()[:60])
+
+        # 提交校验：9 题拦截 → 补 6.1 拦截 → 补 10.1 提交成功
+        _alerts = []
+        page.on("dialog", lambda d: (_alerts.append(d.message), d.dismiss()))
+
+        def _click_q(qid, v=None):
+            page.evaluate("""([qid, v]) => {
+                const els = [...document.querySelectorAll('[data-q="' + qid + '"]')];
+                if (!els.length) return;
+                const el = v ? (els.find(e => e.dataset.v === v) || els[0]) : els[0];
+                el.click();
+            }""", [qid, v])
+
+        def _submit():
+            _alerts.clear()
+            page.evaluate("() => { const b = document.querySelector("
+                          "'#complianceSurveyModal .modal-footer .btn-primary');"
+                          " if (b) b.click(); }")
+            page.wait_for_timeout(900)
+
+        MAIN_QS = ["q1", "q3", "q4", "q5", "q7", "q8", "q9", "q10", "q11", "q12"]
+        for qid in MAIN_QS[:-1]:
+            _click_q(qid)
+        page.wait_for_timeout(300)
+        _submit()
+        check("申请页：9 题提交被拦截",
+              any("请完成全部 10 项问卷（已答 9 / 10）" in a for a in _alerts), f"{_alerts}")
+
+        _click_q("q12")
+        page.wait_for_timeout(300)
+        _submit()
+        check("申请页：6.1 未答被拦截且提示 6.1",
+              any("请回答 6.1 品牌授权情况" in a for a in _alerts), f"{_alerts}")
+
+        _click_q("applyq8a", "authorized")
+        page.wait_for_timeout(300)
+        _submit()
+        check("申请页：10.1 未答被拦截且提示 10.1",
+              any("请回答 10.1 专项存储空间及设备情况" in a for a in _alerts), f"{_alerts}")
+
+        _click_q("applyq12a", "no")
+        page.wait_for_timeout(300)
+        _submit()
+        check("申请页：全部填齐后提交成功",
+              any("合规问卷已提交" in a for a in _alerts)
+              and not any("请完成全部" in a or "请回答" in a for a in _alerts), f"{_alerts}")
 
         check("无 JS 错误", not errs, "; ".join(errs[:3]))
         check("无资源加载失败", not neterrs, "; ".join(neterrs[:3]))
