@@ -22,6 +22,9 @@ from pb_auth import add_gate_cookie, host_of  # noqa: E402
 
 PASS, FAIL = [], []
 
+# v1.50.0：合规调查第 2 题的新题面（按 user 原文照录）
+NEW_Q4_TITLE = "本次项目中计划与该企业开展的贸易类型，是否符合服务集团主业的要求"
+
 # ===== 需求给定的 4 分类 × 校验项清单 =====
 SPEC = [
     ("主责主业合规", [
@@ -478,6 +481,11 @@ def main():
               "专项存储空间及对应设备" in stext, stext[:120])
         check("合规调查已去掉原始第 8 题（是否涉及品牌类商品）",
               "涉及品牌类商品" not in stext, stext[:120])
+        # ---- v1.50.0：第 2 题题面改为「是否符合服务集团主业的要求」 ----
+        check("合规调查第 2 题已改为「贸易类型是否符合服务集团主业的要求」",
+              NEW_Q4_TITLE in stext, stext[:160])
+        check("合规调查已去掉旧题面「业务品类是否属于集团公司禁止开展的业务范围」",
+              "业务品类是否属于集团公司禁止开展的业务范围" not in stext, stext[:160])
         # v1.49.0：第 7 题（连带责任担保）还原
         check("合规调查已还原原始第 7 题（是否为另一方贸易合同提供连带责任担保）",
               "连带责任担保" in stext, stext[:120])
@@ -545,6 +553,12 @@ def main():
               "/ 5 已答" in page.locator(".modal-footer").first.inner_text(),
               page.locator(".modal-footer").first.inner_text()[:60])
 
+        check("申请页：第 2 题题面为「贸易类型是否符合服务集团主业的要求」",
+              any(NEW_Q4_TITLE in t for t in atitles), f"{[t for t in atitles if '贸易类型' in t]}")
+        check("申请页：已去掉旧题面「业务品类是否属于集团公司禁止开展的业务范围」",
+              not any("业务品类是否属于集团公司禁止开展的业务范围" in t for t in atitles),
+              f"{[t for t in atitles if '禁止开展' in t]}")
+
         # 提交校验：4 题拦截 → 补 5.1 拦截 → 提交成功
         _alerts = []
         page.on("dialog", lambda d: (_alerts.append(d.message), d.dismiss()))
@@ -586,6 +600,32 @@ def main():
         check("申请页：全部填齐后提交成功",
               any("合规问卷已提交" in a for a in _alerts)
               and not any("请完成全部" in a or "请回答" in a for a in _alerts), f"{_alerts}")
+
+        # ---- v1.50.0：第 2 题答「否」= 不符合服务集团主业 → 落到「服务集团主业」行 ----
+        page.click("#applySurveyBannerBtn")
+        page.wait_for_timeout(900)
+        _click_q("q4", "no")
+        page.wait_for_timeout(300)
+        _submit()
+        check("申请页：第 2 题答「否」提交成功", any("合规问卷已提交" in a for a in _alerts), f"{_alerts}")
+        _sg = page.evaluate("""() => {
+            const panel = [...document.querySelectorAll('.apply-risk-panel')]
+              .find(p => p.getAttribute('data-apply-tab') === 'subject');
+            const rows = panel ? [...panel.querySelectorAll('tbody tr')] : [];
+            for (const r of rows) {
+              const n = r.querySelector('td.risk-td-name');
+              if (n && n.textContent.trim() === '服务集团主业') {
+                const d = r.querySelector('td.risk-td-desc');
+                const v = r.querySelector('td.risk-td-result');
+                return { desc: d ? d.textContent.trim() : '', result: v ? v.textContent.trim() : '' };
+              }
+            }
+            return null;
+        }""")
+        check("第 2 题答「否」→ 「服务集团主业」行风险提示为「存在风险」",
+              bool(_sg) and "存在风险" in _sg["result"], f"{_sg}")
+        check("「服务集团主业」检查过程反映「不符合服务集团主业的要求」",
+              bool(_sg) and "不符合服务集团主业的要求" in _sg["desc"], f"{_sg}")
 
         check("无 JS 错误", not errs, "; ".join(errs[:3]))
         check("无资源加载失败", not neterrs, "; ".join(neterrs[:3]))

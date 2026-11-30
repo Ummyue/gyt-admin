@@ -20,11 +20,14 @@
         label: '主责主业合规',
         items: [
           { name: '经营范围中无贸易、供应链管理', from: '经营范围中无贸易、供应链管理' },
-          { name: '业务品类是否属于流通性强、易变现产品', from: null, aliases: ['禁止品类业务风险'] },
+          // v1.50.0：问卷第 2 题已改为「是否符合服务集团主业的要求」→ 原「禁止品类」别名不再产生
+          { name: '业务品类是否属于流通性强、易变现产品', from: null },
           { name: '企业具有清晰的供应链业务方向与模式', from: '公司具有清晰的供应链业务方向和模式', aliases: ['业务方向模糊风险'] },
           // v1.42.0：检查过程按业务口径给定说明（覆盖源项的默认描述）
           // v1.44.0：原别名「低关联业务规模风险」由问卷 q6 触发，q6 已移除 → 别名失效
-          { name: '服务集团主业', from: null,
+          // v1.50.0：问卷第 2 题改为「是否符合服务集团主业的要求」→ 答"否"触发「业务偏离主业风险」
+          // preferHitDesc：命中该风险时用风险的检查过程，未命中时用下面这句固定说明
+          { name: '服务集团主业', from: null, aliases: ['业务偏离主业风险'], preferHitDesc: true,
             desc: '本次项目计划开展的贸易类型，符合服务集团主业的要求，为触发预警' },
         ],
       },
@@ -116,8 +119,10 @@
           from: hitName,
           // 未匹配到原型的检查过程 / 占位规则 → 留空
           rule: hit ? realRule(hit.rule) : '',
-          // 清单显式给出的检查过程优先于源项默认描述
-          desc: it.desc || (hit && hit.desc ? hit.desc : ''),
+          // 清单显式给出的检查过程优先于源项默认描述；
+          // preferHitDesc 项例外：命中风险时用风险的检查过程（未命中仍用清单固定说明）
+          desc: (it.preferHitDesc && hit && hit.desc) ? hit.desc
+               : (it.desc || (hit && hit.desc ? hit.desc : '')),
           status: isWarn ? 'warn' : (hit && hit.status ? hit.status : 'ok'),
           // 源项位置：改「风险提示」时要写回原来的 trade / internal 条目
           srcTab: hit ? (hit.tab || '') : '',

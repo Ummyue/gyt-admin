@@ -2154,7 +2154,7 @@
     // v1.7.99.323 合规问卷 · 页尾只读详情（5 题 + q12a 子项）
     var SURVEY_READONLY_QUESTIONS = [
       { id: 'q1',  num: 1,    title: '本次与 [企业] 是否将开展单笔>500万的大额贸易？',                                                  type: 'yn' },
-      { id: 'q4',  num: 2,    title: '本次与 [企业] 开展业务品类是否属于集团公司禁止开展的业务范围？',                                   type: 'yn' },
+      { id: 'q4',  num: 2,    title: '本次项目中计划与该企业开展的贸易类型，是否符合服务集团主业的要求？',                                   type: 'yn' },
       { id: 'q5',  num: 3,    title: '[企业] 公司是否具有清晰的供应链业务方向和模式？',                                                   type: 'yn' },
       // v1.49.0：q7 还原（v1.47.0 曾按 user 要求去掉）
       { id: 'q7',  num: 4,    title: '[企业] 是否为另一方贸易合同提供连带责任担保？',                                                     type: 'yn' },
@@ -2165,9 +2165,9 @@
 
     // v1.7.99.323 mock 用户已填答案（3 家企业 × 5 题 + q12a）
     var SURVEY_READONLY_ANSWERS = {
-      A: { q1: 'no', q4: 'no', q5: 'yes', q7: 'no', q12: 'yes', q12a: 'no' },
-      B: { q1: 'no', q4: 'no', q5: 'yes', q7: 'no', q12: 'yes', q12a: 'no' },
-      C: { q1: 'no', q4: 'no', q5: 'yes', q7: 'no', q12: 'no' }
+      A: { q1: 'no', q4: 'yes', q5: 'yes', q7: 'no', q12: 'yes', q12a: 'no' },
+      B: { q1: 'no', q4: 'yes', q5: 'yes', q7: 'no', q12: 'yes', q12a: 'no' },
+      C: { q1: 'no', q4: 'yes', q5: 'yes', q7: 'no', q12: 'no' }
     };
 
     var surveyReadonlyCompanyId = 'A';
@@ -2246,7 +2246,7 @@
 
       var questions = [
         { id: 'q1',  num: 1,    title: '本次与 ' + c.name + ' 是否将开展单笔>500万的大额贸易？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q1  || '' },
-        { id: 'q4',  num: 2,    title: '本次与 ' + c.name + ' 开展业务品类是否属于集团公司禁止开展的业务范围？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q4  || '' },
+        { id: 'q4',  num: 2,    title: '本次项目中计划与该企业开展的贸易类型，是否符合服务集团主业的要求？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q4  || '' },
         { id: 'q5',  num: 3,    title: c.name + ' 公司是否具有清晰的供应链业务方向和模式？',   options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q5  || '' },
         // Q7：v1.49.0 还原（v1.47.0 曾按 user 要求去掉）
         { id: 'q7',  num: 4,    title: c.name + ' 是否为另一方贸易合同提供连带责任担保？',     options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q7  || '' },
@@ -2430,8 +2430,8 @@
       if (answers.q1 === 'yes') {
         risks.push({ tab: 'trade', name: '大额贸易风险', status: 'warn', desc: '截至 ' + c.scanTime + '，本次与 ' + c.shortName + ' 拟开展单笔金额＞500 万的大额贸易，需关注资金来源、付款方式及交易背景真实性。' });
       }
-      if (answers.q4 === 'yes') {
-        risks.push({ tab: 'trade', name: '禁止品类业务风险', status: 'warn', desc: '截至 ' + c.scanTime + '，本次与 ' + c.shortName + ' 开展业务品类属于集团公司禁止开展的业务范围，需上级审批后方可推进。', category: '贸易实质类', rule: '业务品类是否属于集团禁止范围' });
+      if (answers.q4 === 'no') {
+        risks.push({ tab: 'trade', name: '业务偏离主业风险', status: 'warn', desc: '截至 ' + c.scanTime + '，本次项目计划与 ' + c.shortName + ' 开展的贸易类型不符合服务集团主业的要求，存在业务偏离主业风险。', category: '贸易实质类', rule: '本次项目计划开展的贸易类型是否符合服务集团主业的要求' });
       }
       if (answers.q5 === 'no') {
         risks.push({ tab: 'trade', name: '业务方向模糊风险', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 缺乏清晰的供应链业务方向和模式，可能影响业务连续性与履约能力。', category: '贸易实质类', rule: '是否具有清晰的供应链业务方向' });
