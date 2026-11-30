@@ -440,13 +440,20 @@ def main():
         srows = page.locator("#surveyReadonlyContainer .survey-readonly-table tbody tr")
         snum = [srows.nth(i).locator("td").nth(0).inner_text().strip()
                 for i in range(srows.count())]
-        check("合规调查题目为 10 题", srows.count() == 10, f"实际 {srows.count()} 题")
-        check("合规调查题号连续 1~10",
-              snum == [str(i) for i in range(1, 11)], f"实际 {snum}")
+        main_nums = [x for x in snum if x.isdigit()]
+        sub_nums = [x for x in snum if not x.isdigit()]
+        check("合规调查主问题为 11 题", len(main_nums) == 11, f"实际 {len(main_nums)} 题")
+        check("合规调查主问题题号连续 1~11",
+              main_nums == [str(i) for i in range(1, 12)], f"实际 {main_nums}")
+        check("合规调查含 11.1 条件子项", "11.1" in sub_nums, f"实际子项 {sub_nums}")
         stext = " ".join(srows.nth(i).locator("td").nth(1).inner_text()
                          for i in range(srows.count()))
         check("合规调查已去掉问题 2（无员工工资、个税记录）",
               "无员工工资" not in stext, stext[:80])
+        check("合规调查含新增问题「是否涉及特定种类货品贸易」",
+              "涉及特定种类货品贸易" in stext, stext[:120])
+        check("合规调查含 11.1 专项存储空间及设备",
+              "专项存储空间及对应设备" in stext, stext[:120])
 
         check("无 JS 错误", not errs, "; ".join(errs[:3]))
         check("无资源加载失败", not neterrs, "; ".join(neterrs[:3]))

@@ -2165,14 +2165,17 @@
       { id: 'q8a', num: '7.1', title: '上述品牌类商品是否有正规授权书或授权已过期？',                                                     type: 'auth', parent: 'q8' },
       { id: 'q9',  num: 8,    title: '[企业] 的合作客户中，贸易类企业占比超过 80%？',                                                     type: 'yn' },
       { id: 'q10', num: 9,    title: '[企业] 的前五大客户变动频繁，连续三个月变动率＞50%？',                                             type: 'yn' },
-      { id: 'q11', num: 10,   title: '本次与 [企业] 是否具备固定物流合作、运输资质与稳定运力？',                                          type: 'yn' }
+      { id: 'q11', num: 10,   title: '本次与 [企业] 是否具备固定物流合作、运输资质与稳定运力？',                                          type: 'yn' },
+      // v1.43.0：新增「是否涉及特定种类货品贸易」+ 11.1 专项存储空间及设备
+      { id: 'q12', num: 11,   title: '本次与 [企业] 是否涉及特定种类货品贸易？',                                                            type: 'yn' },
+      { id: 'q12a', num: '11.1', title: '[企业] 是否具备有效的专项存储空间及对应设备？',                                                type: 'yn', parent: 'q12' }
     ];
 
     // v1.7.99.323 mock 用户已填答案（3 家企业 × 11 题 + q8a）
     var SURVEY_READONLY_ANSWERS = {
-      A: { q1: 'no', q3: 'no', q4: 'no', q5: 'yes', q6: 'yes', q7: 'no', q8: 'no', q9: 'no', q10: 'no', q11: 'yes' },
-      B: { q1: 'no', q3: 'no', q4: 'no', q5: 'yes', q6: 'yes', q7: 'no', q8: 'yes', q8a: 'authorized', q9: 'no', q10: 'no', q11: 'yes' },
-      C: { q1: 'no', q3: 'no', q4: 'no', q5: 'yes', q6: 'yes', q7: 'no', q8: 'no', q9: 'no', q10: 'no', q11: 'yes' }
+      A: { q1: 'no', q3: 'no', q4: 'no', q5: 'yes', q6: 'yes', q7: 'no', q12: 'yes', q12a: 'no', q8: 'no', q9: 'no', q10: 'no', q11: 'yes' },
+      B: { q1: 'no', q3: 'no', q4: 'no', q5: 'yes', q6: 'yes', q7: 'no', q12: 'yes', q12a: 'no', q8: 'yes', q8a: 'authorized', q9: 'no', q10: 'no', q11: 'yes' },
+      C: { q1: 'no', q3: 'no', q4: 'no', q5: 'yes', q6: 'yes', q7: 'no', q12: 'no', q8: 'no', q9: 'no', q10: 'no', q11: 'yes' }
     };
 
     var surveyReadonlyCompanyId = 'A';
@@ -2202,11 +2205,13 @@
         var v = answers[q.id];
         var label = answerToLabel(v, q.type);
         var title = q.title.replace(/\[企业\]/g, c.shortName);
-        var isSub = q.parent === 'q8';
-        // 8.1 仅在 q8 = yes 时显示
-        if (isSub && answers.q8 !== 'yes') return;
+        var isSub = q.parent === 'q8' || q.parent === 'q12';
+        // 7.1 仅在 q8 = yes 时显示；11.1 仅在 q12 = yes 时显示
+        if (q.parent === 'q8' && answers.q8 !== 'yes') return;
+        if (q.parent === 'q12' && answers.q12 !== 'yes') return;
         var trCls = isSub ? 'survey-readonly-sub' : '';
-        var numCell = isSub ? '7.1' : String(q.num);
+        // v1.43.0：7.1(q8a) / 11.1(q12a) 两个条件子项分别取号（此前写死 '7.1' 会让 11.1 显示成 7.1）
+        var numCell = q.parent === 'q12' ? '11.1' : (isSub ? '7.1' : String(q.num));
         rowsHtml += '<tr' + (trCls ? ' class="' + trCls + '"' : '') + '>'
           + '<td>' + numCell + '</td>'
           + '<td>' + title + '</td>'
@@ -2257,7 +2262,7 @@
         { id: 'q7',  num: 6,    title: c.name + ' 是否为另一方贸易合同提供连带责任担保？',     options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q7  || '' },
         { id: 'q8',  num: 7,    title: '本次与 ' + c.name + ' 的贸易是否涉及品牌类商品？',     options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q8  || '' },
         {
-          id: 'q8a', num: '8.1', title: '是否有正规授权书或授权已过期？', options: [], defaultV: answers.q8a || '',
+          id: 'q8a', num: '7.1', title: '是否有正规授权书或授权已过期？', options: [], defaultV: answers.q8a || '',
           conditional: function(state) {
             return '<div class="survey-q-extra" id="detail_q8a_extra" style="' + (state.q8 === 'yes' ? '' : 'display:none') + '">'
               + '<label style="margin-top:0;">基于上方「是否涉及品牌类商品？」展开</label>'
@@ -2270,7 +2275,20 @@
         { id: 'q9',  num: 8,    title: c.name + ' 的合作客户中，贸易类企业占比超过 80%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q9  || '' },
         { id: 'q10', num: 9,    title: c.name + ' 的前五大客户变动频繁，连续三个月变动率＞50%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q10 || '' },
         // Q11：新增"是否具备固定物流合作、运输资质与稳定运力"（经营行为类，与 apply.html v1.7.99.307 同步）
-        { id: 'q11', num: 11, title: '本次与 ' + c.name + ' 是否具备固定物流合作、运输资质与稳定运力？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q11 || '' }
+        { id: 'q11', num: 10, title: '本次与 ' + c.name + ' 是否具备固定物流合作、运输资质与稳定运力？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q11 || '' },
+        // Q12：v1.43.0 新增"是否涉及特定种类货品贸易" + 11.1 条件子项（专项存储空间及设备）
+        { id: 'q12', num: 11, title: '本次与 ' + c.name + ' 是否涉及特定种类货品贸易？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q12 || '' },
+        {
+          id: 'q12a', num: '11.1', title: '是否具备有效的专项存储空间及对应设备？', options: [], defaultV: answers.q12a || '',
+          conditional: function(state) {
+            return '<div class="survey-q-extra" id="detail_q12a_extra" style="' + (state.q12 === 'yes' ? '' : 'display:none') + '">'
+              + '<label style="margin-top:0;">基于上方「是否涉及特定种类货品贸易？」展开</label>'
+              + '<div class="survey-options">'
+              + '<div class="survey-opt' + (state.q12a === 'yes' ? ' active' : '') + '" data-q="detailq12a" data-v="yes" onclick="selectSurveyOption(this)">是</div>'
+              + '<div class="survey-opt' + (state.q12a === 'no' ? ' active' : '') + '" data-q="detailq12a" data-v="no" onclick="selectSurveyOption(this)">否</div>'
+              + '</div></div>';
+          }
+        }
       ];
 
       var questionsHtml = questions.map(function(q) {
@@ -2281,6 +2299,8 @@
         var extraHtml = q.conditional ? q.conditional(answers) : '';
         var cardHidden = '';
         if (q.id === 'q8a' && answers.q8 !== 'yes') cardHidden = ' style="display:none"';
+        // v1.43.0：q12a 子项默认隐藏（q12 = yes 时展开）
+        if (q.id === 'q12a' && answers.q12 !== 'yes') cardHidden = ' style="display:none"';
         return '<div class="survey-question" data-qid="' + q.id + '"' + cardHidden + '>'
           + '<div class="survey-q-title"><span class="q-num">' + q.num + '.</span>' + q.title + '</div>'
           + '<div class="survey-options">' + optsHtml + '</div>'
@@ -2322,12 +2342,12 @@
         +          DETAIL_PROJECT_DOWNSTREAM.map(function(n) { return '<span style="display: inline-block; padding: 1px 7px; background: rgba(16, 185, 129, 0.1); color: #047857; border-radius: 10px; font-size: 11px;">↓ ' + n + '</span>'; }).join('')
         +        '</span>'
         +      '</div>'
-        +      '<div style="margin-top: 4px; color: var(--text-tertiary); font-size: 11px;">请如实填写以下 10 项企业级合规考察项。系统会根据每家企业的答案自动在「企业风险扫描结果」中生成对应风险条目。</div>'
+        +      '<div style="margin-top: 4px; color: var(--text-tertiary); font-size: 11px;">请如实填写以下 11 项企业级合规考察项。系统会根据每家企业的答案自动在「企业风险扫描结果」中生成对应风险条目。</div>'
         +    '</div>'
         +    questionsHtml
         + '  </div>'
         + '  <div class="modal-footer">'
-        +    '<span style="font-size: 12px; color: var(--text-tertiary);"><span id="surveyProgress">0</span> / 10 已答（按当前企业统计）</span>'
+        +    '<span style="font-size: 12px; color: var(--text-tertiary);"><span id="surveyProgress">0</span> / 11 已答（按当前企业统计）</span>'
         +    '<div class="spacer"></div>'
         +    '<button type="button" class="btn btn-secondary" onclick="closeComplianceSurveyDialog()">取消</button>'
         +    '<button type="button" class="btn btn-secondary" onclick="skipComplianceSurvey()">暂不填写</button>'
@@ -2352,6 +2372,18 @@
       el.classList.add('active');
       if (!window.__surveyTemp) window.__surveyTemp = {};
       window.__surveyTemp[key] = v;
+      // v1.43.0：q12 → q12a 条件联动（涉及特定种类货品 → 专项存储空间及设备）
+      if (qid === 'q12') {
+        var q12aCard = document.querySelector('.survey-question[data-qid="q12a"]');
+        if (q12aCard) q12aCard.style.display = (v === 'yes') ? '' : 'none';
+        var q12aExtra = document.getElementById('detail_q12a_extra');
+        if (q12aExtra) q12aExtra.style.display = (v === 'yes') ? 'block' : 'none';
+        if (v === 'no') {
+          if (window.__surveyTemp.q12a) delete window.__surveyTemp.q12a;
+          var q12aOpts = document.querySelectorAll('[data-q="detailq12a"]');
+          q12aOpts.forEach(function(o) { o.classList.remove('active'); });
+        }
+      }
       if (qid === 'q8') {
         var q8aCard = document.querySelector('.survey-question[data-qid="q8a"]');
         if (q8aCard) q8aCard.style.display = (v === 'yes') ? '' : 'none';
@@ -2369,7 +2401,7 @@
     function updateSurveyProgress() {
       var temp = window.__surveyTemp || {};
       var count = 0;
-      ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q) { if (temp[q]) count++; });
+      ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12'].forEach(function(q) { if (temp[q]) count++; });
       var el = document.getElementById('surveyProgress');
       if (el) el.textContent = count;
     }
@@ -2404,9 +2436,14 @@
     function submitComplianceSurvey() {
       var temp = window.__surveyTemp || {};
       var answered = 0;
-      ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q) { if (temp[q]) answered++; });
+      ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12'].forEach(function(q) { if (temp[q]) answered++; });
       if (answered < 11) {
-        Utils.toast('请完成全部 10 项问卷（已答 ' + answered + ' / 10）', 'error');
+        Utils.toast('请完成全部 11 项问卷（已答 ' + answered + ' / 11）', 'error');
+        return;
+      }
+      // v1.43.0：q12 → q12a 条件校验（涉及特定种类货品 → 专项存储空间及设备）
+      if (temp.q12 === 'yes' && !temp.q12a) {
+        Utils.toast('请回答 11.1 专项存储空间及设备情况', 'error');
         return;
       }
       if (temp.q8 === 'yes' && !temp.q8a) {
@@ -2435,9 +2472,6 @@
       if (answers.q1 === 'yes') {
         risks.push({ tab: 'trade', name: '大额贸易风险', status: 'warn', desc: '截至 ' + c.scanTime + '，本次与 ' + c.shortName + ' 拟开展单笔金额＞500 万的大额贸易，需关注资金来源、付款方式及交易背景真实性。' });
       }
-      if (answers.q2 === 'yes') {
-        risks.push({ tab: 'internal', name: '无工资个税记录', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 存在无员工工资、个税申报记录情形，可能为空壳经营或人员合规异常。', category: '主体合规类', rule: '企业是否无员工工资、个税申报记录' });
-      }
       if (answers.q3 === 'yes') {
         risks.push({ tab: 'internal', name: '一址多企 ≥5 家', status: 'warn', desc: '截至 ' + c.scanTime + '，存在 5 家及以上企业与 ' + c.shortName + ' 注册地址相同，存在集群注册或空壳嫌疑。', category: '主体合规类', rule: '一址多企数量是否≥5' });
       }
@@ -2452,6 +2486,10 @@
       }
       if (answers.q7 === 'yes') {
         risks.push({ tab: 'relation', name: '连带担保风险', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 为另一方贸易合同提供连带责任担保，存在或有负债风险，需评估担保履约能力。', category: '关联关系类', rule: '是否为另一方贸易合同提供连带责任担保' });
+      }
+      // v1.43.0：Q12 涉及特定种类货品 + 11.1 无有效专项存储空间及设备
+      if (answers.q12 === 'yes' && answers.q12a === 'no') {
+        risks.push({ tab: 'trade', name: '特定货品无有效专项存储设备', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 涉及特定种类货品贸易，但未具备有效的专项存储空间及对应设备，存在货权失控风险。' });
       }
       if (answers.q8 === 'yes' && answers.q8a === 'unauthorized') {
         risks.push({ tab: 'trade', name: '品牌授权缺失风险', status: 'warn', desc: '截至 ' + c.scanTime + '，本次与 ' + c.shortName + ' 涉及品牌类商品但未取得正规授权书或授权已过期，存在知识产权侵权及合规风险。' });
@@ -2473,7 +2511,7 @@
     function refreshDetailSurveyCard() {
       var total = Object.keys(DETAIL_SURVEY_COMPANIES).reduce(function(sum, cid){
         var a = surveyAnswers[cid] || {};
-        ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q){ if (a[q]) sum++; });
+        ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12'].forEach(function(q){ if (a[q]) sum++; });
         return sum;
       }, 0);
       var progEl = document.getElementById('detailSurveyProgress');

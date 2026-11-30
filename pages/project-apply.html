@@ -775,7 +775,7 @@
             <div class="apply-survey-banner-icon">📋</div>
             <div class="apply-survey-banner-body">
               <div class="apply-survey-banner-title">企业合规调查 · 生成风控提醒</div>
-              <div class="apply-survey-banner-desc" id="applySurveyBannerText">针对 10 项合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果</div>
+              <div class="apply-survey-banner-desc" id="applySurveyBannerText">针对 11 项合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果</div>
             </div>
             <button type="button" class="apply-survey-banner-btn" id="applySurveyBannerBtn" onclick="openApplyComplianceSurveyDialog()">
               <span class="apply-survey-btn-label">开始填写</span>
@@ -3138,7 +3138,20 @@
         // Q10：保留"前五大客户变动频繁"
         { id: 'q10', num: 9,  title: c.name + ' 的前五大客户变动频繁，连续三个月变动率＞50%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q10 || '' },
         // Q11：新增"是否具备固定物流合作、运输资质与稳定运力"（经营行为类，补充之前问卷缺失项）
-        { id: 'q11', num: 10, title: '本次与 ' + c.name + ' 是否具备固定物流合作、运输资质与稳定运力？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q11 || '' }
+        { id: 'q11', num: 10, title: '本次与 ' + c.name + ' 是否具备固定物流合作、运输资质与稳定运力？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q11 || '' },
+        // Q12：v1.43.0 新增"是否涉及特定种类货品贸易" + 11.1 条件子项（专项存储空间及设备）
+        { id: 'q12', num: 11, title: '本次与 ' + c.name + ' 是否涉及特定种类货品贸易？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q12 || '' },
+        {
+          id: 'q12a', num: '11.1', title: '是否具备有效的专项存储空间及对应设备？', options: [], defaultV: answers.q12a || '',
+          conditional: function(state) {
+            return '<div class="survey-q-extra" id="apply_q12a_extra" style="' + (state.q12 === 'yes' ? '' : 'display:none') + '">'
+              + '<label style="margin-top:0;">基于上方「是否涉及特定种类货品贸易？」展开</label>'
+              + '<div class="survey-options">'
+              + '<div class="survey-opt' + (state.q12a === 'yes' ? ' active' : '') + '" data-q="applyq12a" data-v="yes" onclick="selectApplySurveyOption(this)">是</div>'
+              + '<div class="survey-opt' + (state.q12a === 'no' ? ' active' : '') + '" data-q="applyq12a" data-v="no" onclick="selectApplySurveyOption(this)">否</div>'
+              + '</div></div>';
+          }
+        }
       ];
 
       var questionsHtml = questions.map(function(q) {
@@ -3151,6 +3164,8 @@
         // v1.7.99.306 替换为 q8a（q4a 已废止）+ q5a/q5b 仓储相关已删除
         var cardHidden = '';
         if (q.id === 'q8a' && answers.q8 !== 'yes') cardHidden = ' style="display:none"';
+        // v1.43.0：q12a 子项默认隐藏（q12 = yes 时展开）
+        if (q.id === 'q12a' && answers.q12 !== 'yes') cardHidden = ' style="display:none"';
         return '<div class="survey-question" data-qid="' + q.id + '"' + cardHidden + '>'
           + '<div class="survey-q-title"><span class="q-num">' + q.num + '.</span>' + q.title + '</div>'
           + '<div class="survey-options">' + optsHtml + '</div>'
@@ -3193,14 +3208,14 @@
         +          APPLY_PROJECT_DOWNSTREAM.map(function(n) { return '<span style="display: inline-block; padding: 1px 7px; background: rgba(16, 185, 129, 0.1); color: #047857; border-radius: 10px; font-size: 11px;">↓ ' + n + '</span>'; }).join('')
         +        '</span>'
         +      '</div>'
-        +      '<div style="margin-top: 4px; color: var(--text-tertiary); font-size: 11px;">请如实填写以下 10 项企业级合规考察项。系统会根据每家企业的答案自动在「企业尽调报告」企业风险扫描结果中生成对应风险条目。</div>'
+        +      '<div style="margin-top: 4px; color: var(--text-tertiary); font-size: 11px;">请如实填写以下 11 项企业级合规考察项。系统会根据每家企业的答案自动在「企业尽调报告」企业风险扫描结果中生成对应风险条目。</div>'
         +    '</div>'
         +    '<div id="applySurveyQuestionsBody">'
         +    questionsHtml
         +    '</div>'
         + '  </div>'
         + '  <div class="modal-footer">'
-        +    '<span style="font-size: 12px; color: var(--text-tertiary);"><span id="applySurveyProgress">0</span> / 10 已答（按当前企业统计）</span>'
+        +    '<span style="font-size: 12px; color: var(--text-tertiary);"><span id="applySurveyProgress">0</span> / 11 已答（按当前企业统计）</span>'
         +    '<div class="spacer"></div>'
         +    '<button type="button" class="btn btn-secondary" onclick="closeApplyComplianceSurveyDialog()">取消</button>'
         +    '<button type="button" class="btn btn-secondary" onclick="skipApplyComplianceSurvey()">暂不填写</button>'
@@ -3228,6 +3243,18 @@
       if (!window.__applySurveyTemp) window.__applySurveyTemp = {};
       window.__applySurveyTemp[key] = v;
       // v1.7.99.306 替换旧 q4/q5：只保留 q8 → q8a 条件联动（品牌类商品 → 授权情况）
+      // v1.43.0：q12 → q12a 条件联动（涉及特定种类货品 → 专项存储空间及设备）
+      if (qid === 'q12') {
+        var q12aCard = document.querySelector('.survey-question[data-qid="q12a"]');
+        if (q12aCard) q12aCard.style.display = (v === 'yes') ? '' : 'none';
+        var q12aExtra = document.getElementById('apply_q12a_extra');
+        if (q12aExtra) q12aExtra.style.display = (v === 'yes') ? 'block' : 'none';
+        if (v === 'no') {
+          if (window.__applySurveyTemp.q12a) delete window.__applySurveyTemp.q12a;
+          var q12aOpts = document.querySelectorAll('[data-q="applyq12a"]');
+          q12aOpts.forEach(function(o) { o.classList.remove('active'); });
+        }
+      }
       if (qid === 'q8') {
         var q8aCard = document.querySelector('.survey-question[data-qid="q8a"]');
         if (q8aCard) q8aCard.style.display = (v === 'yes') ? '' : 'none';
@@ -3250,7 +3277,7 @@
     function updateApplySurveyProgress() {
       var temp = window.__applySurveyTemp || {};
       var count = 0;
-      ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q) { if (temp[q]) count++; });
+      ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12'].forEach(function(q) { if (temp[q]) count++; });
       var el = document.getElementById('applySurveyProgress');
       if (el) el.textContent = count;
     }
@@ -3291,14 +3318,19 @@
     function submitApplyComplianceSurvey() {
       var temp = window.__applySurveyTemp || {};
       var answered = 0;
-      ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11'].forEach(function(q) { if (temp[q]) answered++; });
+      ['q1','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12'].forEach(function(q) { if (temp[q]) answered++; });
       if (answered < 11) {
-        alert('请完成全部 10 项问卷（已答 ' + answered + ' / 10）');
+        alert('请完成全部 11 项问卷（已答 ' + answered + ' / 11）');
         return;
       }
       // v1.7.99.306 替换旧 q4/q5 校验：仅保留 q8 → q8a 条件校验
       if (temp.q8 === 'yes' && !temp.q8a) {
-        alert('请回答 8.1 品牌授权情况');
+        alert('请回答 7.1 品牌授权情况');
+        return;
+      }
+      // v1.43.0：q12 → q12a 条件校验（涉及特定种类货品 → 专项存储空间及设备）
+      if (temp.q12 === 'yes' && !temp.q12a) {
+        alert('请回答 11.1 专项存储空间及设备情况');
         return;
       }
       applySurveyAnswers[applyCurrentCompanyId] = Object.assign({}, temp);
@@ -3368,6 +3400,10 @@
       if (answers.q11 === 'no') {
         risks.push({ tab: 'trade', name: '无固定物流合作、无运输资质、无稳定运力', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 无固定物流合作、无运输资质、无稳定运力，存在履约能力与运输稳定性风险。' });
       }
+      // Q12：本次与 [企业] 是否涉及特定种类货品贸易？（答"是"+ 11.1"否"=无有效专项存储空间及对应设备）
+      if (answers.q12 === 'yes' && answers.q12a === 'no') {
+        risks.push({ tab: 'trade', name: '特定货品无有效专项存储设备', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 涉及特定种类货品贸易，但未具备有效的专项存储空间及对应设备，存在货权失控风险。' });
+      }
       return risks;
     }
 
@@ -3385,7 +3421,7 @@
         btn.style.background = 'linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)';
         btn.style.color = '#047857';
       } else {
-        text.textContent = '针对 10 项企业级合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果';
+        text.textContent = '针对 11 项企业级合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果';
         btn.querySelector('.apply-survey-btn-label').textContent = '开始填写';
         btn.style.background = 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)';
         btn.style.color = '#fff';
