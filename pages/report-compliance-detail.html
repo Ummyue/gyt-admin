@@ -57,6 +57,15 @@
     .risk-table tr:last-child td { border-bottom: 0; }
     .risk-table .group-label { color: var(--text-primary); font-weight: 500; }
     .risk-table .risk-link { color: var(--color-primary); cursor: pointer; }
+    /* v1.40.0：合作期间主体风险监控模块 —— 整块可点击进详情页 */
+    .monitoring-entry { cursor: pointer; transition: box-shadow .15s, border-color .15s; }
+    .monitoring-entry:hover { border-color: var(--color-primary); box-shadow: 0 2px 10px rgba(30,64,175,.10); }
+    .monitoring-entry:hover .info-section-title { color: var(--color-primary); }
+    .monitoring-entry-tip {
+      margin-left: auto; font-size: 12px; font-weight: 400; color: var(--text-tertiary);
+      display: inline-flex; align-items: center; gap: 2px;
+    }
+    .monitoring-entry:hover .monitoring-entry-tip { color: var(--color-primary); }
     .risk-table .num-zero { color: var(--text-tertiary); }
     .risk-table tr.group-end td { border-bottom: 2px dashed var(--border-default); }
     .risk-table tr.group-end:last-child td { border-bottom: 0; }
@@ -252,9 +261,12 @@
           </div>
         </div>
 
-        <!-- 区块 2：合作期间主体风险监控情况（v1.7.99.141 按 user 图 1 重制：3 列 = 分类/信息类型/信息数量 + 3 分组 + 12 行） -->
-        <div class="info-section">
-          <h3 class="info-section-title">合作期间主体风险监控情况</h3>
+        <!-- 区块 2：合作期间主体风险监控情况（v1.7.99.141 按 user 图 1 重制：3 列 = 分类/信息类型/信息数量 + 3 分组 + 12 行）
+             v1.40.0：整块可点击 → 打开「合作期间主体风险监控」详情页（点模块内任意文字/区域均可跳转） -->
+        <div class="info-section monitoring-entry" onclick="openMonitoringDetail()" title="点击查看合作期间主体风险监控详情">
+          <h3 class="info-section-title">合作期间主体风险监控情况
+            <span class="monitoring-entry-tip">查看详情 &gt;</span>
+          </h3>
           <div class="info-section-body no-pad">
             <table class="risk-table">
               <thead>
@@ -762,5 +774,11 @@
   <script src="../shared/js/filter-chips.js"></script>
   <script src="../assets/js/app.js"></script>
 <script src="../assets/js/pin-annotation.js"></script>
+<script>
+  // v1.40.0：合作期间主体风险监控情况 → 详情页（模块内任意位置点击均可跳转）
+  function openMonitoringDetail() {
+    window.location.href = './report-compliance-monitoring.html';
+  }
+</script>
 </body>
 </html>

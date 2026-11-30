@@ -1,5 +1,5 @@
 # 豫港通数字供应链管理平台 — 当前状态快照
-最后更新: 2026-11-27 v1.39.0 客户产业链定位校验项调整（改名 + 删除 1 条）
+最后更新: 2026-11-30 v1.40.0 补做「合作期间主体风险监控」详情页（模块整块可点击进入）
 
 ## 当前部署
 - **apex URL**: https://www.yf9.club/ （腾讯云轻量服务器 nginx 正式入口）
@@ -178,6 +178,21 @@ curl -s -D - -o /dev/null -H "Authorization: Bearer $TOKEN" https://api.cloudfla
 - 新增/编辑角色 = **居中弹窗**（1180px，两栏：左菜单树 + 右操作按钮）
 - 查看角色权限 = **右侧抽屉**（760px，只读）
 - 删除 = 居中二次确认弹窗
+
+### v1.40.0 合作期间主体风险监控详情页（2026-11-30）
+
+user：补做合规验证报告的「合作期间主体风险监控」详情页，**点击模块内任意文字或区域**即可打开。
+
+- 新页 `pages/report-compliance-monitoring.html`：
+  监控概览（4 项）+ **12 类监控信息**分组明细（工商变更 3 / 司法诉讼 7 / 经营风险 2），
+  每类按各自的字段定义渲染表格，无数据则空状态
+- `pages/report-compliance-detail.html` 区块 2 加 `.monitoring-entry`：
+  整个 `info-section` 挂 `onclick="openMonitoringDetail()"` → 跳转新页；
+  hover 时边框高亮 + 标题右侧出现「查看详情 >」
+- ⚠️ 新页**不进 TOPNAV_MENU**（与 `report-compliance-detail.html` 一致）
+  → 左侧 sidemenu 为空（详情页既有行为）+ **权限码零影响**
+- 规格文档 `docs/p-report-compliance-monitoring.md`，并登记进 `app.html` 文档导航
+- 验证：专项 **28/28**（新 `scripts/verify_compliance_monitoring.py`）、全站 **37/37**、权限页 **224/224**
 
 ### v1.39.0 客户产业链定位校验项调整（2026-11-27）
 

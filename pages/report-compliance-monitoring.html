@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合作期间主体风险监控 - 豫港通</title>
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/list-page.css">
+<link rel="stylesheet" href="../assets/css/pin-annotation.css">
+<style>
+  .info-section { background: #fff; border: 1px solid var(--border-default); border-radius: 6px; margin-bottom: 16px; overflow: hidden; }
+  .info-section-title { padding: 12px 20px; margin: 0; font-size: 14px; font-weight: 600; color: var(--text-primary); border-bottom: 1px solid var(--border-default); border-left: 3px solid var(--color-primary); padding-left: 17px; display: flex; align-items: center; gap: 10px; }
+  .info-section-body { padding: 16px 20px; }
+  .info-section-body.no-pad { padding: 0; }
+
+  .risk-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border-default); border-radius: 6px; }
+  .risk-table th, .risk-table td { padding: 10px 14px; font-size: 13px; text-align: left; border-bottom: 1px solid var(--border-light); border-right: 1px solid var(--border-light); }
+  .risk-table th { background: #F8FAFC; color: var(--text-tertiary); font-weight: 500; border-bottom: 2px solid var(--border-default); white-space: nowrap; }
+  .risk-table th:last-child, .risk-table td:last-child { border-right: 0; }
+  .risk-table tr:last-child td { border-bottom: 0; }
+  .risk-table .num-zero { color: var(--text-tertiary); }
+  .risk-table .mono { font-family: var(--font-mono); font-size: 12px; }
+  .risk-table .risk-level { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 500; }
+  .risk-level-high { background: rgba(220,38,38,.12); color: #B91C1C; }
+  .risk-level-mid { background: rgba(245,158,11,.14); color: #B45309; }
+  .risk-level-low { background: rgba(16,185,129,.12); color: #047857; }
+
+  /* 空状态 */
+  .empty-box { padding: 34px 20px; text-align: center; color: var(--text-tertiary); font-size: 13px; }
+  .empty-box svg { opacity: .35; margin-bottom: 8px; }
+
+  /* 概览 */
+  .overview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .overview-item { border: 1px solid var(--border-default); border-radius: 6px; padding: 14px 16px; background: #FAFBFC; }
+  .overview-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 6px; }
+  .overview-value { font-size: 15px; color: var(--text-primary); font-weight: 500; }
+
+  /* 分类标签 */
+  .cat-chip { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; }
+  .cat-chip-a { background: rgba(30,64,175,.1); color: var(--color-primary); }
+  .cat-chip-b { background: rgba(220,38,38,.1); color: #B91C1C; }
+  .cat-chip-c { background: rgba(245,158,11,.14); color: #B45309; }
+  .sec-index { font-size: 12px; color: var(--text-tertiary); font-weight: 400; }
+
+  /* 顶部提示条 */
+  .back-tip {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 10px 14px;
+    background: var(--color-primary-lighter); border: 1px solid rgba(30,64,175,.18);
+    border-radius: 6px; font-size: 13px; color: var(--color-primary);
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-logo">
+    <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 16px;">豫</div>
+    <span>豫港通</span>
+  </div>
+  <div class="topnav-menu">
+    <a class="topnav-menu-item" href="./workbench.html" data-menu-key="工作台">工作台</a>
+    <a class="topnav-menu-item" href="./project-list.html" data-menu-key="准入管理">准入管理</a>
+    <a class="topnav-menu-item" href="./contract-purchase.html" data-menu-key="数字供应链">数字供应链</a>
+    <a class="topnav-menu-item" href="./warehouse-inbound.html" data-menu-key="仓储管理">仓储管理</a>
+    <a class="topnav-menu-item active" href="./cockpit.html" data-menu-key="数据中心">数据中心</a>
+    <a class="topnav-menu-item" href="./warning-list.html" data-menu-key="预警中心">预警中心</a>
+    <a class="topnav-menu-item" href="./account-personal.html" data-menu-key="账户中心">账户中心</a>
+    <button class="topbar-changelog-btn" onclick="window.open('./changelog.html', '_blank')" title="查看高保真原型版本变更记录">📋 版本变更记录</button>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-icon-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="badge"></span>
+    </div>
+    <div class="topbar-user">
+      <div class="topbar-user-avatar">张</div>
+      <div>
+        <div class="topbar-user-name">张爽</div>
+        <div class="topbar-user-org">港通供应链</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="display: flex;">
+  <div class="sidemenu" id="leftSidemenu"></div>
+
+  <div class="main-content" style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+    <div class="page-body" style="flex: 1; overflow-y: auto; background: var(--bg-page);">
+
+      <!-- 面包屑 -->
+      <div class="breadcrumb-inline">
+        <a href="#">数据中心</a>
+        <span class="sep">/</span>
+        <a href="./report-compliance.html">合规验证报告</a>
+        <span class="sep">/</span>
+        <a href="./report-compliance-detail.html">合规验证报告详情</a>
+        <span class="sep">/</span>
+        <span class="current">合作期间主体风险监控</span>
+      </div>
+
+      <!-- 标题 + 返回 -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <h1 class="page-h1" style="margin: 0;">合作期间主体风险监控情况</h1>
+        <button class="btn btn-secondary" onclick="history.back()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          返回
+        </button>
+      </div>
+
+      <div class="back-tip">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        本页展示合作期间（2026-01-27 至 2026-12-31）对上下游主体的风险监控明细，按风险类别分组，共 12 类监控信息。
+      </div>
+
+      <!-- 概览 -->
+      <div class="info-section">
+        <h3 class="info-section-title">监控概览</h3>
+        <div class="info-section-body">
+          <div class="overview-grid">
+            <div class="overview-item">
+              <div class="overview-label">监控期间</div>
+              <div class="overview-value">2026-01-27 至 2026-12-31</div>
+            </div>
+            <div class="overview-item">
+              <div class="overview-label">被监控主体</div>
+              <div class="overview-value">上下游合作企业</div>
+            </div>
+            <div class="overview-item">
+              <div class="overview-label">监控信息类型</div>
+              <div class="overview-value">12 类</div>
+            </div>
+            <div class="overview-item">
+              <div class="overview-label">发现风险项</div>
+              <div class="overview-value">0 项</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ① 工商变更 -->
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">①</span>工商信息变更 <span class="cat-chip cat-chip-a">工商变更</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 22%;">变更事项</th><th style="width: 18%;">变更日期</th><th>变更前</th><th>变更后</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td>注册资本变更</td><td class="mono">2026-03-18</td><td>5,000 万人民币</td><td>8,000 万人民币</td></tr>
+              <tr><td class="mono">2</td><td>法定代表人变更</td><td class="mono">2026-05-06</td><td>张三</td><td>李四</td></tr>
+              <tr><td class="mono">3</td><td>注册地址变更</td><td class="mono">2026-06-24</td><td>河南省郑州市金水区花园路 159 号</td><td>河南省郑州市管城回族区圃田站南路 88 号</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">②</span>工商信息异常 <span class="cat-chip cat-chip-a">工商变更</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">③</span>税务评级异常 <span class="cat-chip cat-chip-a">工商变更</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② 司法诉讼 -->
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">④</span>被执行人核查 <span class="cat-chip cat-chip-b">司法诉讼</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 18%;">立案时间</th><th style="width: 20%;">案号</th><th style="width: 20%;">执行法院</th><th style="width: 14%;">执行标的(元)</th><th>执行对象</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2026-04-09</td><td class="mono">(2026)豫0105执1023号</td><td>郑州市金水区人民法院</td><td class="mono">1,280,000.00</td><td>河南中豫港通供应链管理有限公司</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑤</span>被列入失信被执行人 <span class="cat-chip cat-chip-b">司法诉讼</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑥</span>被限制高消费 <span class="cat-chip cat-chip-b">司法诉讼</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑦</span>股权冻结核查 <span class="cat-chip cat-chip-b">司法诉讼</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑧</span>破产重整核查 <span class="cat-chip cat-chip-b">司法诉讼</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑨</span>严重违法核查 <span class="cat-chip cat-chip-b">司法诉讼</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑩</span>税收违法核查 <span class="cat-chip cat-chip-b">司法诉讼</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 经营风险 -->
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑪</span>欠税公告核查 <span class="cat-chip cat-chip-c">经营风险</span></h3>
+        <div class="info-section-body no-pad">
+          <div class="empty-box">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <div>暂无数据</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑫</span>动产抵押核查 <span class="cat-chip cat-chip-c">经营风险</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 16%;">登记编号</th><th style="width: 10%;">状态</th><th style="width: 16%;">抵押人</th><th style="width: 16%;">抵押权人</th><th>被担保债权数额</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">41010020260000123</td><td><span class="risk-level risk-level-low">有效</span></td><td>河南中豫港通供应链管理有限公司</td><td>郑州银行股份有限公司</td><td class="mono">30,000,000.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../shared/js/topnav-drawer.js"></script>
+<script src="../shared/js/left-sidemenu.js"></script>
+<script src="../assets/js/pin-annotation.js"></script>
+</body>
+</html>
