@@ -35,6 +35,8 @@ SPEC = [
         "注册地址为虚拟/集群/托管地址、一址多企≥5 家",
         "长期零申报、非正常户、走逃失联、欠税≥3 次",
         "无实缴资本、经营范围宽泛无具体品类",
+        # v1.46.0：加回该校验项（v1.42.1 曾移除），校验项名按用户指定改写
+        "近期平台未开展该项目品类的贸易，且与该企业无历史业务记录",
     ]),
     ("资质缺失风险", [
         "拟交易商品品类不在其工商经营范围内",
@@ -79,7 +81,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
 
     rows = panel.locator("tbody tr")
     n = rows.count()
-    check(f"{label}：主体风险共 14 项", n == 14, f"实际 {n} 项")
+    check(f"{label}：主体风险共 15 项", n == 15, f"实际 {n} 项")
 
     # ===== v1.38.7 助手：按 rowspan 语义还原每行的列文本 =====
     # 合并单元格覆盖的行**没有**该 td → 逐行 locator 会超时；
@@ -122,7 +124,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
         ".map(t => t.getAttribute('rowspan')).join(',')")
     check(f"{label}：分类列使用 rowspan 合并（内容跨行）", spans != "", f"实际 {spans!r}")
     if label == "项目详情":
-        check(f"{label}：主体风险分类合并 rowspan=4/4/5/1", spans == "4,4,5,1", f"实际 {spans}")
+        check(f"{label}：主体风险分类合并 rowspan=4/5/5/1", spans == "4,5,5,1", f"实际 {spans}")
     # 内容垂直居中
     valign = panel.evaluate(
         "(el) => { const t = el.querySelector('tbody td.risk-td-cat-merged');"
@@ -150,8 +152,10 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     all_names = " ".join(names)
     check(f"{label}：已移除「社保人数≤1 人、无工资个税记录、无水电消耗数据」",
           "社保人数" not in all_names)
-    check(f"{label}：已移除「与该企业无历史业务记录且突然开展大额新增品类贸易」",
-          "无历史业务记录" not in all_names)
+    # v1.46.0：加回该校验项（校验项名按用户指定改写）
+    check(f"{label}：含「近期平台未开展该项目品类的贸易，且与该企业无历史业务记录」",
+          "近期平台未开展该项目品类的贸易，且与该企业无历史业务记录" in all_names,
+          f"实际 {all_names}")
 
     # ---- v1.38.6：风险逻辑（对应合规要求）按检查分类给固定合规要求 ----
     LOGIC = {
@@ -180,7 +184,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     check(f"{label}：列顺序为 检查分类 │ 风险逻辑 │ 校验项 │ 检查过程 │ 风险提示 │ 备注",
           order.startswith("category,rule,name,desc,result,remark"), f"实际 {order}")
 
-    check(f"{label}：17 项校验项与需求清单逐条一致", names == EXPECT_NAMES,
+    check(f"{label}：15 项校验项与需求清单逐条一致", names == EXPECT_NAMES,
           f"实际前 3 项 {names[:3]}")
     # v1.38.6：风险逻辑列改为按分类给固定合规要求（不再随匹配留空）
     # → 只有「检查过程」列对未匹配项留空
@@ -433,7 +437,8 @@ def main():
         check("共享清单已加载", bool(spec))
 
         # ---- v1.42.0：企业合规调查问题 2 已去掉，题号重编 ----
-        # ---- v1.44.0：问题 6（控制与集团主业关联度较低的业务规模）已去掉 → 11 题变 10 题 ----
+        # ---- v1.44.0：问题 6 已去掉 → 11 题变 10 题
+        # ---- v1.46.0：原始第 8 题（品牌类商品 + 授权子项）已去掉 → 10 题变 9 题 ----
         page.goto(f"{BASE}/pages/project-detail.html", wait_until="networkidle")
         page.wait_for_timeout(1000)
         page.click('.step-label[data-step="2"]')
@@ -443,22 +448,24 @@ def main():
                 for i in range(srows.count())]
         main_nums = [x for x in snum if x.isdigit()]
         sub_nums = [x for x in snum if not x.isdigit()]
-        check("合规调查主问题为 10 题", len(main_nums) == 10, f"实际 {len(main_nums)} 题")
-        check("合规调查主问题题号连续 1~10",
-              main_nums == [str(i) for i in range(1, 11)], f"实际 {main_nums}")
-        check("合规调查含 10.1 条件子项", "10.1" in sub_nums, f"实际子项 {sub_nums}")
+        check("合规调查主问题为 9 题", len(main_nums) == 9, f"实际 {len(main_nums)} 题")
+        check("合规调查主问题题号连续 1~9",
+              main_nums == [str(i) for i in range(1, 10)], f"实际 {main_nums}")
+        check("合规调查含 9.1 条件子项", "9.1" in sub_nums, f"实际子项 {sub_nums}")
         stext = " ".join(srows.nth(i).locator("td").nth(1).inner_text()
                          for i in range(srows.count()))
         check("合规调查已去掉问题 2（无员工工资、个税记录）",
               "无员工工资" not in stext, stext[:80])
         check("合规调查含新增问题「是否涉及特定种类货品贸易」",
               "涉及特定种类货品贸易" in stext, stext[:120])
-        check("合规调查含 10.1 专项存储空间及设备",
+        check("合规调查含 9.1 专项存储空间及设备",
               "专项存储空间及对应设备" in stext, stext[:120])
+        check("合规调查已去掉原始第 8 题（是否涉及品牌类商品）",
+              "涉及品牌类商品" not in stext, stext[:120])
         check("合规调查已去掉问题 6（控制与集团主业关联度较低的业务规模）",
               "控制与集团主业关联度较低的业务规模" not in stext, stext[:120])
 
-        # ---- v1.44.0：q8a（显示 6.1）仅在 q8=yes 的企业下渲染 → 切到企业 B 校验 ----
+        # ---- v1.46.0：9.1 仅在 q12=yes 的企业下渲染 → 切到企业 B 校验 ----
         page.select_option("#companySelect", "tielong")
         page.wait_for_timeout(900)
         srows2 = page.locator("#surveyReadonlyContainer .survey-readonly-table tbody tr")
@@ -466,14 +473,16 @@ def main():
                  for i in range(srows2.count())]
         main2 = [x for x in snum2 if x.isdigit()]
         sub2 = [x for x in snum2 if not x.isdigit()]
-        check("合规调查（企业B）主问题题号连续 1~10",
-              main2 == [str(i) for i in range(1, 11)], f"实际 {main2}")
-        check("合规调查（企业B）含 6.1 条件子项（q8a 重编后）",
-              "6.1" in sub2, f"实际子项 {sub2}")
+        check("合规调查（企业B）主问题题号连续 1~9",
+              main2 == [str(i) for i in range(1, 10)], f"实际 {main2}")
+        check("合规调查（企业B）含 9.1 条件子项（q12a 重编后）",
+              "9.1" in sub2, f"实际子项 {sub2}")
         stext2 = " ".join(srows2.nth(i).locator("td").nth(1).inner_text()
                           for i in range(srows2.count()))
         check("合规调查（企业B）已去掉问题 6",
               "控制与集团主业关联度较低的业务规模" not in stext2, stext2[:120])
+        check("合规调查（企业B）已去掉原始第 8 题（是否涉及品牌类商品）",
+              "涉及品牌类商品" not in stext2, stext2[:120])
 
         # ---------- 申请页可交互问卷：题号 + 提交校验（v1.44.0）----------
         page.goto(f"{BASE}/pages/project-apply.html", wait_until="networkidle")
@@ -481,8 +490,8 @@ def main():
         page.click('.step[data-step="2"]')
         page.wait_for_timeout(900)
         banner = page.locator("#applySurveyBannerText").inner_text().strip()
-        check("申请页：问卷横幅为「针对 10 项合规考察项填写问卷」",
-              "10 项" in banner and "11 项" not in banner, banner)
+        check("申请页：问卷横幅为「针对 9 项合规考察项填写问卷」",
+              "9 项" in banner and "10 项" not in banner, banner)
         page.click("#applySurveyBannerBtn")
         page.wait_for_timeout(900)
 
@@ -493,20 +502,20 @@ def main():
         anums = _qnums()
         amain = [x for x in anums if x.isdigit()]
         asub = [x for x in anums if not x.isdigit()]
-        check("申请页：问卷主问题题号 1~10 连续",
-              amain == [str(i) for i in range(1, 11)], f"实际 {amain}")
-        check("申请页：问卷条件子项号为 6.1 / 10.1",
-              "6.1" in asub and "10.1" in asub, f"实际 {asub}")
+        check("申请页：问卷主问题题号 1~9 连续",
+              amain == [str(i) for i in range(1, 10)], f"实际 {amain}")
+        check("申请页：问卷条件子项号为 9.1",
+              "9.1" in asub, f"实际 {asub}")
         atitles = page.evaluate("""() => [...document.querySelectorAll('.survey-q-title')]
             .map(e => e.textContent.trim())""")
         check("申请页：问卷已去掉问题 6（控制与集团主业关联度较低的业务规模）",
               not any("关联度较低" in t for t in atitles),
               f"{[t for t in atitles if '关联度' in t]}")
-        check("申请页：问卷进度文案为「/ 10 已答」",
-              "/ 10 已答" in page.locator(".modal-footer").first.inner_text(),
+        check("申请页：问卷进度文案为「/ 9 已答」",
+              "/ 9 已答" in page.locator(".modal-footer").first.inner_text(),
               page.locator(".modal-footer").first.inner_text()[:60])
 
-        # 提交校验：9 题拦截 → 补 6.1 拦截 → 补 10.1 提交成功
+        # 提交校验：8 题拦截 → 补 9.1 拦截 → 提交成功
         _alerts = []
         page.on("dialog", lambda d: (_alerts.append(d.message), d.dismiss()))
 
@@ -525,25 +534,21 @@ def main():
                           " if (b) b.click(); }")
             page.wait_for_timeout(900)
 
-        MAIN_QS = ["q1", "q3", "q4", "q5", "q7", "q8", "q9", "q10", "q11", "q12"]
+        MAIN_QS = ["q1", "q3", "q4", "q5", "q7", "q9", "q10", "q11", "q12"]
         for qid in MAIN_QS[:-1]:
             _click_q(qid)
         page.wait_for_timeout(300)
         _submit()
-        check("申请页：9 题提交被拦截",
-              any("请完成全部 10 项问卷（已答 9 / 10）" in a for a in _alerts), f"{_alerts}")
+        check("申请页：8 题提交被拦截",
+              any("请完成全部 9 项问卷（已答 8 / 9）" in a for a in _alerts), f"{_alerts}")
 
         _click_q("q12")
         page.wait_for_timeout(300)
         _submit()
-        check("申请页：6.1 未答被拦截且提示 6.1",
-              any("请回答 6.1 品牌授权情况" in a for a in _alerts), f"{_alerts}")
-
-        _click_q("applyq8a", "authorized")
-        page.wait_for_timeout(300)
-        _submit()
-        check("申请页：10.1 未答被拦截且提示 10.1",
-              any("请回答 10.1 专项存储空间及设备情况" in a for a in _alerts), f"{_alerts}")
+        blocked91 = [a for a in _alerts if "9.1" in a]
+        check("申请页：答满 9 题但 9.1 未答 → 被拦截", bool(blocked91), f"{_alerts}")
+        check("申请页：拦截文案为「请回答 9.1 专项存储空间及设备情况」",
+              bool(blocked91) and "请回答 9.1 专项存储空间及设备情况" in blocked91[0], f"{_alerts}")
 
         _click_q("applyq12a", "no")
         page.wait_for_timeout(300)
