@@ -31,6 +31,8 @@ SPEC = [
         "服务集团主业",
     ]),
     ("空壳企业风险", [
+        # v1.48.0：新增（置于「成立时间＜6 个月…」之前）
+        "该企业是否被列入合作黑名单或被标记为假国央企",
         "成立时间＜6 个月且拟开展单笔＞500 万大额贸易",
         "注册地址为虚拟/集群/托管地址、一址多企≥5 家",
         "长期零申报、非正常户、走逃失联、欠税≥3 次",
@@ -81,7 +83,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
 
     rows = panel.locator("tbody tr")
     n = rows.count()
-    check(f"{label}：主体风险共 15 项", n == 15, f"实际 {n} 项")
+    check(f"{label}：主体风险共 16 项", n == 16, f"实际 {n} 项")
 
     # ===== v1.38.7 助手：按 rowspan 语义还原每行的列文本 =====
     # 合并单元格覆盖的行**没有**该 td → 逐行 locator 会超时；
@@ -116,7 +118,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
         if not rule and not desc:
             blanks += 1
     check(f"{label}：检查分类只含 4 类", set(cats) <= set(EXPECT_COUNT), f"实际 {sorted(set(cats))}")
-    check(f"{label}：4 类数量正确（4/6/5/2）",
+    check(f"{label}：4 类数量正确（4/6/5/1）",
           Counter(cats) == EXPECT_COUNT, f"实际 {dict(Counter(cats))}")
     # ---- v1.38.9：rowspan 合并（内容垂直居中）+ 合并区域内横线补绘 ----
     spans = panel.evaluate(
@@ -124,7 +126,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
         ".map(t => t.getAttribute('rowspan')).join(',')")
     check(f"{label}：分类列使用 rowspan 合并（内容跨行）", spans != "", f"实际 {spans!r}")
     if label == "项目详情":
-        check(f"{label}：主体风险分类合并 rowspan=4/5/5/1", spans == "4,5,5,1", f"实际 {spans}")
+        check(f"{label}：主体风险分类合并 rowspan=4/6/5/1", spans == "4,6,5,1", f"实际 {spans}")
     # 内容垂直居中
     valign = panel.evaluate(
         "(el) => { const t = el.querySelector('tbody td.risk-td-cat-merged');"
@@ -156,6 +158,18 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     check(f"{label}：含「近期平台未开展该项目品类的贸易，且与该企业无历史业务记录」",
           "近期平台未开展该项目品类的贸易，且与该企业无历史业务记录" in all_names,
           f"实际 {all_names}")
+    # v1.48.0：新增校验项「该企业是否被列入合作黑名单或被标记为假国央企」
+    check(f"{label}：含「该企业是否被列入合作黑名单或被标记为假国央企」",
+          "该企业是否被列入合作黑名单或被标记为假国央企" in all_names, f"实际 {all_names}")
+    _sg = None
+    for _i in range(n):
+        _t = rows.nth(_i).locator("td.risk-td-name")
+        if _t.count() and _t.inner_text().strip() == "该企业是否被列入合作黑名单或被标记为假国央企":
+            _d = rows.nth(_i).locator("td.risk-td-desc")
+            _sg = _d.inner_text().strip() if _d.count() else ""
+            break
+    check(f"{label}：新增校验项检查过程非空且与两页一致",
+          bool(_sg) and "合作黑名单" in _sg, f"实际 {_sg!r}")
 
     # ---- v1.38.6：风险逻辑（对应合规要求）按检查分类给固定合规要求 ----
     LOGIC = {
@@ -184,7 +198,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     check(f"{label}：列顺序为 检查分类 │ 风险逻辑 │ 校验项 │ 检查过程 │ 风险提示 │ 备注",
           order.startswith("category,rule,name,desc,result,remark"), f"实际 {order}")
 
-    check(f"{label}：15 项校验项与需求清单逐条一致", names == EXPECT_NAMES,
+    check(f"{label}：16 项校验项与需求清单逐条一致", names == EXPECT_NAMES,
           f"实际前 3 项 {names[:3]}")
     # v1.38.6：风险逻辑列改为按分类给固定合规要求（不再随匹配留空）
     # → 只有「检查过程」列对未匹配项留空
