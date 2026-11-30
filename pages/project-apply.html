@@ -477,7 +477,7 @@
     .risk-rule-list li { margin-bottom: 2px; }
     .risk-td-desc .risk-desc { font-size: 12px; color: var(--text-tertiary); line-height: 1.7; }
     .risk-td-result { text-align: center; }
-    /* v1.38.5：系统诊断结论 = 系统自动判定，只读标签（cursor:default，无下拉箭头） */
+    /* v1.45.0：「系统诊断结论」更名为「风险提示」；v1.38.5 起 = 系统自动判定，只读标签（cursor:default，无下拉箭头） */
     .risk-result-tag { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: default; }
     .risk-result-ok { background: rgba(16, 185, 129, 0.12); color: #047857; }
     .risk-result-warn { background: rgba(220, 38, 38, 0.12); color: #B91C1C; }
@@ -1738,7 +1738,7 @@
             const ruleHtml = Array.isArray(logicText)
               ? '<ol class="risk-rule-list">' + logicText.map(x => '<li>' + x + '</li>').join('') + '</ol>'
               : logicText;
-            // v1.38.5：系统诊断结论为**系统自动判定** → 改为只读标签，不可手工修改
+            // v1.38.5：风险提示为**系统自动判定** → 改为只读标签，不可手工修改
             // 人工补充判断请用右侧「备注」列（低/中/高风险 + 自定义描述）
             const tag = `<span class="risk-result-tag risk-result-${isWarn ? 'warn' : 'ok'}" title="系统自动判定，不可手工修改；如需补充判断请填写右侧备注">${isWarn ? '⚠ 存在风险' : '✓ 无风险'}</span>`;
             // v1.38.9：rowspan 合并 → 内容在分组内垂直居中；横线由 JS 补回
@@ -1765,7 +1765,7 @@
                   <th class="risk-th-rule">风险逻辑（对应合规要求）</th>
                   <th class="risk-th-name">校验项</th>
                   <th>检查过程</th>
-                  <th class="risk-th-result">系统诊断结论</th>
+                  <th class="risk-th-result">风险提示</th>
                   <th class="risk-th-remark">备注</th>
                 </tr></thead>
                 <tbody>${rows}</tbody>
@@ -1889,7 +1889,7 @@
       applyPersistRemarks(companyKey);
     }
 
-    // v1.38.5：已移除 toggleApplyRiskResult —— 系统诊断结论为只读（系统自动判定）
+    // v1.38.5：已移除 toggleApplyRiskResult —— 风险提示为只读（系统自动判定）
 
     // v1.7.99.282 风控合规提醒 tab 切换（apply）
     function switchApplyRiskTab(companyKey, tab) {

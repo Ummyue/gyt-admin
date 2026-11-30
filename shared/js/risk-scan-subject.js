@@ -108,7 +108,7 @@
           // 清单显式给出的检查过程优先于源项默认描述
           desc: it.desc || (hit && hit.desc ? hit.desc : ''),
           status: isWarn ? 'warn' : (hit && hit.status ? hit.status : 'ok'),
-          // 源项位置：改「系统诊断结论」时要写回原来的 trade / internal 条目
+          // 源项位置：改「风险提示」时要写回原来的 trade / internal 条目
           srcTab: hit ? (hit.tab || '') : '',
           srcIdx: hit && typeof hit.idx === 'number' ? hit.idx : -1,
         });

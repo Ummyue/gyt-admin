@@ -6,7 +6,7 @@
 1. 贸易风险 + 主体风险 合并，合并后新 tab 为主体风险
 2. 第一列检查分类 = 4 类：主责主业合规 / 空壳企业风险 / 资质缺失风险 / 客户产业链定位
 3. 各分类的校验项按业务清单落地
-4. 「校验结果」→「系统诊断结论」，其后新增「备注」列
+4. 「校验结果」→「风险提示」（v1.45.0 前称「系统诊断结论」），其后新增「备注」列
    （低风险 / 中风险 / 高风险 / 自定义描述，自定义 ≤24 字）
 5. 检查过程沿用原型现有规则，匹配不到的留空
 
@@ -70,8 +70,8 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
 
     panel = page.locator(panel_sel).first
     heads = panel.locator("thead th").all_inner_texts()
-    check(f"{label}：表头第 5 列是「系统诊断结论」",
-          len(heads) >= 5 and heads[4] == "系统诊断结论", f"实际 {heads}")
+    check(f"{label}：表头第 5 列是「风险提示」",
+          len(heads) >= 5 and heads[4] == "风险提示", f"实际 {heads}")
     check(f"{label}：表头第 6 列是「备注」",
           len(heads) >= 6 and heads[5] == "备注", f"实际 {heads}")
     check(f"{label}：表头前 3 列 = 检查分类 / 风险逻辑（对应合规要求）/ 校验项",
@@ -177,7 +177,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
                     " if (!r) return '';"
                     " return [...r.children].map(c => { const m = c.className.match(/risk-td-([a-z]+)/);"
                     " return m ? m[1] : '?'; }).join(','); }")
-    check(f"{label}：列顺序为 检查分类 │ 风险逻辑 │ 校验项 │ 检查过程 │ 系统诊断结论 │ 备注",
+    check(f"{label}：列顺序为 检查分类 │ 风险逻辑 │ 校验项 │ 检查过程 │ 风险提示 │ 备注",
           order.startswith("category,rule,name,desc,result,remark"), f"实际 {order}")
 
     check(f"{label}：17 项校验项与需求清单逐条一致", names == EXPECT_NAMES,
@@ -274,7 +274,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
                     " if (!t) return true;"
                     " return t.scrollWidth > t.clientWidth + 1;"
                     "}")
-    check(f"{label}：系统诊断结论文案未被截断", not clipped)
+    check(f"{label}：风险提示文案未被截断", not clipped)
 
     # ---- v1.38.2：列线框 + 两模块视觉区分 ----
     merged = panel.locator("tbody td.risk-td-category").first
@@ -286,10 +286,10 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     th_res = panel.locator("thead th.risk-th-result").first
     th_rem = panel.locator("thead th.risk-th-remark").first
     sep = th_rem.evaluate("e => getComputedStyle(e).borderLeftWidth")
-    check(f"{label}：备注列与系统诊断结论列之间有竖向分隔", sep == "1px", f"实际 {sep}")
+    check(f"{label}：备注列与风险提示列之间有竖向分隔", sep == "1px", f"实际 {sep}")
     bg1 = th_res.evaluate("e => getComputedStyle(e).backgroundColor")
     bg2 = th_rem.evaluate("e => getComputedStyle(e).backgroundColor")
-    check(f"{label}：备注列表头底色与系统诊断结论列不同", bg1 != bg2, f"{bg1} vs {bg2}")
+    check(f"{label}：备注列表头底色与风险提示列不同", bg1 != bg2, f"{bg1} vs {bg2}")
 
     # ---- 备注交互 ----
     sel = rows.first.locator(".risk-remark-select")
@@ -326,7 +326,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     check(f"{label}：切换 tab 后备注保留", sel2.input_value() == "custom",
           f"实际 {sel2.input_value()!r}")
 
-    # ---- v1.38.1：排序后「系统诊断结论」写回与备注不错位 ----
+    # ---- v1.38.1：排序后「风险提示」写回与备注不错位 ----
     # 给第 5 行（空壳企业风险组内）打备注，再切走切回，确认仍落在同一行
     r5 = panel.locator("tbody tr").nth(5)
     r5.locator(".risk-remark-select").select_option("high")
@@ -338,9 +338,9 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     v5 = panel.locator("tbody tr").nth(5).locator(".risk-remark-select").input_value()
     check(f"{label}：排序后备注不错位（仍在第 5 行）", v5 == "high", f"实际 {v5!r}")
 
-    # v1.38.5：系统诊断结论 → 只读标签，不可手工修改
+    # v1.38.5：风险提示 → 只读标签，不可手工修改
     n_sel = panel.locator("tbody td.risk-td-result select").count()
-    check(f"{label}：系统诊断结论不再是可编辑下拉框", n_sel == 0, f"实际 {n_sel} 个 select")
+    check(f"{label}：风险提示不再是可编辑下拉框", n_sel == 0, f"实际 {n_sel} 个 select")
     n_tag = panel.locator("tbody td.risk-td-result .risk-result-tag").count()
     n_rows = panel.locator("tbody tr").count()
     check(f"{label}：每行都有只读诊断结论标签", n_tag == n_rows, f"标签 {n_tag} / 行 {n_rows}")
