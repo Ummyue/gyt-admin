@@ -35,7 +35,6 @@ SPEC = [
         "注册地址为虚拟/集群/托管地址、一址多企≥5 家",
         "长期零申报、非正常户、走逃失联、欠税≥3 次",
         "无实缴资本、经营范围宽泛无具体品类",
-        "与该企业无历史业务记录且突然开展大额新增品类贸易",
     ]),
     ("资质缺失风险", [
         "拟交易商品品类不在其工商经营范围内",
@@ -80,7 +79,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
 
     rows = panel.locator("tbody tr")
     n = rows.count()
-    check(f"{label}：主体风险共 15 项", n == 15, f"实际 {n} 项")
+    check(f"{label}：主体风险共 14 项", n == 14, f"实际 {n} 项")
 
     # ===== v1.38.7 助手：按 rowspan 语义还原每行的列文本 =====
     # 合并单元格覆盖的行**没有**该 td → 逐行 locator 会超时；
@@ -123,7 +122,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
         ".map(t => t.getAttribute('rowspan')).join(',')")
     check(f"{label}：分类列使用 rowspan 合并（内容跨行）", spans != "", f"实际 {spans!r}")
     if label == "项目详情":
-        check(f"{label}：主体风险分类合并 rowspan=4/5/5/1", spans == "4,5,5,1", f"实际 {spans}")
+        check(f"{label}：主体风险分类合并 rowspan=4/4/5/1", spans == "4,4,5,1", f"实际 {spans}")
     # 内容垂直居中
     valign = panel.evaluate(
         "(el) => { const t = el.querySelector('tbody td.risk-td-cat-merged');"
@@ -151,6 +150,8 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     all_names = " ".join(names)
     check(f"{label}：已移除「社保人数≤1 人、无工资个税记录、无水电消耗数据」",
           "社保人数" not in all_names)
+    check(f"{label}：已移除「与该企业无历史业务记录且突然开展大额新增品类贸易」",
+          "无历史业务记录" not in all_names)
 
     # ---- v1.38.6：风险逻辑（对应合规要求）按检查分类给固定合规要求 ----
     LOGIC = {
