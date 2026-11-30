@@ -775,7 +775,7 @@
             <div class="apply-survey-banner-icon">📋</div>
             <div class="apply-survey-banner-body">
               <div class="apply-survey-banner-title">企业合规调查 · 生成风控提醒</div>
-              <div class="apply-survey-banner-desc" id="applySurveyBannerText">针对 8 项合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果</div>
+              <div class="apply-survey-banner-desc" id="applySurveyBannerText">针对 5 项合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果</div>
             </div>
             <button type="button" class="apply-survey-banner-btn" id="applySurveyBannerBtn" onclick="openApplyComplianceSurveyDialog()">
               <span class="apply-survey-btn-label">开始填写</span>
@@ -2929,8 +2929,8 @@
       '禁止品类业务风险': 'trade',
       '业务方向模糊风险': 'trade',
       '低关联业务规模风险': 'trade',
-      '客户集中贸易类风险': 'trade',
       '拟开展单笔＞500 万大额贸易': 'trade',
+      '连带担保风险': 'relation',
       '无历史业务记录': 'trade',
       '突然开展大额新增品类贸易': 'trade',
       '经营范围中无贸易、供应链管理': 'trade',
@@ -2950,7 +2950,6 @@
       '历史业务缺失风险': 'trade',
       '超范围经营风险': 'trade',
       '上下游贸易类风险': 'relation',
-      '合作方频繁变更风险': 'relation',
       // internal（原"内部数据"v1.7.99.302 改名"主体风险"）
       '成立时间＜6 个月': 'internal',
       '社保人数≤1 人': 'internal',
@@ -3107,22 +3106,16 @@
       var questions = [
         // Q1：用户新增"对应上下游企业是否将开展单笔>500万大额贸易"
         { id: 'q1',  num: 1,  title: '本次与 ' + c.name + ' 是否将开展单笔>500万的大额贸易？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q1  || '' },
-        // Q3：原"超范围经营" → 改为"一址多企 ≥5"
-        { id: 'q3',  num: 2,  title: '存在与 ' + c.name + ' 的注册地址相同的企业 ≥5 家？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q3  || '' },
         // Q4：原"无历史业务+新增品类" → 改为"集团禁止开展业务范围"
-        { id: 'q4',  num: 3,  title: '本次与 ' + c.name + ' 开展业务品类是否属于集团公司禁止开展的业务范围？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q4  || '' },
+        { id: 'q4',  num: 2,  title: '本次与 ' + c.name + ' 开展业务品类是否属于集团公司禁止开展的业务范围？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q4  || '' },
         // Q5：原"仓储业务+协议" → 改为"清晰的供应链业务方向和模式"
-        { id: 'q5',  num: 4,  title: c.name + ' 公司是否具有清晰的供应链业务方向和模式？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q5  || '' },
-        // Q9：原"上下游贸易类企业" → 改为"贸易类企业占比超过 80%"
-        { id: 'q9',  num: 5,  title: c.name + ' 的合作客户中，贸易类企业占比超过 80%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q9  || '' },
-        // Q10：保留"前五大客户变动频繁"
-        { id: 'q10', num: 6,  title: c.name + ' 的前五大客户变动频繁，连续三个月变动率＞50%？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q10 || '' },
-        // Q11：新增"是否具备固定物流合作、运输资质与稳定运力"（经营行为类，补充之前问卷缺失项）
-        { id: 'q11', num: 7, title: '本次与 ' + c.name + ' 是否具备固定物流合作、运输资质与稳定运力？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q11 || '' },
-        // Q12：v1.43.0 新增"是否涉及特定种类货品贸易" + 8.1 条件子项（专项存储空间及设备）
-        { id: 'q12', num: 8, title: '本次与 ' + c.name + ' 是否涉及特定种类货品贸易？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q12 || '' },
+        { id: 'q5',  num: 3,  title: c.name + ' 公司是否具有清晰的供应链业务方向和模式？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q5  || '' },
+        // Q7：v1.49.0 还原（v1.47.0 曾按 user 要求去掉）→ "为另一方贸易合同提供连带责任担保"
+        { id: 'q7',  num: 4,  title: c.name + ' 是否为另一方贸易合同提供连带责任担保？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q7  || '' },
+        // Q12：v1.43.0 新增"是否涉及特定种类货品贸易" + 5.1 条件子项（专项存储空间及设备）
+        { id: 'q12', num: 5, title: '本次与 ' + c.name + ' 是否涉及特定种类货品贸易？', options: [{v: 'yes', l: '是'}, {v: 'no', l: '否'}], defaultV: answers.q12 || '' },
         {
-          id: 'q12a', num: '8.1', title: '是否具备有效的专项存储空间及对应设备？', options: [], defaultV: answers.q12a || '',
+          id: 'q12a', num: '5.1', title: '是否具备有效的专项存储空间及对应设备？', options: [], defaultV: answers.q12a || '',
           conditional: function(state) {
             return '<div class="survey-q-extra" id="apply_q12a_extra" style="' + (state.q12 === 'yes' ? '' : 'display:none') + '">'
               + '<label style="margin-top:0;">基于上方「是否涉及特定种类货品贸易？」展开</label>'
@@ -3186,14 +3179,14 @@
         +          APPLY_PROJECT_DOWNSTREAM.map(function(n) { return '<span style="display: inline-block; padding: 1px 7px; background: rgba(16, 185, 129, 0.1); color: #047857; border-radius: 10px; font-size: 11px;">↓ ' + n + '</span>'; }).join('')
         +        '</span>'
         +      '</div>'
-        +      '<div style="margin-top: 4px; color: var(--text-tertiary); font-size: 11px;">请如实填写以下 8 项企业级合规考察项。系统会根据每家企业的答案自动在「企业尽调报告」企业风险扫描结果中生成对应风险条目。</div>'
+        +      '<div style="margin-top: 4px; color: var(--text-tertiary); font-size: 11px;">请如实填写以下 5 项企业级合规考察项。系统会根据每家企业的答案自动在「企业尽调报告」企业风险扫描结果中生成对应风险条目。</div>'
         +    '</div>'
         +    '<div id="applySurveyQuestionsBody">'
         +    questionsHtml
         +    '</div>'
         + '  </div>'
         + '  <div class="modal-footer">'
-        +    '<span style="font-size: 12px; color: var(--text-tertiary);"><span id="applySurveyProgress">0</span> / 8 已答（按当前企业统计）</span>'
+        +    '<span style="font-size: 12px; color: var(--text-tertiary);"><span id="applySurveyProgress">0</span> / 5 已答（按当前企业统计）</span>'
         +    '<div class="spacer"></div>'
         +    '<button type="button" class="btn btn-secondary" onclick="closeApplyComplianceSurveyDialog()">取消</button>'
         +    '<button type="button" class="btn btn-secondary" onclick="skipApplyComplianceSurvey()">暂不填写</button>'
@@ -3243,7 +3236,7 @@
     function updateApplySurveyProgress() {
       var temp = window.__applySurveyTemp || {};
       var count = 0;
-      ['q1','q3','q4','q5','q9','q10','q11','q12'].forEach(function(q) { if (temp[q]) count++; });
+      ['q1','q4','q5','q7','q12'].forEach(function(q) { if (temp[q]) count++; });
       var el = document.getElementById('applySurveyProgress');
       if (el) el.textContent = count;
     }
@@ -3284,14 +3277,14 @@
     function submitApplyComplianceSurvey() {
       var temp = window.__applySurveyTemp || {};
       var answered = 0;
-      ['q1','q3','q4','q5','q9','q10','q11','q12'].forEach(function(q) { if (temp[q]) answered++; });
-      if (answered < 8) {
-        alert('请完成全部 8 项问卷（已答 ' + answered + ' / 8）');
+      ['q1','q4','q5','q7','q12'].forEach(function(q) { if (temp[q]) answered++; });
+      if (answered < 5) {
+        alert('请完成全部 5 项问卷（已答 ' + answered + ' / 5）');
         return;
       }
       // v1.43.0：q12 → q12a 条件校验（涉及特定种类货品 → 专项存储空间及设备）
       if (temp.q12 === 'yes' && !temp.q12a) {
-        alert('请回答 8.1 专项存储空间及设备情况');
+        alert('请回答 5.1 专项存储空间及设备情况');
         return;
       }
       applySurveyAnswers[applyCurrentCompanyId] = Object.assign({}, temp);
@@ -3325,10 +3318,6 @@
       if (answers.q1 === 'yes') {
         risks.push({ tab: 'trade', name: '大额贸易风险', status: 'warn', desc: '截至 ' + c.scanTime + '，本次与 ' + c.shortName + ' 拟开展单笔金额＞500 万的大额贸易，需关注资金来源、付款方式及交易背景真实性。' });
       }
-      // Q3：存在与 [企业] 的注册地址相同的企业 ≥5 家？
-      if (answers.q3 === 'yes') {
-        risks.push({ tab: 'internal', name: '一址多企 ≥5 家', status: 'warn', desc: '截至 ' + c.scanTime + '，存在 5 家及以上企业与 ' + c.shortName + ' 注册地址相同，存在集群注册或空壳嫌疑。', category: '主体合规类', rule: '一址多企数量是否≥5' });
-      }
       // Q4：本次与 [企业] 开展业务品类是否属于集团公司禁止开展的业务范围？
       if (answers.q4 === 'yes') {
         risks.push({ tab: 'trade', name: '禁止品类业务风险', status: 'warn', desc: '截至 ' + c.scanTime + '，本次与 ' + c.shortName + ' 开展业务品类属于集团公司禁止开展的业务范围，需上级审批后方可推进。', category: '贸易实质类', rule: '业务品类是否属于集团禁止范围' });
@@ -3337,19 +3326,11 @@
       if (answers.q5 === 'no') {
         risks.push({ tab: 'trade', name: '业务方向模糊风险', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 缺乏清晰的供应链业务方向和模式，可能影响业务连续性与履约能力。', category: '贸易实质类', rule: '是否具有清晰的供应链业务方向' });
       }
-      // Q9：[企业] 的合作客户中，贸易类企业占比超过 80%？
-      if (answers.q9 === 'yes') {
-        risks.push({ tab: 'trade', name: '客户集中贸易类风险', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 合作客户中贸易类企业占比超过 80%，可能涉及循环贸易，需核查交易背景真实性。', category: '贸易实质类', rule: '贸易类客户占比是否超过 80%' });
+      // Q7：[企业] 是否为另一方贸易合同提供连带责任担保？
+      if (answers.q7 === 'yes') {
+        risks.push({ tab: 'relation', name: '连带担保风险', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 为另一方贸易合同提供连带责任担保，存在或有负债风险，需评估担保履约能力。', category: '关联关系类', rule: '是否为另一方贸易合同提供连带责任担保' });
       }
-      // Q10：[企业] 的前五大客户变动频繁，连续三个月变动率＞50%？
-      if (answers.q10 === 'yes') {
-        risks.push({ tab: 'relation', name: '合作方频繁变更风险', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 前五大客户连续三个月变动率＞50%，存在经营不稳定或客户结构异常风险，需重点关注履约能力。' });
-      }
-      // Q11：本次与 [企业] 是否具备固定物流合作、运输资质与稳定运力？（答"否"=无固定物流合作、无运输资质、无稳定运力）
-      if (answers.q11 === 'no') {
-        risks.push({ tab: 'trade', name: '无固定物流合作、无运输资质、无稳定运力', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 无固定物流合作、无运输资质、无稳定运力，存在履约能力与运输稳定性风险。' });
-      }
-      // Q12：本次与 [企业] 是否涉及特定种类货品贸易？（答"是"+ 8.1"否"=无有效专项存储空间及对应设备）
+      // Q12：本次与 [企业] 是否涉及特定种类货品贸易？（答"是"+ 5.1"否"=无有效专项存储空间及对应设备）
       if (answers.q12 === 'yes' && answers.q12a === 'no') {
         risks.push({ tab: 'trade', name: '特定货品无有效专项存储设备', status: 'warn', desc: '截至 ' + c.scanTime + '，' + c.shortName + ' 涉及特定种类货品贸易，但未具备有效的专项存储空间及对应设备，存在货权失控风险。' });
       }
@@ -3370,7 +3351,7 @@
         btn.style.background = 'linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)';
         btn.style.color = '#047857';
       } else {
-        text.textContent = '针对 8 项企业级合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果';
+        text.textContent = '针对 5 项企业级合规考察项填写问卷，系统将根据答案动态生成企业风险扫描结果';
         btn.querySelector('.apply-survey-btn-label').textContent = '开始填写';
         btn.style.background = 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)';
         btn.style.color = '#fff';
