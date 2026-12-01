@@ -523,9 +523,10 @@
                 </tr>
               </thead>
               <tbody>
-                <!-- v1.52.0：主体准入类各分组与内容同步「企业风险扫描结果」（主体风险 tab）：
-                     主责主业合规(4) + 空壳企业风险(6) + 关联交易风险(6，原样保留) + 资质缺失风险(4) + 客户产业链定位(1) = 21 项
-                     校验项名 / 检查过程 / 检验结果 均与扫描结果同源一致 -->
+                <!-- v1.52.0：主体准入类各分组与内容同步「企业风险扫描结果」（主体风险 tab）
+                <!-- v1.58.0：把「贸易风控合规报告」的 6 项（关联交易风险）并入「空壳企业风险」组，
+                     取消独立的「关联交易风险」分组，避免同一批检查在表里出现两次
+                     主责主业合规(4) + 空壳企业风险(12 = 原6 + 关联交易6) + 资质缺失风险(4) + 客户产业链定位(1) = 21 项 -->
                 <tr>
                 <td class="category-cell qualification" rowspan="21">主体准入类</td>
                 <td rowspan="4">主责主业合规</td>
@@ -549,39 +550,37 @@
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                <td rowspan="6">空壳企业风险</td>
+                <td rowspan="12">空壳企业风险</td>
                 <td>该企业是否被列入合作黑名单或被标记为假国央企</td>
                 <td>截至 2026-07-17 15:46:04，该企业未在我司合作黑名单中（不排除因信息更新延迟导致的不一致情形），且未发现冒用国央企资质或虚假宣传情形，未触发预警。<br><span style="color: var(--text-tertiary); font-size: 11px;">数据源：平台数据</span></td>
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
-                <tr>
+<tr>
                 <td>成立时间＜6 个月且拟开展单笔＞500 万大额贸易</td>
                 <td>截至 2026-07-17 15:46:04，企业成立时间 2009-01-01，已超过 6 个月，未触发预警。<br><span style="color: var(--text-tertiary); font-size: 11px;">数据源：天眼查</span></td>
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
-                <tr>
+<tr>
                 <td>注册地址为虚拟/集群/托管地址、一址多企≥5 家</td>
                 <td>截至 2026-07-17 15:46:04，企业注册地址「河南省郑州市金水区花园路 159 号」为真实商用写字楼，未识别为虚拟/集群/托管地址。<br><span style="color: var(--text-tertiary); font-size: 11px;">数据源：天眼查</span></td>
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
-                <tr>
+<tr>
                 <td>长期零申报、非正常户、走逃失联、欠税≥3 次</td>
                 <td></td>
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
-                <tr>
+<tr>
                 <td>无实缴资本、经营范围宽泛无具体品类</td>
                 <td>截至 2026-07-17 15:46:04，企业实缴资本 5,000 万元，与注册资本一致，未触发预警。<br><span style="color: var(--text-tertiary); font-size: 11px;">数据源：天眼查</span></td>
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
-                <tr>
+<tr>
                 <td>近期平台未开展该项目品类的贸易，且与该企业无历史业务记录</td>
                 <td>截至 2026-07-17 15:46:04，存在 2024-2025 年度累计 3,200 万元的历史业务合作记录，未触发预警。<br><span style="color: var(--text-tertiary); font-size: 11px;">数据源：天眼查</span></td>
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
-                <!-- 关联交易风险（图3）：6 项子检查 -->
                 <tr>
-                  <td rowspan="6">关联交易风险</td>
                   <td>上下游是否为同一企业或同一实际控制人</td>
                   <td>截至 2026-07-17 15:46:04，关联关系图谱显示「河南军牧原国际贸易有限公司」与其上游供应商「郑州牧原粮油有限公司」穿透至同一实际控制人（张志明），存在关联企业间循环贸易风险。</td>
                   <td><span class="result-tag fail">✗ 不通过</span></td>
