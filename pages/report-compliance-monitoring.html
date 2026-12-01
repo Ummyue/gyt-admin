@@ -35,6 +35,11 @@
   .overview-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 6px; }
   .overview-value { font-size: 15px; color: var(--text-primary); font-weight: 500; }
 
+  /* 分类标签（v1.60.0 按 md 恢复：工商蓝 / 司法红 / 税务·经营·警示橙） */
+  .cat-chip { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; }
+  .cat-chip-a { background: rgba(30,64,175,.1); color: var(--color-primary); }
+  .cat-chip-b { background: rgba(220,38,38,.1); color: #B91C1C; }
+  .cat-chip-c { background: rgba(245,158,11,.14); color: #B45309; }
   .sec-index { font-size: 12px; color: var(--text-tertiary); font-weight: 400; }
 
   /* 顶部提示条 */
@@ -134,9 +139,9 @@
 
       <!-- ① 工商变更 -->
       <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">①</span>工商信息变更</h3>
+        <h3 class="info-section-title"><span class="sec-index">①</span>工商登记变更 <span class="cat-chip cat-chip-a">工商变更</span></h3>
         <div class="info-section-body no-pad">
-          <table class="risk-table">
+<table class="risk-table">
             <thead><tr>
               <th style="width: 64px;">序号</th><th style="width: 22%;">变更事项</th><th style="width: 18%;">变更日期</th><th>变更前</th><th>变更后</th>
             </tr></thead>
@@ -148,32 +153,39 @@
           </table>
         </div>
       </div>
-
       <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">②</span>工商信息异常</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">③</span>税务评级异常</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ② 司法诉讼 -->
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">④</span>被执行人核查</h3>
+        <h3 class="info-section-title"><span class="sec-index">②</span>工商经营异常 <span class="cat-chip cat-chip-a">工商变更</span></h3>
         <div class="info-section-body no-pad">
           <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 18.8%;">列入日期</th><th style="width: 18.8%;">列入原因</th><th style="width: 18.8%;">决定机关(列入)</th><th style="width: 18.8%;">移出日期</th><th style="width: 18.8%;">移出原因</th><th>决定机关(移出)</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2024-03-12</td><td>未依照规定期限公示年度报告</td><td>郑州市金水区市场监督管理局</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td class="mono">2</td><td class="mono">2023-08-05</td><td>通过登记的住所无法联系</td><td>郑州市市场监督管理局</td><td class="mono">2024-01-18</td><td>经核实已可联系</td><td>郑州市市场监督管理局</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">③</span>税务评级情况 <span class="cat-chip cat-chip-c">税务风险</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 23.5%;">评价年度</th><th style="width: 23.5%;">信用级别</th><th style="width: 23.5%;">纳税人识别号</th><th style="width: 23.5%;">评价类型</th><th>评价单位</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2024</td><td><span class="risk-level risk-level-low">A</span></td><td class="mono">91XXXXXXMAXXXXXXXX</td><td>国税</td><td>国家税务总局河南省税务局</td></tr>
+              <tr><td class="mono">2</td><td class="mono">2023</td><td><span class="risk-level risk-level-low">B</span></td><td class="mono">91XXXXXXMAXXXXXXXX</td><td>国税</td><td>国家税务总局郑州市税务局</td></tr>
+              <tr><td class="mono">3</td><td class="mono">2022</td><td><span class="risk-level risk-level-mid">C</span></td><td class="mono">91XXXXXXMAXXXXXXXX</td><td>国税</td><td>国家税务总局郑州市税务局</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">④</span>被执行人核查 <span class="cat-chip cat-chip-b">司法风险</span></h3>
+        <div class="info-section-body no-pad">
+<table class="risk-table">
             <thead><tr>
               <th style="width: 64px;">序号</th><th style="width: 18%;">立案时间</th><th style="width: 20%;">案号</th><th style="width: 20%;">执行法院</th><th style="width: 14%;">执行标的(元)</th><th>执行对象</th>
             </tr></thead>
@@ -183,82 +195,101 @@
           </table>
         </div>
       </div>
-
       <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">⑤</span>被列入失信被执行人</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">⑥</span>被限制高消费</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">⑦</span>股权冻结核查</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">⑧</span>破产重整核查</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">⑨</span>严重违法核查</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">⑩</span>税收违法核查</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ③ 经营风险 -->
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">⑪</span>欠税公告核查</h3>
-        <div class="info-section-body no-pad">
-          <div class="empty-box">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            <div>暂无数据</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="info-section">
-        <h3 class="info-section-title"><span class="sec-index">⑫</span>动产抵押核查</h3>
+        <h3 class="info-section-title"><span class="sec-index">⑤</span>失信被执行人 <span class="cat-chip cat-chip-b">司法风险</span></h3>
         <div class="info-section-body no-pad">
           <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 15.7%;">发布日期</th><th style="width: 15.7%;">案号</th><th style="width: 15.7%;">失信被执行人</th><th style="width: 15.7%;">执行法院</th><th style="width: 15.7%;">履行情况</th><th style="width: 15.7%;">失信行为情形</th><th>执行依据文号</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2024-05-20</td><td class="mono">(2024)豫0105执3823号</td><td>河南华瑞老唐供销链管理有限公司</td><td>郑州市金水区人民法院</td><td><span class="risk-level risk-level-high">全部未履行</span></td><td>有履行能力而拒不履行生效法律文书确定义务</td><td class="mono">(2023)豫0105民初8821号</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑥</span>查封冻结核查 <span class="cat-chip cat-chip-b">司法风险</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 15.7%;">公示日期</th><th style="width: 15.7%;">被执行人</th><th style="width: 15.7%;">标的企业</th><th style="width: 15.7%;">股权/标的数额</th><th style="width: 15.7%;">执行法院</th><th style="width: 15.7%;">执行文号</th><th>状态</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2024-06-03</td><td>王二</td><td class="mono">河南华瑞老唐供销链管理有限公司</td><td class="mono">120万元</td><td>郑州市金水区人民法院</td><td class="mono">(2024)豫0105执保112号</td><td><span class="risk-level risk-level-mid">股权冻结</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑦</span>股权出质 <span class="cat-chip cat-chip-c">经营风险</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 18.8%;">登记编号</th><th style="width: 18.8%;">状态</th><th style="width: 18.8%;">出质人</th><th style="width: 18.8%;">质权人</th><th style="width: 18.8%;">出质股权数额</th><th>登记日期</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">4101002024001234</td><td><span class="risk-level risk-level-low">有效</span></td><td>李四</td><td>郑州某某融资担保有限公司</td><td class="mono">300万元</td><td class="mono">2024-02-16</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑧</span>破产重整核查 <span class="cat-chip cat-chip-b">司法风险</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 18.8%;">公开时间</th><th style="width: 18.8%;">案号</th><th style="width: 18.8%;">案件类型</th><th style="width: 18.8%;">申请人</th><th style="width: 18.8%;">被申请人</th><th>办理法院</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2024-07-02</td><td class="mono">(2024)豫01破12号</td><td><span class="risk-level risk-level-mid">破产重整</span></td><td>郑州某某债权人委员会</td><td>河南华瑞老唐供销链管理有限公司</td><td>河南省郑州市中级人民法院</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑨</span>严重违法核查 <span class="cat-chip cat-chip-c">经营风险</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 18.8%;">列入日期</th><th style="width: 18.8%;">列入原因</th><th style="width: 18.8%;">决定机关(列入)</th><th style="width: 18.8%;">移出日期</th><th style="width: 18.8%;">移出原因</th><th>决定机关(移出)</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2022-10-09</td><td>被列入经营异常名录届满3年仍未履行相关义务</td><td>河南省市场监督管理局</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑩</span>税收违法核查 <span class="cat-chip cat-chip-c">税务风险</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 15.7%;">发布日期</th><th style="width: 15.7%;">案件性质</th><th style="width: 15.7%;">纳税人名称</th><th style="width: 15.7%;">纳税人识别号</th><th style="width: 15.7%;">所属税务机关</th><th style="width: 15.7%;">主要违法事实</th><th>处理处罚情况</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2023-09-18</td><td><span class="risk-level risk-level-high">虚开增值税专用发票</span></td><td>河南华瑞老唐供销链管理有限公司</td><td class="mono">91XXXXXXMAXXXXXXXX</td><td>国家税务总局郑州市税务局</td><td>对外虚开增值税专用发票若干份，税额合计约53.65万元</td><td>依法追缴税款、加收滞纳金并处罚款</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑪</span>行政处罚 <span class="cat-chip cat-chip-c">警示项</span></h3>
+        <div class="info-section-body no-pad">
+          <table class="risk-table">
+            <thead><tr>
+              <th style="width: 64px;">序号</th><th style="width: 23.5%;">处罚日期</th><th style="width: 23.5%;">决定书文号</th><th style="width: 23.5%;">违法行为类型</th><th style="width: 23.5%;">处罚结果/内容</th><th>处罚机关</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">2024-03-28</td><td class="mono">郑市监罚〔2024〕128号</td><td>未按规定公示企业信息</td><td>责令改正，罚款0.5万元</td><td>郑州市市场监督管理局</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-section">
+        <h3 class="info-section-title"><span class="sec-index">⑫</span>动产抵押 <span class="cat-chip cat-chip-c">经营风险</span></h3>
+        <div class="info-section-body no-pad">
+<table class="risk-table">
             <thead><tr>
               <th style="width: 64px;">序号</th><th style="width: 16%;">登记编号</th><th style="width: 10%;">状态</th><th style="width: 16%;">抵押人</th><th style="width: 16%;">抵押权人</th><th>被担保债权数额</th>
             </tr></thead>
@@ -268,7 +299,21 @@
           </table>
         </div>
       </div>
+      </div>
 
+
+      <!-- 口径说明（v1.60.0，按 md §8；勿写「待确认」） -->
+      <div class="info-section">
+        <h3 class="info-section-title" style="font-size: 13px;">口径说明</h3>
+        <div class="info-section-body">
+          <ul style="margin: 0; padding-left: 20px; font-size: 12px; color: var(--text-secondary); line-height: 1.9;">
+            <li>税务评级：按评价年度列出纳税人信用级别；级别为 C/D 或较上一年下调时纳入风险关注。</li>
+            <li>税收违法：列表展示案件性质与机关；主要违法事实、处理处罚取自详情接口。</li>
+            <li>查封冻结：来源于司法协助，按详情类型识别股权冻结/解除等状态。</li>
+            <li>工商经营异常 / 严重违法：列入与移出成对展示；无移出信息则移出列显示「—」。</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </div>

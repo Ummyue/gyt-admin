@@ -17,18 +17,27 @@ from pb_auth import add_gate_cookie, host_of  # noqa: E402
 
 PASS, FAIL = [], []
 
-# 12 类监控信息（与 report-compliance-detail.html 区块 2 的 12 行一致）
+# 12 类监控信息（v1.60.0 按 md《合作期间主体风险监控情况 —— 表头/枚举/示例数据》对齐）
 ITEMS = [
-    "工商信息变更", "工商信息异常", "税务评级异常",
-    "被执行人核查", "被列入失信被执行人", "被限制高消费", "股权冻结核查",
+    "工商登记变更", "工商经营异常", "税务评级情况",
+    "被执行人核查", "失信被执行人", "查封冻结核查", "股权出质",
     "破产重整核查", "严重违法核查", "税收违法核查",
-    "欠税公告核查", "动产抵押核查",
+    "行政处罚", "动产抵押",
 ]
-# 分类
-GROUPS = {
-    "工商变更": ITEMS[0:3],
-    "司法诉讼": ITEMS[3:10],
-    "经营风险": ITEMS[10:12],
+# 类型标签（md §2.6 配色：工商蓝 / 司法红 / 税务·经营·警示橙）
+TAGS = {
+    "工商登记变更": ("工商变更", "cat-chip-a"),
+    "工商经营异常": ("工商变更", "cat-chip-a"),
+    "税务评级情况": ("税务风险", "cat-chip-c"),
+    "被执行人核查": ("司法风险", "cat-chip-b"),
+    "失信被执行人": ("司法风险", "cat-chip-b"),
+    "查封冻结核查": ("司法风险", "cat-chip-b"),
+    "股权出质": ("经营风险", "cat-chip-c"),
+    "破产重整核查": ("司法风险", "cat-chip-b"),
+    "严重违法核查": ("经营风险", "cat-chip-c"),
+    "税收违法核查": ("税务风险", "cat-chip-c"),
+    "行政处罚": ("警示项", "cat-chip-c"),
+    "动产抵押": ("经营风险", "cat-chip-c"),
 }
 
 
@@ -120,27 +129,48 @@ def main():
 
         sections = page.locator(".info-section")
         n_sec = sections.count()
-        check("详情页有 12 个信息类型区块（+1 概览）", n_sec == 13, f"实际 {n_sec}")
+        check("详情页有 12 个信息类型区块（+1 概览 +1 口径说明）", n_sec == 14, f"实际 {n_sec}")
 
         body_text = page.locator("body").inner_text()
         missing = [x for x in ITEMS if x not in body_text]
         check("详情页含全部 12 类监控信息标题", not missing, f"缺 {missing}")
-        # ---------- 3b. v1.59.0：各类目标题后的胶囊标签已去掉 ----------
-        # （原「工商变更 / 司法诉讼 / 经营风险」分类胶囊已移除，
-        #   原 3 条「详情页含 XX 分类标签」断言随之失效，改为下面的胶囊回归防护）
+        # ---------- 3b. v1.60.0：按 md 恢复类型标签胶囊（标签集合与配色按 md）----------
         chips = page.locator(".cat-chip").count()
-        check("详情页类目胶囊标签已去掉（工商变更/司法诉讼/经营风险）", chips == 0,
-              f"实际残留 {chips} 个")
-        heads3 = page.locator(".info-section-title")
-        titles3 = [heads3.nth(i).inner_text().strip() for i in range(heads3.count())]
-        cat_titles = [t for t in titles3 if t.split("\n")[-1].strip() in ITEMS]
-        check("12 个类目标题只保留序号 + 名称（无胶囊文案）",
-              len(cat_titles) == 12
-              and all(t.split("\n")[0].strip() for t in cat_titles),
-              f"实际 {cat_titles[:3]}（共 {len(cat_titles)}）")
-        check("类目标题文本中不含胶囊文案「工商变更/司法诉讼/经营风险」",
-              not any(w in t for t in titles3 for w in ("工商变更", "司法诉讼", "经营风险")),
-              f"实际 {titles3[:3]}")
+        check("详情页 12 个类目各有 1 枚类型标签", chips == 12, f"实际 {chips} 个")
+        chip_map = page.evaluate("""() => {
+          const out = {};
+          document.querySelectorAll('.info-section').forEach(sec => {
+            const h = sec.querySelector('.info-section-title');
+            const c = sec.querySelector('.cat-chip');
+            if (!h || !c) return;
+            const name = [...h.childNodes]
+              .filter(n => !(n.nodeType === 1 && (n.classList.contains('cat-chip')
+                        || n.classList.contains('sec-index'))))
+              .map(n => n.textContent).join('').trim();
+            out[name] = { text: c.textContent.trim(),
+                          cls: c.className.replace('cat-chip ', ''),
+                          bg: getComputedStyle(c).backgroundColor,
+                          color: getComputedStyle(c).color };
+          });
+          return out;
+        }""")
+        for item in ITEMS:
+            d = chip_map.get(item)
+            want_tag, want_cls = TAGS[item]
+            check(f"【{item}】类型标签为「{want_tag}」且配色正确",
+                  bool(d) and d["text"] == want_tag and d["cls"] == want_cls,
+                  f"实际 {d}")
+        # 标签配色：工商蓝 / 司法红 / 税务·经营·警示橙
+        a = chip_map.get("工商登记变更")
+        b = chip_map.get("被执行人核查")
+        c2 = chip_map.get("行政处罚")
+        check("类型标签三色可区分（工商蓝 / 司法红 / 警示橙）",
+              bool(a) and bool(b) and bool(c2)
+              and a["bg"] != b["bg"] and b["bg"] != c2["bg"] and a["bg"] != c2["bg"],
+              f"实际 {a} / {b} / {c2}")
+        # 口径说明（md §8）
+        check("详情页含「口径说明」小字区块",
+              "口径说明" in body_text, body_text[-120:])
 
         # 表格字段
         heads = page.locator(".risk-table thead th").all_inner_texts()
@@ -150,7 +180,13 @@ def main():
 
         # 空状态
         empties = page.locator(".empty-box").count()
-        check("无数据的监控类型显示空状态", empties >= 6, f"实际 {empties} 个空状态")
+        check("v1.60.0 后 12 块均有示例数据（无空态区块）", empties == 0,
+              f"实际 {empties} 个空状态")
+        # 每块表头首列必须是「序号」（md §2.2）
+        first_cols = page.evaluate("""() => [...document.querySelectorAll('.risk-table')]
+            .map(t => (t.querySelector('thead th') || {}).textContent?.trim())""")
+        check("每张表首列为「序号」",
+              all(x == "序号" for x in first_cols), f"实际 {first_cols}")
 
         # 返回按钮
         check("详情页有返回按钮", page.locator("button.btn-secondary").count() >= 1)

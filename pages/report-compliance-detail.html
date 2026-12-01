@@ -261,7 +261,8 @@
           </div>
         </div>
 
-        <!-- 区块 2：合作期间主体风险监控情况（v1.7.99.141 按 user 图 1 重制：3 列 = 分类/信息类型/信息数量 + 3 分组 + 12 行）
+        <!-- 区块 2：合作期间主体风险监控情况（v1.60.0 按 md 同步：3 列 = 类型标签/信息类型/信息数量 + 12 行，
+             顺序同 md §3；类型标签为逐项枚举，故不按 rowspan 合并分组）
              v1.40.0：整块可点击 → 打开「合作期间主体风险监控」详情页（点模块内任意文字/区域均可跳转） -->
         <div class="info-section monitoring-entry" onclick="openMonitoringDetail()" title="点击查看合作期间主体风险监控详情">
           <h3 class="info-section-title">合作期间主体风险监控情况
@@ -277,58 +278,65 @@
                 </tr>
               </thead>
               <tbody>
-                <!-- 工商变更 (3 行) -->
+                <!-- v1.60.0：按 md 的 12 个检查项与类型标签同步（顺序同 md §3） -->
                 <tr>
-                  <td class="group-label" rowspan="3" style="vertical-align: top; padding-top: 16px;">工商变更</td>
-                  <td class="risk-link">工商信息变更</td>
+                  <td class="group-label">工商变更</td>
+                  <td class="risk-link">工商登记变更</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
                 <tr>
-                  <td class="risk-link">工商信息异常</td>
+                  <td class="group-label">工商变更</td>
+                  <td class="risk-link">工商经营异常</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
-                <tr class="group-end">
-                  <td class="risk-link">税务评级异常</td>
-                  <td style="text-align: right;"><span class="num-zero">0</span></td>
-                </tr>
-                <!-- 司法诉讼 (7 行) -->
                 <tr>
-                  <td class="group-label" style="background: #F8FAFC; padding: 10px 14px; font-weight: 500; color: var(--text-primary);" rowspan="7">司法诉讼</td>
+                  <td class="group-label">税务风险</td>
+                  <td class="risk-link">税务评级情况</td>
+                  <td style="text-align: right;"><span class="num-zero">0</span></td>
+                </tr>
+                <tr>
+                  <td class="group-label">司法风险</td>
                   <td class="risk-link">被执行人核查</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
                 <tr>
-                  <td class="risk-link">被列入失信被执行人</td>
+                  <td class="group-label">司法风险</td>
+                  <td class="risk-link">失信被执行人</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
                 <tr>
-                  <td class="risk-link">被限制高消费</td>
+                  <td class="group-label">司法风险</td>
+                  <td class="risk-link">查封冻结核查</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
                 <tr>
-                  <td class="risk-link">股权冻结核查</td>
+                  <td class="group-label">经营风险</td>
+                  <td class="risk-link">股权出质</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
                 <tr>
+                  <td class="group-label">司法风险</td>
                   <td class="risk-link">破产重整核查</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
                 <tr>
+                  <td class="group-label">经营风险</td>
                   <td class="risk-link">严重违法核查</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
-                <tr class="group-end">
+                <tr>
+                  <td class="group-label">税务风险</td>
                   <td class="risk-link">税收违法核查</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
-                <!-- 经营风险 (2 行) -->
                 <tr>
-                  <td class="group-label" rowspan="2" style="vertical-align: top; padding-top: 16px;">经营风险</td>
-                  <td class="risk-link">欠税公告核查</td>
+                  <td class="group-label">警示项</td>
+                  <td class="risk-link">行政处罚</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
                 <tr>
-                  <td class="risk-link">动产抵押核查</td>
+                  <td class="group-label">经营风险</td>
+                  <td class="risk-link">动产抵押</td>
                   <td style="text-align: right;"><span class="num-zero">0</span></td>
                 </tr>
               </tbody>
