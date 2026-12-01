@@ -125,8 +125,22 @@ def main():
         body_text = page.locator("body").inner_text()
         missing = [x for x in ITEMS if x not in body_text]
         check("详情页含全部 12 类监控信息标题", not missing, f"缺 {missing}")
-        for grp, names in GROUPS.items():
-            check(f"详情页含「{grp}」分类标签", grp in body_text)
+        # ---------- 3b. v1.59.0：各类目标题后的胶囊标签已去掉 ----------
+        # （原「工商变更 / 司法诉讼 / 经营风险」分类胶囊已移除，
+        #   原 3 条「详情页含 XX 分类标签」断言随之失效，改为下面的胶囊回归防护）
+        chips = page.locator(".cat-chip").count()
+        check("详情页类目胶囊标签已去掉（工商变更/司法诉讼/经营风险）", chips == 0,
+              f"实际残留 {chips} 个")
+        heads3 = page.locator(".info-section-title")
+        titles3 = [heads3.nth(i).inner_text().strip() for i in range(heads3.count())]
+        cat_titles = [t for t in titles3 if t.split("\n")[-1].strip() in ITEMS]
+        check("12 个类目标题只保留序号 + 名称（无胶囊文案）",
+              len(cat_titles) == 12
+              and all(t.split("\n")[0].strip() for t in cat_titles),
+              f"实际 {cat_titles[:3]}（共 {len(cat_titles)}）")
+        check("类目标题文本中不含胶囊文案「工商变更/司法诉讼/经营风险」",
+              not any(w in t for t in titles3 for w in ("工商变更", "司法诉讼", "经营风险")),
+              f"实际 {titles3[:3]}")
 
         # 表格字段
         heads = page.locator(".risk-table thead th").all_inner_texts()
