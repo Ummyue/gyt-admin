@@ -105,6 +105,31 @@ with sync_playwright() as p:
     }""")
     check("行 hover 时徽标有放大反馈", tf not in ("", "none"), f"实际 transform={tf!r}")
 
+    # ---- v1.54.0：胶囊按钮样式 + 全圆角 + 标识统一在名称前方 ----
+    style = page.evaluate("""() => {
+      const r = document.querySelector('.cp-table tbody tr:first-child .bizline-role');
+      const b = document.querySelector('.cp-table tbody tr:first-child .bizline-node .biz');
+      const node = document.querySelector('.cp-table tbody tr:first-child .bizline-node');
+      const rs = getComputedStyle(r), bs = getComputedStyle(b);
+      // DOM 顺序：角色标识必须在企业名之前
+      const firstIsRole = node.firstElementChild.classList.contains('bizline-role');
+      return {
+        roleRadius: rs.borderRadius, roleH: rs.borderHeight || rs.height,
+        bizRadius: bs.borderRadius,
+        firstIsRole,
+        roleBg: rs.backgroundColor,
+      };
+    }""")
+    check("角色标识为胶囊圆角（border-radius 999px / 等于半高）",
+          style["roleRadius"].startswith("999") or
+          style["roleRadius"].split()[0].startswith("999"),
+          f"实际 {style['roleRadius']}")
+    check("企业名标签为圆角（非直角）",
+          style["bizRadius"].split()[0].rstrip("px") not in ("0", ""),
+          f"实际 {style['bizRadius']}")
+    check("上游/中间/下游标识统一置于企业名前方",
+          style["firstIsRole"], f"实际首个元素是角色标识={style['firstIsRole']}")
+
     check("无 JS 错误", not errs, "; ".join(errs[:3]))
     br.close()
 
