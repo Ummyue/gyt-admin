@@ -46,7 +46,6 @@ SPEC = [
     ("资质缺失风险", [
         "拟交易商品品类不在其工商经营范围内",
         "企业是否有与本次贸易相关的资质临期或已过期",
-        "与下游客户无仓库、仓储协议",
         "企业无实际经营场地或使用虚拟/托管地址",
         "特定货品无有效专项存储设备",
     ]),
@@ -86,7 +85,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
 
     rows = panel.locator("tbody tr")
     n = rows.count()
-    check(f"{label}：主体风险共 16 项", n == 16, f"实际 {n} 项")
+    check(f"{label}：主体风险共 15 项", n == 15, f"实际 {n} 项")
 
     # ===== v1.38.7 助手：按 rowspan 语义还原每行的列文本 =====
     # 合并单元格覆盖的行**没有**该 td → 逐行 locator 会超时；
@@ -121,7 +120,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
         if not rule and not desc:
             blanks += 1
     check(f"{label}：检查分类只含 4 类", set(cats) <= set(EXPECT_COUNT), f"实际 {sorted(set(cats))}")
-    check(f"{label}：4 类数量正确（4/6/5/1）",
+    check(f"{label}：4 类数量正确（4/6/4/1）",
           Counter(cats) == EXPECT_COUNT, f"实际 {dict(Counter(cats))}")
     # ---- v1.38.9：rowspan 合并（内容垂直居中）+ 合并区域内横线补绘 ----
     spans = panel.evaluate(
@@ -129,7 +128,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
         ".map(t => t.getAttribute('rowspan')).join(',')")
     check(f"{label}：分类列使用 rowspan 合并（内容跨行）", spans != "", f"实际 {spans!r}")
     if label == "项目详情":
-        check(f"{label}：主体风险分类合并 rowspan=4/6/5/1", spans == "4,6,5,1", f"实际 {spans}")
+        check(f"{label}：主体风险分类合并 rowspan=4/6/4/1", spans == "4,6,4,1", f"实际 {spans}")
     # 内容垂直居中
     valign = panel.evaluate(
         "(el) => { const t = el.querySelector('tbody td.risk-td-cat-merged');"
@@ -158,6 +157,9 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     check(f"{label}：已移除「社保人数≤1 人、无工资个税记录、无水电消耗数据」",
           "社保人数" not in all_names)
     # v1.46.0：加回该校验项（校验项名按用户指定改写）
+    # v1.51.0：已删除「与下游客户无仓库、仓储协议」
+    check(f"{label}：已移除「与下游客户无仓库、仓储协议」",
+          "与下游客户无仓库、仓储协议" not in all_names, f"实际 {all_names}")
     check(f"{label}：含「近期平台未开展该项目品类的贸易，且与该企业无历史业务记录」",
           "近期平台未开展该项目品类的贸易，且与该企业无历史业务记录" in all_names,
           f"实际 {all_names}")
@@ -201,7 +203,7 @@ def verify_page(page, label, tab_sel, panel_sel, warn_expr=None):
     check(f"{label}：列顺序为 检查分类 │ 风险逻辑 │ 校验项 │ 检查过程 │ 风险提示 │ 备注",
           order.startswith("category,rule,name,desc,result,remark"), f"实际 {order}")
 
-    check(f"{label}：16 项校验项与需求清单逐条一致", names == EXPECT_NAMES,
+    check(f"{label}：15 项校验项与需求清单逐条一致", names == EXPECT_NAMES,
           f"实际前 3 项 {names[:3]}")
     # v1.38.6：风险逻辑列改为按分类给固定合规要求（不再随匹配留空）
     # → 只有「检查过程」列对未匹配项留空
