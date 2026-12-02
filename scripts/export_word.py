@@ -250,10 +250,14 @@ def md_to_docx(md, path, title=None):
         if re.match(r'^\s*(-{3,}|\*{3,})\s*$', ln):
             doc.add_paragraph('─' * 40); i += 1; continue
         if ln.strip().startswith('|') and i + 1 < n and re.match(r'^\s*\|[\s:|-]+\|\s*$', lines[i + 1]):
-            rows = []
+            raw = []
             while i < n and lines[i].strip().startswith('|'):
-                rows.append([c.strip() for c in
-                             re.split(r'(?<!\\)\|', lines[i].strip().strip('|'))]); i += 1
+                raw.append(lines[i]); i += 1
+            # 表头分隔行（|---|---|）不是数据行，去掉，否则会渲染出一整行 "---"
+            if len(raw) > 1 and re.match(r'^\s*\|[\s:|-]+\|\s*$', raw[1]):
+                del raw[1]
+            rows = [[c.strip() for c in
+                     re.split(r'(?<!\\)\|', r.strip().strip('|'))] for r in raw]
             add_table(rows); continue
         if ln.strip().startswith('>'):
             bq = []
