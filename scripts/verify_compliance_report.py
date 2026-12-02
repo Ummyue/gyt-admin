@@ -278,6 +278,51 @@ with sync_playwright() as p:
                 check(f"【{g}】{r['rule'][:14]} 检验结果与风险提示一致",
                       scan_res == r["result"], f"扫描 {scan_res} / 报告 {r['result']}")
 
+    # ---------- 5) 合作期间主体风险监控：列表页概览 ↔ 详情页 区块标题 同步 ----------
+    page.goto(f"{BASE}/pages/report-compliance-detail.html", wait_until="networkidle")
+    page.wait_for_timeout(1000)
+    list_types = page.evaluate("""() => {
+      const sec = document.querySelector('.monitoring-entry');
+      if (!sec) return [];
+      return [...sec.querySelectorAll('tbody tr')]
+        .map(r => (r.querySelector('.risk-link') || {}).textContent || '');
+    }""")
+    check("列表页「合作期间主体风险监控情况」概览表 12 行",
+          len(list_types) == 12, f"实际 {len(list_types)}")
+
+    page.goto(f"{BASE}/pages/report-compliance-monitoring.html", wait_until="networkidle")
+    page.wait_for_timeout(1000)
+    detail_types = page.evaluate("""() => {
+      return [...document.querySelectorAll('.info-section-title')]
+        .filter(h => h.querySelector('.sec-index'))
+        .map(h => {
+          const t = h.textContent.trim();
+          const chip = h.querySelector('.cat-chip');
+          return {
+            name: t.replace(/^[①-⑫]/, '').replace((chip ? chip.textContent : ''), '').trim(),
+            tag: chip ? chip.textContent.trim() : '',
+            cls: chip ? chip.className : ''
+          };
+        });
+    }""")
+    check("详情页 12 个监控区块", len(detail_types) == 12, f"实际 {len(detail_types)}")
+
+    if len(list_types) == 12 and len(detail_types) == 12:
+        for i, (a, b) in enumerate(zip(list_types, detail_types), 1):
+            check(f"第 {i} 项 列表页「{a}」= 详情页「{b['name']}」", a == b["name"],
+                  f"列表 {a} / 详情 {b['name']}")
+
+    # 类型标签（分类列）= 详情页标签
+    list_tags = page.evaluate("""() => {
+      const sec = document.querySelector('.monitoring-entry');
+      if (!sec) return [];
+      return [...sec.querySelectorAll('tbody tr')]
+        .map(r => (r.querySelector('.group-label') || {}).textContent || '');
+    }""")
+    if len(list_tags) == 12 and len(detail_types) == 12:
+        for i, (a, b) in enumerate(zip(list_tags, detail_types), 1):
+            check(f"第 {i} 项 类型标签一致：{a}", a == b["tag"], f"列表 {a} / 详情 {b['tag']}")
+
     check("无 JS 错误", not errs, "; ".join(errs[:3]))
     br.close()
 
