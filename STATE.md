@@ -2166,3 +2166,27 @@ sticky 操作列会盖住倒数第二列（表现为表头只剩一个字竖排�
 父目录 `workspace/` 下有别的项目的 wrangler.toml 含 `[assets]`，
 wrangler 4.x 向上递归会命中并报 "Pages projects does not support 'assets'"。
 **部署必须带 `--cwd` 锁当前目录**。
+
+### 补充：十不准及四流一致性校验三列导出 xlsx（2026-12-03）
+
+user：把该表的三列（业务模块 / 检查分类 / 检查规则）按对应关系导出为本地表格文件。
+
+**产出**
+- `docs/十不准及四流一致性校验检查项清单.xlsx`
+- `scripts/export_compliance_items_xlsx.py` —— 从页面源码解析 → XML 直写 xlsx
+  （不用 openpyxl；派生值一律 Excel 公式）
+- `scripts/verify_compliance_items_xlsx.py` —— **51 项** XML 级校验
+
+**工作表结构**
+| Sheet | 内容 |
+|---|---|
+| 十不准检查项清单 | 序号 / 业务模块 / 检查分类 / 检查规则；业务模块与检查分类为**纵向合并单元格**，与页面呈现一致（28 项） |
+| 分组汇总 | 各检查分类项数（`COUNTA` 跨表引用公式，绿字）+ 合计（`SUM` 公式）；4/4/5/3/8/1/2/1 = 28 |
+| 说明 | 数据来源、导出日期、导出范围、对应关系、当前口径、维护提示 |
+
+**环境坑**
+- 本机 python 3.9：技能脚本 `formula_check.py` / `xlsx_reader.py` 用了 3.10+ 的 `X | None` 注解，
+  直接跑会 SyntaxError/TypeError → 本地复制一份把注解改成 `=None` 再跑（**不改技能文件**）
+- 本机 openpyxl 3.1.5 + 无 pandas：`load_workbook` 读不了该技能模板产出的文件
+  （**模板原样打包同样报错**，是 openpyxl 与该模板的兼容问题，与产物无关）
+  → 改用自写的 XML 级校验脚本
