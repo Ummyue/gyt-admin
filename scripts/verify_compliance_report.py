@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""合规验证报告详情页 · 十不准及四流一致性校验表 验证（v1.52.0）。
+"""合规验证报告详情页 · 十不准及四流一致性校验表 验证（v1.61.0）。
 
-校验点：
-1. 表头：业务模块 / 检查分类 / 检查规则 / 检查过程 / 检验结果
-2. 「主体准入类」下 5 个分组与行数：主责主业合规(4)/空壳企业风险(6)/关联交易风险(6)/
-   资质缺失风险(4)/客户产业链定位(1) = 21
-3. **跨页一致性**：与「企业风险扫描结果」（项目详情 · 主体风险 tab）的
-   校验项名 / 检查过程 / 风险提示 ↔ 本表的 检查规则 / 检查过程 / 检验结果
-   逐条完全一致（4 个同步分组）
+v1.61.0 变更（user 审核意见）：
+  ① 删除 4 项检查项
+  ② 关联类 5 项自「空壳企业风险」拆出 → 独立「关联关系风险」分组
+  ③ 「客户产业链定位」整组取消
+  ④ 交易实质类：品名类 3 条合 1 条、主体类 3 条合 1 条（保留两个分类）
+  ⑤ 跨页一致性改为「子集校验」——按 user 要求只删合规验证报告，
+     主体风险 tab（项目准入/详情）保持不动，故报告侧行数可以少于扫描侧
 
 用法: python3 scripts/verify_compliance_report.py [BASE_URL]
 """
 import sys
 import os
+from collections import Counter
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8899"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,8 +23,26 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 PASS, FAIL = [], []
 
-# 与企业风险扫描结果同步的 4 个分组（关联交易风险为十不准表独有，不参与比对）
-SYNC_GROUPS = ["主责主业合规", "空壳企业风险", "资质缺失风险", "客户产业链定位"]
+# 与企业风险扫描结果仍逐条一致的分组
+# 「客户产业链定位」已取消（唯一项被删）→ 不再参与比对
+SYNC_GROUPS = ["主责主业合规", "空壳企业风险", "资质缺失风险"]
+
+# 本轮删除的 4 项
+DELETED_ITEMS = [
+    "近期平台未开展该项目品类的贸易，且与该企业无历史业务记录",
+    "一方是否为另一方贸易合同提供连带责任担保",
+    "特定货品无有效专项存储设备",
+    "该企业为贸易类型企业，且我司目前合作客户中，贸易类企业占比超过80%",
+]
+
+# 关联关系风险组 5 项（连带责任担保已删）
+RELATION_ITEMS = [
+    "上下游是否为同一企业或同一实际控制人",
+    "上下游股东交叉持股是否 ≥25%",
+    "上下游董监高人员重合或交叉任职是否 ≥3 人",
+    "上下游注册/经营地址、电话、邮箱是否完全相同",
+    "上下游合作价差是否 ≥6 个月长期固定",
+]
 
 
 def check(name, cond, detail=""):
@@ -51,7 +70,6 @@ with sync_playwright() as p:
     check("十不准表表头 = 业务模块 │ 检查分类 │ 检查规则 │ 检查过程 │ 检验结果",
           heads == ["业务模块", "检查分类", "检查规则", "检查过程", "检验结果"], f"实际 {heads}")
 
-    # 主体准入类各行（分组 / 检查规则 / 检查过程 / 检验结果）
     report_rows = page.evaluate("""() => {
       const t = document.querySelector('.forbidden-table');
       if (!t) return [];
@@ -61,53 +79,99 @@ with sync_playwright() as p:
       rows.forEach(r => {
         const tds = [...r.children];
         if (tds.length === 5) {
-          // 模块列(category-cell, rowspan) + 分组列 + 检查规则 + 检查过程 + 检验结果
           curModule = tds[0].textContent.trim();
           curCat = tds[1].textContent.trim();
           out.push({module: curModule, cat: curCat,
                     rule: tds[2].textContent.trim(),
                     desc: tds[3].textContent.trim(),
-                    result: tds[4].textContent.trim()});
+                    result: tds[4].textContent.trim(), n: 5});
         } else if (tds.length === 4) {
-          // 分组列 + 检查规则 + 检查过程 + 检验结果
           curCat = tds[0].textContent.trim();
           out.push({module: curModule, cat: curCat,
                     rule: tds[1].textContent.trim(),
                     desc: tds[2].textContent.trim(),
-                    result: tds[3].textContent.trim()});
+                    result: tds[3].textContent.trim(), n: 4});
         } else if (tds.length === 3) {
-          // 检查规则 + 检查过程 + 检验结果（分组列被 rowspan 覆盖）
           out.push({module: curModule, cat: curCat,
                     rule: tds[0].textContent.trim(),
                     desc: tds[1].textContent.trim(),
-                    result: tds[2].textContent.trim()});
+                    result: tds[2].textContent.trim(), n: 3});
+        } else {
+          out.push({module: curModule, cat: curCat, rule: '', desc: '', result: '', n: tds.length});
         }
       });
       return out;
     }""")
 
+    # ⑤ 表列结构归一：不再出现第 6 列（原多出的「值」单元格）
+    bad_n = [r for r in report_rows if r["n"] not in (3, 4, 5)]
+    check("每行单元格数 ≤ 5（无第 6 列）", not bad_n, f"异常行：{[r['rule'][:14] for r in bad_n]}")
+
     qual = [r for r in report_rows if r["module"] == "主体准入类"]
-    check("主体准入类共 21 行", len(qual) == 21, f"实际 {len(qual)} 行")
+    check("主体准入类共 17 行", len(qual) == 17, f"实际 {len(qual)} 行")
 
-    from collections import Counter
     cats = Counter(r["cat"] for r in qual)
-    check("主体准入类分组 = 主责主业合规4 / 空壳企业风险12 / 资质缺失风险4 / 客户产业链定位1",
-          cats == Counter({"主责主业合规": 4, "空壳企业风险": 12,
-                           "资质缺失风险": 4, "客户产业链定位": 1}), f"实际 {dict(cats)}")
-    check("已去掉原分组「背离主业风险」", "背离主业风险" not in cats, f"实际 {list(cats)}")
-    # v1.58.0：贸易风控合规报告的 6 项（关联交易风险）已并入「空壳企业风险」组，
-    # 独立的「关联交易风险」分组取消 → 同一批检查不在表里出现两次
-    check("已取消独立的「关联交易风险」分组（6 项已并入空壳企业风险）",
-          "关联交易风险" not in cats, f"实际 {list(cats)}")
-    _shell = [r for r in qual if r["cat"] == "空壳企业风险"]
-    _assoc_kw = ["同一实际控制人", "交叉持股", "董监高", "注册/经营地址",
-                 "连带责任担保", "价差"]
-    check("空壳企业风险组后 6 行为贸易风控合规报告的关联交易 6 项",
-          len(_shell) == 12 and all(
-              any(kw in r["rule"] for kw in [_assoc_kw[i]]) for i, r in enumerate(_shell[6:])),
-          f"实际 {[r['rule'] for r in _shell[6:]]}")
+    check("主体准入类分组 = 主责主业合规4 / 空壳企业风险5 / 关联关系风险5 / 资质缺失风险3",
+          cats == Counter({"主责主业合规": 4, "空壳企业风险": 5,
+                           "关联关系风险": 5, "资质缺失风险": 3}), f"实际 {dict(cats)}")
+    check("已取消「客户产业链定位」分组", "客户产业链定位" not in cats, f"实际 {list(cats)}")
+    check("「关联关系风险」为独立分组（不在空壳企业风险内）",
+          cats.get("关联关系风险") == 5 and cats.get("空壳企业风险") == 5, f"实际 {dict(cats)}")
 
-    # ---------- 2) 企业风险扫描结果（项目详情 · 主体风险 tab）----------
+    all_rules = [r["rule"] for r in report_rows]
+    for it in DELETED_ITEMS:
+        check(f"已删除检查项：{it}", it not in all_rules)
+    for it in RELATION_ITEMS:
+        check(f"关联关系风险组含：{it}", it in all_rules)
+
+    # ② 关联类 5 项确实落在「关联关系风险」组内
+    rel = [r for r in qual if r["cat"] == "关联关系风险"]
+    check("关联关系风险组 5 项与预期一致",
+          [r["rule"] for r in rel] == RELATION_ITEMS, f"实际 {[r['rule'] for r in rel]}")
+    shell = [r for r in qual if r["cat"] == "空壳企业风险"]
+    check("空壳企业风险组不再含关联类检查项",
+          not any(k in r["rule"] for r in shell
+                  for k in ("同一实际控制人", "交叉持股", "董监高", "注册/经营地址", "价差")),
+          f"实际 {[r['rule'] for r in shell]}")
+
+    # ---------- 2) 交易实质类 ----------
+    subst = [r for r in report_rows if r["module"] == "交易实质类"]
+    check("交易实质类共 11 行", len(subst) == 11, f"实际 {len(subst)} 行")
+    scats = Counter(r["cat"] for r in subst)
+    check("交易实质类分组 = 合同异常风险8 / 价格公允性风险1 / 交易真实性风险2",
+          scats == Counter({"合同异常风险": 8, "价格公允性风险": 1, "交易真实性风险": 2}),
+          f"实际 {dict(scats)}")
+    # ④ 同类项合并：品名 / 主体各只保留 1 条
+    check("品名类检查项只保留 1 条",
+          len([r for r in subst if "品名一致" in r["rule"]]) == 1,
+          f"实际 {[r['rule'] for r in subst if '品名一致' in r['rule']]}")
+    check("主体类检查项只保留 1 条",
+          len([r for r in subst if "主体一致" in r["rule"] or "主体闭环" in r["rule"]]) == 1,
+          f"实际 {[r['rule'] for r in subst if '主体一致' in r['rule'] or '主体闭环' in r['rule']]}")
+    check("合并后品名项为「上下游品名一致（合同及单据）」",
+          any(r["rule"] == "上下游品名一致（合同及单据）" for r in subst))
+    check("合并后主体项为「上下游主体一致（合同及单据）」",
+          any(r["rule"] == "上下游主体一致（合同及单据）" for r in subst))
+    check("交易真实性风险保留上下游业务逻辑自洽 2 项",
+          {r["rule"] for r in subst if r["cat"] == "交易真实性风险"}
+          == {"上游业务逻辑自洽", "下游业务逻辑自洽"},
+          f"实际 {[r['rule'] for r in subst if r['cat'] == '交易真实性风险']}")
+    # 合并项的检查过程须保留三个原始口径
+    pn = [r for r in subst if r["rule"] == "上下游品名一致（合同及单据）"]
+    if pn:
+        d = pn[0]["desc"]
+        check("合并品名项的检查过程保留合同+上游单据+下游单据三段口径",
+              all(k in d for k in ("上游品名", "下游品名", "上游单据", "下游单据")), f"实际 {d[:80]}")
+    zt = [r for r in subst if r["rule"] == "上下游主体一致（合同及单据）"]
+    if zt:
+        d = zt[0]["desc"]
+        check("合并主体项的检查过程保留合同+上游单据+下游单据三段口径",
+              all(k in d for k in ("上游买方", "下游卖方", "上游单据", "下游单据")), f"实际 {d[:80]}")
+
+    goods = [r for r in report_rows if r["module"] == "货权管控类"]
+    check("货权管控类 1 行不变", len(goods) == 1 and goods[0]["rule"] == "出库需经过审核")
+
+    # ---------- 3) 企业风险扫描结果（项目详情 · 主体风险 tab） ----------
     page.goto(f"{BASE}/pages/project-detail.html", wait_until="networkidle")
     page.wait_for_timeout(1200)
     page.click('.step-label[data-step="2"]')
@@ -133,30 +197,31 @@ with sync_playwright() as p:
       });
       return out;
     }""")
-    check("主体风险 tab 共 15 项", len(scan_rows) == 15, f"实际 {len(scan_rows)}")
+    # 按 user 要求「只删合规验证报告」→ 主体风险 tab 保持不动
+    check("主体风险 tab 仍为 15 项（本轮未改动）", len(scan_rows) == 15, f"实际 {len(scan_rows)}")
+    scan_names = [r["name"] for r in scan_rows]
+    for it in ("近期平台未开展该项目品类的贸易，且与该企业无历史业务记录",
+               "特定货品无有效专项存储设备",
+               "该企业为贸易类型企业，且我司目前合作客户中，贸易类企业占比超过80%"):
+        check(f"主体风险 tab 保留（未删）：{it[:18]}", it in scan_names)
 
-    # ---------- 3) 跨页一致性比对 ----------
+    # ---------- 4) 跨页一致性（子集校验） ----------
     for g in SYNC_GROUPS:
         scan_g = [r for r in scan_rows if r["cat"] == g]
         rep_g = [r for r in qual if r["cat"] == g]
-        # v1.58.0：空壳企业风险组额外并入了贸易风控合规报告的 6 项（关联交易），
-        # 该组的前 N 行仍与扫描结果一一对应，N = 扫描侧该项数
-        n = len(scan_g)
-        rep_head = rep_g[:n]
-        check(f"【{g}】与扫描结果对应的前 {n} 行行数一致（报告组共 {len(rep_g)} 行）",
-              len(rep_head) == n, f"扫描 {n} / 报告 {len(rep_g)}")
-        if not scan_g or not rep_head:
+        if not scan_g:
             continue
-        check(f"【{g}】校验项名逐条一致",
-              [r["name"] for r in scan_g] == [r["rule"] for r in rep_head],
-              f"扫描 {[r['name'] for r in scan_g][:2]} / 报告 {[r['rule'] for r in rep_head][:2]}")
-        check(f"【{g}】检查过程逐条一致",
-              [r["desc"] for r in scan_g] == [r["desc"] for r in rep_head],
-              f"首个差异：{[ (a,b) for a,b in zip([r['desc'] for r in scan_g],[r['desc'] for r in rep_head]) if a!=b ][:1]}")
-        scan_res = ["✗ 不通过" if "存在风险" in r["result"] else "✓ 通过" for r in scan_g]
-        rep_res = [r["result"] for r in rep_head]
-        check(f"【{g}】检验结果与风险提示一致",
-              scan_res == rep_res, f"扫描 {scan_res} / 报告 {rep_res}")
+        check(f"【{g}】报告行数 ≤ 扫描行数（报告 {len(rep_g)} / 扫描 {len(scan_g)}）",
+              len(rep_g) <= len(scan_g))
+        for r in rep_g:
+            m = [s for s in scan_g if s["name"] == r["rule"]]
+            check(f"【{g}】{r['rule'][:14]} 在扫描结果中存在且检查过程一致",
+                  bool(m) and m[0]["desc"] == r["desc"],
+                  f"扫描={[s['name'] for s in scan_g]}")
+            if m:
+                scan_res = "✗ 不通过" if "存在风险" in m[0]["result"] else "✓ 通过"
+                check(f"【{g}】{r['rule'][:14]} 检验结果与风险提示一致",
+                      scan_res == r["result"], f"扫描 {scan_res} / 报告 {r['result']}")
 
     check("无 JS 错误", not errs, "; ".join(errs[:3]))
     br.close()
