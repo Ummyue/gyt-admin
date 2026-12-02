@@ -171,6 +171,59 @@ with sync_playwright() as p:
     goods = [r for r in report_rows if r["module"] == "货权管控类"]
     check("货权管控类 1 行不变", len(goods) == 1 and goods[0]["rule"] == "出库需经过审核")
 
+    # ---------- 2b) 检查分类列：同类单元格必须合并（rowspan） ----------
+    rs = page.evaluate("""() => {
+      const t = document.querySelector('.forbidden-table');
+      const rows = [...t.querySelectorAll('tbody tr')];
+      const out = [];
+      rows.forEach(r => {
+        const tds = [...r.children];
+        // 找该行里带 rowspan 的「检查分类」单元格（第 2 列位置）
+        for (let i = 0; i < tds.length && i < 2; i++) {
+          const el = tds[i];
+          const span = el.getAttribute('rowspan');
+          if (span && el.textContent.trim() && el.textContent.trim() !== '业务模块'
+              && !el.classList.contains('category-cell')) {
+            out.push({cat: el.textContent.trim(), span: Number(span), col: i});
+          }
+        }
+      });
+      // 各分类单元格实际出现次数（不靠 rowspan 覆盖的可见单元格）
+      const seen = {};
+      rows.forEach(r => {
+        const tds = [...r.children];
+        const el = tds[1];
+        if (!el) return;
+        if (el.getAttribute('rowspan')) {
+          const k = el.textContent.trim();
+          seen[k] = (seen[k] || 0) + 1;
+        }
+      });
+      return {spans: out, seen};
+    }""")
+
+    span_map = {}
+    for s in rs["spans"]:
+        span_map.setdefault(s["cat"], []).append(s["span"])
+    # 期望：每个检查分类只出现 1 个分类单元格，且 rowspan = 该分类的行数
+    expect_span = {
+        "主责主业合规": 4, "空壳企业风险": 5, "关联关系风险": 5, "资质缺失风险": 3,
+        "合同异常风险": 8, "价格公允性风险": 1, "交易真实性风险": 2, "货权转移风险": 1,
+    }
+    for cat, n in expect_span.items():
+        got = span_map.get(cat, [])
+        check(f"「{cat}」分类单元格合并为 1 个（rowspan={n}）",
+              len(got) == 1 and got[0] == n, f"实际 {got}")
+    # 不允许同一分类出现多个独立单元格
+    dup = [k for k, v in rs["seen"].items() if v > 1]
+    check("无重复出现的检查分类单元格", not dup, f"实际 {dup}")
+    # 分类列整体不得有重复文本
+    cats_all = [r["cat"] for r in report_rows]
+    for cat in expect_span:
+        check(f"「{cat}」在整表只对应一个分组",
+              cats_all.count(cat) == expect_span[cat],
+              f"实际 {cats_all.count(cat)}")
+
     # ---------- 3) 企业风险扫描结果（项目详情 · 主体风险 tab） ----------
     page.goto(f"{BASE}/pages/project-detail.html", wait_until="networkidle")
     page.wait_for_timeout(1200)

@@ -629,25 +629,23 @@
                 <td></td>
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
-                <!-- 分类 2：交易实质类（v1.61.0：15 → 11 项）
+                <!-- 分类 2：交易实质类（v1.61.0：15 → 11 项；v1.61.1：检查分类列同类合并 rowspan）
                      合并同类项：品名类 3 条 → 1 条、主体类 3 条 → 1 条；
                      两个分类保留不变；各行统一 5 列（原多出的「值」单元格会撑出第 6 列） -->
                 <tr>
                   <td class="category-cell substance" rowspan="11">交易实质类</td>
-                  <td>合同异常风险</td>
+                  <td rowspan="8">合同异常风险</td>
                   <td>上下游合同签订是否双签</td>
                   <td>上下游合同已双签</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                  <td>合同异常风险</td>
-                  <td>上下游经过内容审批</td>
+                                    <td>上下游经过内容审批</td>
                   <td>上下游合同已关联审批流</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                  <td>合同异常风险</td>
-                  <td>上下游主体一致（合同及单据）</td>
+                                    <td>上下游主体一致（合同及单据）</td>
                   <td class="multi-line cell-mono">
                     <div class="row"><span class="k">合同主体</span>上游买方：（企业名称）｜下游卖方：（企业名称）</div>
                     <div class="row"><span class="k">上游单据</span>采购合同、上游货转、入库单、采购结算单、进货发票、付款单据交易对手为[XXX]</div>
@@ -656,14 +654,12 @@
                   <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                  <td>合同异常风险</td>
-                  <td>采购合同交货期限包含于销售合同交货期限</td>
+                                    <td>采购合同交货期限包含于销售合同交货期限</td>
                   <td>采购合同交货期限 包含于 销售合同交货期限<br>采购合同交货期限:2026-01-27~2026-01-29<br>销售合同交货期限:2026-01-20~2026-01-30</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                  <td>合同异常风险</td>
-                  <td>上下游品名一致（合同及单据）</td>
+                                    <td>上下游品名一致（合同及单据）</td>
                   <td class="multi-line cell-mono">
                     <div class="row"><span class="k">合同品名</span>上下游合同品名一致｜上游品名：进口木薯淀粉｜下游品名：玉米</div>
                     <div class="row"><span class="k">上游单据</span>采购合同、上游货转、入库单、采购结算单、进货发票品名一致</div>
@@ -672,37 +668,34 @@
                   <td><span class="result-tag fail">✗ 不通过</span></td>
                 </tr>
                 <tr>
-                  <td>合同异常风险</td>
-                  <td>下游单价&gt;上游单价（毛利合规）</td>
+                                    <td>下游单价&gt;上游单价（毛利合规）</td>
                   <td>下游单价 &gt; 上游单价（毛利合规）<br>上游单价：3400 元/吨<br>下游单价：3000 元/吨</td>
                   <td><span class="result-tag fail">✗ 不通过</span></td>
                 </tr>
                 <tr>
-                  <td>合同异常风险</td>
-                  <td>上游合同数量≤下游合同数量</td>
+                                    <td>上游合同数量≤下游合同数量</td>
                   <td>上游合同数量 ≤ 下游合同数量<br>上游合同数量：20000吨<br>下游合同数量：20000吨</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                  <td>合同异常风险</td>
-                  <td>合同签订日≤合同到期日（上下游双校验）</td>
+                                    <td>合同签订日≤合同到期日（上下游双校验）</td>
                   <td>合同签订日 ≤ 合同到期日（上下游双校验）<br>上游合同签订日期：202601<br>下游合同数量：20000吨</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                  <td>价格公允性风险</td>
+                  <td rowspan="1">价格公允性风险</td>
                   <td>交易价格与同期同区域市场价偏离±10%</td>
                   <td>交易价格与同期同区域市场价偏离 ±10%<br>销售合同单价为合同价格元/吨、关联指数价格为合同签订日同区域的指数价格、偏差率为0%</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                  <td>交易真实性风险</td>
+                  <td rowspan="2">交易真实性风险</td>
                   <td>上游业务逻辑自洽</td>
                   <td>上游业务逻辑自洽<br>合计进货发票金额、合计采购结算金额、合计付款金额一致()</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                  <td>交易真实性风险</td>
+                  
                   <td>下游业务逻辑自洽</td>
                   <td>下游业务逻辑自洽<br>合计销项发票金额、合计销售结算金额、合计回款一致 [233233.00]元</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
@@ -710,7 +703,7 @@
                 <!-- 分类 3：货权管控类 (v1.7.99.143 按 user 图 3 新增) -->
                 <tr>
                   <td class="category-cell goods-control">货权管控类</td>
-                  <td>货权转移风险</td>
+                  <td rowspan="1">货权转移风险</td>
                   <td>出库需经过审核</td>
                   <td>出库记录关联放货指令、且经过审核</td>
                   <td><span class="result-tag pass">✓ 通过</span></td>
