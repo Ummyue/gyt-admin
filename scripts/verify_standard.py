@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+《系统使用与运维标准》一致性验证
+
+用法:
+    python3 scripts/verify_standard.py
+
+校验三类：
+    A. 文档自身：中性平台名、无内部标记、独立成页、结构完整、渲染无错
+    B. 与原型一致：附录里每条菜单路径在权限树中真实存在；角色名与内置角色一致
+    C. 不编造：时限与标准均为建议值，不出现运行统计类数字
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, 'docs-usage-standard', 'usage-ops-standard.md')
+HTML = os.path.join(ROOT, 'docs-usage-standard', 'usage-ops-standard.html')
+TREE = os.path.join(ROOT, 'shared', 'js', 'permission-tree.js')
+ROLES_PAGE = os.path.join(ROOT, 'pages', 'account-role-permission.html')
+
+PLATFORM = '大宗商品数字供应链平台'
+BANNED = ['豫港通', '待补充', '待裁决', '待确认', '⚠️', '✅', '🔷']
+
+SECTIONS = ['这份标准怎么用', '角色与职责对照', '运维侧日常作业标准',
+             '业务侧日常作业标准', '配置变更标准', '故障与异常上报',
+             '需业主确认', '作业项与平台功能对照']
+
+ROLES = ['系统管理员', '企业管理员', '业务操作员', '财务专员', '只读查看员']
+
+# 附录里出现的、不属于菜单名的说明性词，校验时跳过
+NOT_MENU = {'部署侧执行，平台无对应菜单', '各业务列表', '部署侧记录'}
+
+
+def read(p):
+    return open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+
+
+def menu_labels():
+    t = read(TREE)
+    if not t:
+        return set()
+    s = t[t.index('['):t.rindex(']') + 1]
+    d = json.loads(s)
+    labels = set()
+    for g in d:
+        labels.add(g.get('label', ''))
+        for sm in g.get('subMenus', []):
+            labels.add(sm.get('label', ''))
+            for c in sm.get('children', []):
+                labels.add(c.get('label', ''))
+    return {x for x in labels if x}
+
+
+def appendix_rows(md):
+    """取附录表：每行的『作业项 | 对应菜单路径』。"""
+    sec = md.split('## 附录')[-1]
+    rows = []
+    for ln in sec.split('\n'):
+        if ln.strip().startswith('|') and not re.match(r'^\s*\|[\s:|-]+\|\s*$', ln):
+            cells = [c.strip() for c in re.split(r'(?<!\\)\|', ln.strip().strip('|'))]
+            if len(cells) >= 3 and cells[0] not in ('章节', '---'):
+                rows.append(cells)
+    return rows
+
+
+def main():
+    md = read(SRC)
+    html = read(HTML)
+    fails, checks = [], 0
+
+    def ck(cond, label):
+        nonlocal checks
+        checks += 1
+        if not cond:
+            fails.append(label)
+
+    # ---------- A. 文档自身 ----------
+    ck(bool(md), '源稿存在')
+    ck(bool(html), 'HTML 存在')
+    ck(PLATFORM in html, '用中性平台名')
+    ck('豫港通' not in md and '豫港通' not in html, '无「豫港通」项目名')
+    for b in BANNED:
+        ck(b not in md, '源稿无内部标记 %s' % b)
+        ck(b not in html, 'HTML 无内部标记 %s' % b)
+    ck(html.count('<h1') == 1, 'HTML 只有 1 个一级标题')
+    ck('<nav' not in html, '独立成页：无导航侧栏')
+    ck(not re.search(r'(src|href)="https?://', html), '自包含：无外链')
+    for s in SECTIONS:
+        ck(s in md, '章节存在：%s' % s)
+
+    ids = set(re.findall(r'<h2 id="([^"]+)"', html))
+    hrefs = re.findall(r'<li><a href="#([^"]+)"', html)
+    ck(len(hrefs) >= 8, '目录条目 >= 8')
+    ck(all(x in ids for x in hrefs), '目录锚点全部命中')
+
+    # 章节完整性：运维侧 8 项 / 业务侧 10 项
+    for sec, n in (('## 三、运维侧日常作业标准', 8), ('## 四、业务侧日常作业标准', 10)):
+        blk = md.split(sec)[1].split('\n## ')[0]
+        rows = [l for l in blk.split('\n')
+                if re.match(r'^\|\s*\d+\s*\|', l.strip())]
+        ck(len(rows) == n, '%s 有 %d 条作业项（实际 %d）' % (sec, n, len(rows)))
+
+    # 每条作业项四要素齐备：作业项 / 频率 / 合格标准 / 时限 / 留痕
+    for sec in ('## 三、运维侧日常作业标准', '## 四、业务侧日常作业标准'):
+        blk = md.split(sec)[1].split('\n## ')[0]
+        for ln in blk.split('\n'):
+            if re.match(r'^\|\s*\d+\s*\|', ln.strip()):
+                cells = [c.strip() for c in re.split(r'(?<!\\)\|', ln.strip().strip('|'))]
+                ck(len(cells) == 7, '作业项 7 列齐备：%s' % cells[1][:12])
+                ck(bool(cells[2]) and bool(cells[3]) and bool(cells[4]) and bool(cells[5]),
+                   '作业项四要素齐备：%s' % cells[1][:12])
+
+    # ---------- B. 与原型一致 ----------
+    labels = menu_labels()
+    ck(len(labels) > 30, '权限树菜单已载入（%d 项）' % len(labels))
+    rows = appendix_rows(md)
+    ck(len(rows) >= 16, '附录映射行 >= 16（实际 %d）' % len(rows))
+    mapped = 0
+    for r in rows:
+        path = r[-1]
+        if path in NOT_MENU:
+            continue
+        for token in re.split(r'[/、]', path):
+            token = token.strip()
+            if not token or token in NOT_MENU:
+                continue
+            ck(token in labels, '附录菜单路径真实存在：%s' % token)
+            mapped += 1
+    ck(mapped >= 30, '附录已映射 %d 个真实菜单节点' % mapped)
+
+    rp = read(ROLES_PAGE)
+    for r in ROLES:
+        ck("name: '%s'" % r in rp, '角色与原型内置角色一致：%s' % r)
+
+    # ---------- C. 不编造 ----------
+    ck('建议' in md, '时限标注为建议值')
+    ck('第三章' in md and '建议时限' in md, '运维侧时限列为建议时限')
+    for bad in ('提升了', '效率提高', '日活', '单据量达', '共处理'):
+        ck(bad not in md, '无编造类表述：%s' % bad)
+
+    # ---------- 渲染检查 ----------
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page(viewport={'width': 1280, 'height': 1000})
+            errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.goto('file://' + HTML, wait_until='load')
+            pg.wait_for_timeout(250)
+            r = pg.evaluate("""() => {
+              let ov = 0;
+              document.querySelectorAll('table').forEach(t => {
+                if (t.scrollWidth > t.clientWidth + 4) ov++;
+              });
+              return {ov, tables: document.querySelectorAll('table').length,
+                      h1: document.querySelectorAll('h1').length,
+                      nav: document.querySelectorAll('nav').length,
+                      sw: document.documentElement.scrollWidth,
+                      cw: document.documentElement.clientWidth};
+            }""")
+            ck(not errs, '渲染无 JS 错误：%s' % errs)
+            ck(r['ov'] == 0, '表格无横向溢出（%d 个溢出）' % r['ov'])
+            ck(r['h1'] == 1, '渲染后 1 个一级标题')
+            ck(r['nav'] == 0, '渲染后无导航侧栏')
+            ck(r['sw'] <= r['cw'] + 1, '页面无横向滚动')
+            b.close()
+    except ImportError:
+        print('⚠️ 缺 playwright，跳过渲染检查')
+
+    print('检查 %d 项，失败 %d 项' % (checks, len(fails)))
+    for f in fails:
+        print('  ✗ %s' % f)
+    if not fails:
+        print('✅ 全部通过')
+    return 1 if fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

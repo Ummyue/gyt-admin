@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统使用与运维标准（建议稿） · 大宗商品数字供应链平台</title>
+<style>
+:root{--bd:#e5e7eb;--tx:#1f2937;--tx2:#4b5563;--tx3:#6b7280;--bg:#f9fafb;
+--pri:#2563eb;--core:#dc2626;--imp:#d97706;--fwd:#64748b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+color:var(--tx);background:var(--bg)}
+.wrap{display:flex;min-height:100vh}
+nav{width:290px;flex:0 0 290px;background:#fff;border-right:1px solid var(--bd);
+padding:20px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav .brand{font-size:17px;font-weight:700;padding:0 20px 4px}
+nav .ver{font-size:12px;color:var(--tx3);padding:0 20px 14px;border-bottom:1px solid var(--bd);margin-bottom:10px}
+nav a{display:block;padding:7px 20px;color:var(--tx2);text-decoration:none;font-size:13.5px;border-left:3px solid transparent}
+nav a:hover{background:var(--bg);color:var(--pri)}
+nav a.on{color:var(--pri);border-left-color:var(--pri);background:#eff6ff;font-weight:600}
+nav .grp{font-size:11px;color:var(--tx3);padding:14px 20px 5px;letter-spacing:.5px;font-weight:600}
+main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1200px}
+h1{font-size:27px;margin:0 0 18px;padding-bottom:12px;border-bottom:2px solid var(--bd)}
+h2{font-size:21px;margin:36px 0 14px;padding-top:6px;border-top:1px solid var(--bd)}
+h3{font-size:17px;margin:26px 0 10px;color:#111827}
+h4{font-size:15px;margin:20px 0 8px;color:var(--tx2)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--bd);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fcfcfd}
+code{background:#f3f4f6;padding:1.5px 5px;border-radius:3px;font-size:12.5px;
+font-family:"SF Mono",Menlo,Consolas,monospace;color:#b91c1c}
+pre{background:#1e293b;color:#e2e8f0;padding:15px 17px;border-radius:7px;overflow-x:auto;font-size:12.5px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+blockquote{border-left:4px solid var(--pri);background:#eff6ff;margin:14px 0;padding:11px 17px;color:var(--tx2);border-radius:0 5px 5px 0}
+blockquote p{margin:5px 0}
+hr{border:0;border-top:1px solid var(--bd);margin:28px 0}
+ul,ol{padding-left:26px}
+li{margin:5px 0}
+a{color:var(--pri)}
+.mermaid{background:#fff;border:1px solid var(--bd);border-radius:7px;padding:18px;margin:16px 0;text-align:center;overflow-x:auto}
+.mermaid svg{max-width:100%;height:auto}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;margin-left:7px;vertical-align:middle}
+.b-ok{background:#dcfce7;color:#15803d}
+.b-imp{background:#dbeafe;color:#1d4ed8}
+.b-fwd{background:#f1f5f9;color:#475569}
+.hero{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:38px 44px;border-radius:12px;margin-bottom:30px}
+.hero h1{color:#fff;border:0;margin:0 0 6px;padding:0;font-size:31px}
+.hero .sub{font-size:20px;font-weight:500;margin:0 0 14px;opacity:.97}
+.hero p{margin:5px 0;opacity:.93;font-size:14.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:14px;margin:22px 0}
+.card{background:#fff;border:1px solid var(--bd);border-radius:9px;padding:15px 18px}
+.card .n{font-size:27px;font-weight:700;color:var(--pri)}
+.card .l{font-size:12.5px;color:var(--tx3);margin-top:3px}
+.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--bd);font-size:12.5px;color:var(--tx3)}
+@media print{nav{display:none}main{padding:0;max-width:100%}.wrap{display:block}
+.hero{background:#1e3a8a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+
+
+body{background:var(--bg)}
+main{margin:0 auto;max-width:1180px;padding:36px 44px 80px}
+.toc{background:#fff;border:1px solid var(--bd);border-radius:9px;padding:16px 20px 12px;margin:0 0 28px}
+.toc-t{font-size:12px;color:var(--tx3);font-weight:600;letter-spacing:.5px;margin-bottom:8px}
+.toc ol{margin:0;padding-left:0;list-style:none;columns:2;column-gap:28px}
+.toc li{margin:3px 0;font-size:13.5px;break-inside:avoid}
+.toc a{color:var(--tx2);text-decoration:none}
+.toc a:hover{color:var(--pri)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 10px;margin:14px 0 0}
+.meta span{background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:2px 10px;font-size:12px}
+table td{min-width:100px}
+table td:first-child{min-width:44px}
+.hero h1{margin-bottom:4px}
+.foot{margin-top:44px}
+@media print{main{max-width:100%;padding:0}.toc{break-after:avoid}
+h2,h3{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}
+</style></head><body>
+<main>
+<div class="hero">
+  <h1>系统使用与运维标准（建议稿）</h1>
+  <p class="sub">大宗商品数字供应链平台</p>
+  <p>第三章运维侧（科技公司）· 第四章业务侧（业主各岗位）</p>
+  <div class="meta"><span>运维侧 + 业务侧 一份标准</span><span>日常作业 + 配置变更 + 故障上报</span></div>
+</div>
+<div class="toc"><div class="toc-t">目录</div><ol><li><a href="#一这份标准怎么用">一、这份标准怎么用</a></li><li><a href="#二角色与职责对照">二、角色与职责对照</a></li><li><a href="#三运维侧日常作业标准">三、运维侧日常作业标准</a></li><li><a href="#四业务侧日常作业标准">四、业务侧日常作业标准</a></li><li><a href="#五配置变更标准">五、配置变更标准</a></li><li><a href="#六故障与异常上报">六、故障与异常上报</a></li><li><a href="#七需业主确认">七、需业主确认</a></li><li><a href="#附录作业项与平台功能对照">附录 · 作业项与平台功能对照</a></li></ol></div><h2 id="一这份标准怎么用">一、这份标准怎么用</h2>
+<ol><li><strong>谁执行哪部分</strong>：第三章给科技公司的运维与系统管理人员；第四章给业主的业务、财务、仓储岗位。</li><li><strong>每条作业项都写清四件事</strong>：谁做、多久做一次、做到什么程度算合格、做完在哪留痕。</li><li><strong>时限里的数字是建议值</strong>，业主确认后生效（见第七章）。标准管的是"用系统干活的规矩"，不替代业务制度、合同约定和审批权限规定。</li><li><strong>标准里的动作在系统里都有落点</strong>，附录列出了逐项对应关系——没有要求做系统里做不到的事。</li></ol>
+<h2 id="二角色与职责对照">二、角色与职责对照</h2>
+<table><thead><tr><th>角色</th><th>归属</th><th>在本标准中承担的作业项</th></tr></thead><tbody><tr><td>系统管理员</td><td>科技公司（平台侧）</td><td>账号与权限维护、审批流程配置、预警规则配置、配置变更留档</td></tr><tr><td>企业管理员</td><td>业主（业务侧）</td><td>单据审核与驳回、预警日常认领、基础数据确认、异常上报</td></tr><tr><td>业务操作员</td><td>业主（业务侧）</td><td>立项资料、合同双签件、业务材料上传、发货收货确认、凭证上传</td></tr><tr><td>财务专员</td><td>业主（业务侧）</td><td>付款 / 退款 / 回款、保证金、结算单、发票</td></tr><tr><td>仓储岗</td><td>业主（业务侧）</td><td>出入库登记、提放货单据、库存台账与巡库</td></tr><tr><td>只读查看员</td><td>业主（业务侧）</td><td>查阅与报表导出，不新增、不修改、不提交</td></tr></tbody></table>
+<h2 id="三运维侧日常作业标准">三、运维侧日常作业标准</h2>
+<table><thead><tr><th>#</th><th>作业项</th><th>频率</th><th>做到什么程度算合格</th><th>建议时限</th><th>留痕位置</th><th>责任岗</th></tr></thead><tbody><tr><td>1</td><td>系统可用性检查</td><td>每日</td><td>能正常登录；工作台待办可打开；核心列表无报错</td><td>上班后 1 小时内</td><td>部署侧巡检记录</td><td>运维岗</td></tr><tr><td>2</td><td>预警处置巡检</td><td>每日</td><td>待处理预警全部认领；超 7 日未处理清零</td><td>当日内</td><td>预警查询</td><td>风控岗</td></tr><tr><td>3</td><td>盯市监控维护</td><td>每日</td><td>重点合同的盯市价与预警线有效，无失效项</td><td>每日 1 次</td><td>盯市管理</td><td>运维岗</td></tr><tr><td>4</td><td>基础数据维护</td><td>每日</td><td>新增企业当日完成分类与资质登记；黑名单变更即时生效</td><td>当日内</td><td>企业准入 / 黑名单管理</td><td>运维岗</td></tr><tr><td>5</td><td>单据滞留排查</td><td>每周</td><td>列出审批中超过 5 个工作日的单据，并逐条给出处理意见</td><td>每周五前</td><td>各业务列表</td><td>企业管理员</td></tr><tr><td>6</td><td>账号与权限复核</td><td>每月</td><td>离职调岗人员账号已停用；角色权限与在岗岗位一致</td><td>每月 5 日前</td><td>角色权限管理</td><td>系统管理员</td></tr><tr><td>7</td><td>报表输出</td><td>每月</td><td>数据中心各台账与报表按既定口径出具</td><td>每月 3 日前</td><td>数据中心</td><td>运维岗</td></tr><tr><td>8</td><td>备份与日志检查</td><td>每日</td><td>备份任务执行成功；异常日志当日处理完毕</td><td>每日</td><td>部署侧记录</td><td>运维岗</td></tr></tbody></table>
+<blockquote><p>标注「部署侧记录」的作业由运维方在服务器与数据库层执行，平台功能本身不承载该动作，其余各项均可在系统内留痕。</p></blockquote>
+<h2 id="四业务侧日常作业标准">四、业务侧日常作业标准</h2>
+<table><thead><tr><th>#</th><th>作业项</th><th>频率</th><th>做到什么程度算合格</th><th>建议时限</th><th>留痕位置</th><th>责任岗</th></tr></thead><tbody><tr><td>1</td><td>立项资料齐备</td><td>每单</td><td>立项申请必填项无空缺，合规调查问卷全部作答</td><td>提交前</td><td>项目准入</td><td>业务操作员</td></tr><tr><td>2</td><td>企业准入资料齐备</td><td>每单</td><td>企业分类、资质附件、统一社会信用代码齐全</td><td>提交前</td><td>企业准入</td><td>业务操作员</td></tr><tr><td>3</td><td>合同双签件上传</td><td>每单</td><td>上下游合同均已上传双签件，单签须有审批依据</td><td>签订后 3 个工作日</td><td>合同管理</td><td>业务操作员</td></tr><tr><td>4</td><td>五类业务材料上传</td><td>每单</td><td>双签合同、发票、货转单、结算单、付款单五项齐全</td><td>进入结算前</td><td>合规验证报告管理</td><td>业务操作员</td></tr><tr><td>5</td><td>审批及时响应</td><td>每单</td><td>合同、货转、付款、退款、结算单、追保函六个环节在时限内完成</td><td>收到后 1 个工作日</td><td>审批流程监控</td><td>对应审批岗</td></tr><tr><td>6</td><td>收货与货权确认</td><td>每单</td><td>收货确认单已确认，货转生效单据已上传</td><td>到货当日</td><td>收发货管理 / 货转管理</td><td>业务操作员</td></tr><tr><td>7</td><td>资金与票据凭证</td><td>每单</td><td>付款 / 回款凭证、发票、结算单在系统内留痕</td><td>资金发生后 3 个工作日</td><td>资金管理 / 发票管理</td><td>财务专员</td></tr><tr><td>8</td><td>出入库与提放货登记</td><td>每单</td><td>出入库记录、提货 / 放货单据与实物一致</td><td>作业当日</td><td>仓储管理</td><td>仓储岗</td></tr><tr><td>9</td><td>预警认领</td><td>每日</td><td>本人名下预警当日认领并填写跟进意见</td><td>当日内</td><td>预警查询</td><td>企业管理员</td></tr><tr><td>10</td><td>作废与撤回说明</td><td>每单</td><td>作废 / 撤回必须填写原因，不允许空缺</td><td>当次</td><td>各业务列表</td><td>业务操作员</td></tr></tbody></table>
+<h2 id="五配置变更标准">五、配置变更标准</h2>
+<table><thead><tr><th>变更类型</th><th>发起</th><th>确认</th><th>变更前必做</th><th>变更后必做</th><th>留痕</th></tr></thead><tbody><tr><td>角色与权限调整</td><td>系统管理员</td><td>业主业务负责人</td><td>导出当前角色权限清单存档</td><td>用测试账号复核受影响人员功能可用</td><td>角色权限管理页 + 变更登记表</td></tr><tr><td>审批流程调整</td><td>系统管理员</td><td>业主业务负责人</td><td>导出当前流程模板存档</td><td>用测试单据走通全链路</td><td>审批流程配置页 + 变更登记表</td></tr><tr><td>预警规则调整</td><td>系统管理员 / 风控岗</td><td>业主风控负责人</td><td>记录改动前后的规则条件与阈值</td><td>验证规则命中与不命中两类场景</td><td>预警设置页 + 变更登记表</td></tr><tr><td>盯市价格与预警线</td><td>运维岗</td><td>业主风控负责人</td><td>记录改动前的盯市价与预警线</td><td>确认盯市结果按新阈值生效</td><td>盯市管理页 + 变更登记表</td></tr><tr><td>基础数据维护</td><td>运维岗</td><td>企业管理员</td><td>记录变更前的内容</td><td>复核存量单据是否受影响</td><td>企业准入 / 黑名单管理 + 变更登记表</td></tr></tbody></table>
+<p>三条硬规则：</p>
+<ol><li><strong>先留档、再变更</strong>——动之前把当前配置导出存档，出问题能回到原样。</li><li><strong>不在业务高峰期变更</strong>——涉及在途单据的，先确认不会影响单据流转。</li><li><strong>一次变更一条记录</strong>——所有变更登记《系统变更登记表》，写清发起人、时间、变更内容、验证结论。</li></ol>
+<h2 id="六故障与异常上报">六、故障与异常上报</h2>
+<table><thead><tr><th>级别</th><th>判定标准</th><th>上报时限</th><th>上报对象</th><th>恢复要求</th><th>事后说明</th></tr></thead><tbody><tr><td>一级</td><td>无法登录；单据金额或状态错误；预警不产生</td><td>15 分钟</td><td>业主对接人 + 平台方</td><td>优先恢复可用</td><td>1 个工作日内出原因说明</td></tr><tr><td>二级</td><td>核心功能不可用；数据不刷新</td><td>1 小时</td><td>业主对接人</td><td>当日恢复</td><td>3 个工作日内出原因说明</td></tr><tr><td>三级</td><td>非核心功能异常；界面显示问题</td><td>当日内</td><td>业主对接人</td><td>纳入版本计划</td><td>每周汇总说明</td></tr></tbody></table>
+<p>上报必须写清四要素：<strong>发生时间、页面与操作、现象、影响范围</strong>。系统内无法留痕的，走《系统异常登记表》。</p>
+<h2 id="七需业主确认">七、需业主确认</h2>
+<table><thead><tr><th>需确认项</th><th>建议</th><th>确认人</th></tr></thead><tbody><tr><td>第三、四章各项时限的具体数值</td><td>见第三、四章</td><td>业主业务负责人</td></tr><tr><td>异常上报对象与联系方式</td><td>—</td><td>业主</td></tr><tr><td>变更登记表与异常登记表的保管方</td><td>科技公司</td><td>业主</td></tr><tr><td>标准生效日期</td><td>建议先试运行 1 个月再正式执行</td><td>双方</td></tr></tbody></table>
+<h2 id="附录作业项与平台功能对照">附录 · 作业项与平台功能对照</h2>
+<table><thead><tr><th>章节</th><th>作业项</th><th>对应菜单路径</th></tr></thead><tbody><tr><td>运维侧</td><td>系统可用性检查</td><td>工作台</td></tr><tr><td>运维侧</td><td>预警处置巡检</td><td>预警中心 / 预警查询</td></tr><tr><td>运维侧</td><td>盯市监控维护</td><td>数字供应链 / 盯市管理</td></tr><tr><td>运维侧</td><td>基础数据维护</td><td>准入管理 / 企业准入、黑名单管理</td></tr><tr><td>运维侧</td><td>单据滞留排查</td><td>数字供应链 / 各业务列表</td></tr><tr><td>运维侧</td><td>账号与权限复核</td><td>账户中心 / 企业管理 / 角色权限管理</td></tr><tr><td>运维侧</td><td>报表输出</td><td>数据中心 / 项目台账表 / 业务线台账表 / 资金占压表 / 库存明细表 / 应收应付表 / 合规验证报告管理 / 驾驶舱</td></tr><tr><td>运维侧</td><td>备份与日志检查</td><td>部署侧执行，平台无对应菜单</td></tr><tr><td>业务侧</td><td>立项资料齐备</td><td>准入管理 / 项目准入</td></tr><tr><td>业务侧</td><td>企业准入资料齐备</td><td>准入管理 / 企业准入</td></tr><tr><td>业务侧</td><td>合同双签件上传</td><td>数字供应链 / 合同管理</td></tr><tr><td>业务侧</td><td>五类业务材料上传</td><td>数据中心 / 合规验证报告管理</td></tr><tr><td>业务侧</td><td>审批及时响应</td><td>数字供应链 / 审批管理 / 审批流程监控</td></tr><tr><td>业务侧</td><td>收货与货权确认</td><td>数字供应链 / 收发货管理、货转管理</td></tr><tr><td>业务侧</td><td>资金与票据凭证</td><td>数字供应链 / 资金管理、结算单管理、发票管理</td></tr><tr><td>业务侧</td><td>出入库与提放货登记</td><td>仓储管理</td></tr><tr><td>业务侧</td><td>预警认领</td><td>预警中心 / 预警查询</td></tr><tr><td>业务侧</td><td>作废与撤回说明</td><td>数字供应链 / 各业务列表</td></tr></tbody></table>
+<div class="foot">大宗商品数字供应链平台 · 系统使用与运维标准（建议稿）<br>生成日期：2026-12-02</div>
+</main></body></html>
