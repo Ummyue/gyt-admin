@@ -537,9 +537,10 @@
                         该企业为贸易类型企业且合作客户中贸易类企业占比超过 80%
                      ② 关联类 5 项自「空壳企业风险」拆出，独立为「关联关系风险」分组
                      ③ 「客户产业链定位」分组仅 1 项且该项已删 → 整组取消
-                     分组：主责主业合规(4) + 空壳企业风险(5) + 关联关系风险(5) + 资质缺失风险(3) = 17 项 -->
+                     v1.62.0：再移除「成立时间＜6 个月且拟开展单笔＞500 万大额贸易」
+                     分组：主责主业合规(4) + 空壳企业风险(4) + 关联关系风险(5) + 资质缺失风险(3) = 16 项 -->
                 <tr>
-                <td class="category-cell qualification" rowspan="17">主体准入类</td>
+                <td class="category-cell qualification" rowspan="16">主体准入类</td>
                 <td rowspan="4">主责主业合规</td>
                 <td>经营范围中无贸易、供应链管理</td>
                 <td>截至 2026-07-17 15:46:04，企业经营范围包含「粮食收购、销售；农副产品、饲料销售；货物进出口、技术进出口」，覆盖贸易与供应链管理业务，未触发预警。<br><span style="color: var(--text-tertiary); font-size: 11px;">数据源：天眼查</span></td>
@@ -561,14 +562,9 @@
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>
-                <td rowspan="5">空壳企业风险</td>
+                <td rowspan="4">空壳企业风险</td>
                 <td>该企业是否被列入合作黑名单或被标记为假国央企</td>
                 <td>截至 2026-07-17 15:46:04，该企业未在我司合作黑名单中（不排除因信息更新延迟导致的不一致情形），且未发现冒用国央企资质或虚假宣传情形，未触发预警。<br><span style="color: var(--text-tertiary); font-size: 11px;">数据源：平台数据</span></td>
-                <td><span class="result-tag pass">✓ 通过</span></td>
-                </tr>
-                <tr>
-                <td>成立时间＜6 个月且拟开展单笔＞500 万大额贸易</td>
-                <td>截至 2026-07-17 15:46:04，企业成立时间 2009-01-01，已超过 6 个月，未触发预警。<br><span style="color: var(--text-tertiary); font-size: 11px;">数据源：天眼查</span></td>
                 <td><span class="result-tag pass">✓ 通过</span></td>
                 </tr>
                 <tr>

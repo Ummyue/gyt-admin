@@ -27,12 +27,13 @@ PASS, FAIL = [], []
 # 「客户产业链定位」已取消（唯一项被删）→ 不再参与比对
 SYNC_GROUPS = ["主责主业合规", "空壳企业风险", "资质缺失风险"]
 
-# 本轮删除的 4 项
+# 已从十不准表移除的检查项
 DELETED_ITEMS = [
     "近期平台未开展该项目品类的贸易，且与该企业无历史业务记录",
     "一方是否为另一方贸易合同提供连带责任担保",
     "特定货品无有效专项存储设备",
     "该企业为贸易类型企业，且我司目前合作客户中，贸易类企业占比超过80%",
+    "成立时间＜6 个月且拟开展单笔＞500 万大额贸易",
 ]
 
 # 关联关系风险组 5 项（连带责任担保已删）
@@ -108,15 +109,15 @@ with sync_playwright() as p:
     check("每行单元格数 ≤ 5（无第 6 列）", not bad_n, f"异常行：{[r['rule'][:14] for r in bad_n]}")
 
     qual = [r for r in report_rows if r["module"] == "主体准入类"]
-    check("主体准入类共 17 行", len(qual) == 17, f"实际 {len(qual)} 行")
+    check("主体准入类共 16 行", len(qual) == 16, f"实际 {len(qual)} 行")
 
     cats = Counter(r["cat"] for r in qual)
-    check("主体准入类分组 = 主责主业合规4 / 空壳企业风险5 / 关联关系风险5 / 资质缺失风险3",
-          cats == Counter({"主责主业合规": 4, "空壳企业风险": 5,
+    check("主体准入类分组 = 主责主业合规4 / 空壳企业风险4 / 关联关系风险5 / 资质缺失风险3",
+          cats == Counter({"主责主业合规": 4, "空壳企业风险": 4,
                            "关联关系风险": 5, "资质缺失风险": 3}), f"实际 {dict(cats)}")
     check("已取消「客户产业链定位」分组", "客户产业链定位" not in cats, f"实际 {list(cats)}")
     check("「关联关系风险」为独立分组（不在空壳企业风险内）",
-          cats.get("关联关系风险") == 5 and cats.get("空壳企业风险") == 5, f"实际 {dict(cats)}")
+          cats.get("关联关系风险") == 5 and cats.get("空壳企业风险") == 4, f"实际 {dict(cats)}")
 
     all_rules = [r["rule"] for r in report_rows]
     for it in DELETED_ITEMS:
@@ -207,7 +208,7 @@ with sync_playwright() as p:
         span_map.setdefault(s["cat"], []).append(s["span"])
     # 期望：每个检查分类只出现 1 个分类单元格，且 rowspan = 该分类的行数
     expect_span = {
-        "主责主业合规": 4, "空壳企业风险": 5, "关联关系风险": 5, "资质缺失风险": 3,
+        "主责主业合规": 4, "空壳企业风险": 4, "关联关系风险": 5, "资质缺失风险": 3,
         "合同异常风险": 8, "价格公允性风险": 1, "交易真实性风险": 2, "货权转移风险": 1,
     }
     for cat, n in expect_span.items():
@@ -255,7 +256,8 @@ with sync_playwright() as p:
     scan_names = [r["name"] for r in scan_rows]
     for it in ("近期平台未开展该项目品类的贸易，且与该企业无历史业务记录",
                "特定货品无有效专项存储设备",
-               "该企业为贸易类型企业，且我司目前合作客户中，贸易类企业占比超过80%"):
+               "该企业为贸易类型企业，且我司目前合作客户中，贸易类企业占比超过80%",
+               "成立时间＜6 个月且拟开展单笔＞500 万大额贸易"):
         check(f"主体风险 tab 保留（未删）：{it[:18]}", it in scan_names)
 
     # ---------- 4) 跨页一致性（子集校验） ----------
