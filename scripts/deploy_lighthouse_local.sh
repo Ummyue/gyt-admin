@@ -52,6 +52,7 @@ rsync -a \
   --exclude='.prototype-flow/' --exclude='prd-library/' --exclude='local_tasks/' \
   --exclude='.work/' --exclude='.session-handoff/' --exclude='.wrangler/' \
   --exclude='.DS_Store' --exclude='*.zip' --exclude='*.docx' \
+  --exclude='docs-usage-standard/' \
   --exclude='prd-build/' --exclude='STATE.md' \
   --exclude='scripts/' --exclude='tests/' --exclude='wrangler.toml' \
   --exclude='_headers' --exclude='.assetsignore' --exclude='.gitignore' --exclude='README.md' \

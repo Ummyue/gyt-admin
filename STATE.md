@@ -2241,3 +2241,20 @@ user：在《系统使用与运维标准》的 HTML 中另起一个 tab，记录
 **验证 `scripts/verify_standard.py`（131 → 143 项）**
 tab 数/面板数/标签文案/初始可见面板/选中态/无障碍角色、点击切换后面板互斥、
 整改事项 9 行与源 md 逐条一致、切换后无 JS 错误 → **143/143**
+
+### 修正：系统使用与运维标准改为本地交付、不上线（2026-12-03）
+
+user：「本地生成即可，不要发布上线，给我本地的离线 HTML 即可」。
+
+**处理**
+- 服务器已撤下：`/var/www/yugangtong/docs-usage-standard/` 整目录移除（回源确认已不存在）
+- `scripts/deploy_lighthouse_local.sh` 打包端新增 `--exclude='docs-usage-standard/'`
+  → **以后本地生成不再自动上线**（服务器端 `rsync -a --delete` 会把该目录清掉）
+- Git 提交保留（本地版本管理，不影响站点）
+- 交付物：`docs-usage-standard/usage-ops-standard.html`（23.4 KB，自包含）
+  - 外部 http(s) 引用 **0**、外链样式/脚本 **0**、内联 `<style>` + `<script>` 各 1
+  - 双击即可离线打开，2 个 tab / 2 个面板，0 处平台实名
+- 备注：用户浏览器看到的 404 是 URL 末尾多了 `**`（`...usage-ops-standard.html**`），正常地址可访问
+
+**同类交付物口径**：`docs-usage-standard/` 下为本地交付物（含 user 自己改过的 Word 版），
+不随站点发布。需要上线的文档另建目录。
