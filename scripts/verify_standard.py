@@ -240,6 +240,8 @@ def main():
                 cond: P.querySelectorAll('.nd.cond').length,
                 apRows: P.querySelectorAll('.ap-tb tbody tr').length,
                 dfRows: P.querySelectorAll('.df-tb tbody tr').length,
+                dfCols: P.querySelectorAll('.df-tb thead th').length,
+                notify: P.querySelectorAll('.tg.notify').length,
                 flowNames: [...P.querySelectorAll('.af-t')].map(e=>e.textContent.trim()),
               };
             }""")
@@ -247,22 +249,28 @@ def main():
             if t3:
                 ck(t3['vis'] == ['tabpanel-2'], '切到第 3 个 tab 后仅显示审批责任人说明面板', str(t3['vis']))
                 ck(t3['on'] == '审批责任人说明', '第 3 个 tab 呈选中态', str(t3['on']))
-                ck(t3['flows'] == 12, '审批流程图 12 项', str(t3['flows']))
-                ck(t3['dfRows'] == 12, '流程说明与编排核对 12 行', str(t3['dfRows']))
-                ck(t3['apRows'] == 11, '审批人对照 11 行', str(t3['apRows']))
-                ck(t3['multi'] == 8, '会签节点 8 处', str(t3['multi']))
-                ck(t3['cond'] == 2, '条件节点 2 处', str(t3['cond']))
+                ck(t3['flows'] == 13, '审批流程图 13 项', str(t3['flows']))
+                ck(t3['dfRows'] == 13, '流程说明与编排核对 13 行', str(t3['dfRows']))
+                ck(t3['dfCols'] == 3, '核对表 3 列（流程名称/实际编排/核对结论）', str(t3['dfCols']))
+                ck(t3['apRows'] == 12, '审批人与知会人对照 12 行', str(t3['apRows']))
+                ck(t3['notify'] == 9, '审批通知知会 9 处', str(t3['notify']))
                 # 与源数据逐条一致
                 import json as _json
                 _d = _json.load(open(os.path.join(ROOT, 'docs-usage-standard', 'approval-flows.json'),
                                     encoding='utf-8'))
-                ck(t3['flowNames'] == [f['name'] for f in _d['flows']],
-                   '流程名称与源数据一致', str(t3['flowNames']))
+                _expect = [f['name'] + ('' if f['status'] == 'ENABLED' else '已停用')
+                           for f in _d['flows']]
+                ck(t3['flowNames'] == _expect,
+                   '流程名称与源数据一致（含停用标记）', str(t3['flowNames']))
                 ck(t3['nodes'] == sum(len(f['nodes']) for f in _d['flows']),
                    '节点总数与源数据一致（%d）' % sum(len(f['nodes']) for f in _d['flows']),
                    str(t3['nodes']))
-                ck(t3['cond'] == sum(1 for f in _d['flows'] for n in f['nodes'] if n.get('cond')),
-                   '条件节点数与源数据一致')
+                ck(t3['notify'] == sum(1 for f in _d['flows'] for n in f['nodes'] if n.get('notify')),
+                   '审批通知知会数与源数据一致')
+                ck(t3['apRows'] == len({a for f in _d['flows'] for n in f['nodes']
+                                       for a in (n.get('approvers') or []) + (n.get('notify') or [])}),
+                   '审批人与知会人人数与源数据一致')
+                ck(t3['dfRows'] == len(_d['flows']), '核对行数与源数据一致')
                 ck(t3['multi'] == sum(1 for f in _d['flows'] for n in f['nodes']
                                       if len(n.get('approvers') or []) > 1),
                    '会签节点数与源数据一致')
