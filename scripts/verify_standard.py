@@ -241,6 +241,8 @@ def main():
                 apRows: P.querySelectorAll('.ap-tb tbody tr').length,
                 dfRows: P.querySelectorAll('.df-tb tbody tr').length,
                 dfCols: P.querySelectorAll('.df-tb thead th').length,
+                mdRows: P.querySelectorAll('.md-tb tbody tr').length,
+                mdCols: P.querySelectorAll('.md-tb thead th').length,
                 notify: P.querySelectorAll('.tg.notify').length,
                 flowNames: [...P.querySelectorAll('.af-t')].map(e=>e.textContent.trim()),
               };
@@ -249,30 +251,30 @@ def main():
             if t3:
                 ck(t3['vis'] == ['tabpanel-2'], '切到第 3 个 tab 后仅显示审批责任人说明面板', str(t3['vis']))
                 ck(t3['on'] == '审批责任人说明', '第 3 个 tab 呈选中态', str(t3['on']))
-                ck(t3['flows'] == 13, '审批流程图 13 项', str(t3['flows']))
-                ck(t3['dfRows'] == 13, '流程说明与编排核对 13 行', str(t3['dfRows']))
+                ck(t3['flows'] == 15, '审批流程图 15 项', str(t3['flows']))
+                ck(t3['dfRows'] == 15, '流程说明与编排核对 15 行', str(t3['dfRows']))
                 ck(t3['dfCols'] == 3, '核对表 3 列（流程名称/实际编排/核对结论）', str(t3['dfCols']))
-                ck(t3['apRows'] == 12, '审批人与知会人对照 12 行', str(t3['apRows']))
-                ck(t3['notify'] == 9, '审批通知知会 9 处', str(t3['notify']))
-                # 与源数据逐条一致
-                import json as _json
-                _d = _json.load(open(os.path.join(ROOT, 'docs-usage-standard', 'approval-flows.json'),
-                                    encoding='utf-8'))
-                _expect = [f['name'] + ('' if f['status'] == 'ENABLED' else '已停用')
-                           for f in _d['flows']]
+                ck(t3['apRows'] == 13, '审批人与知会人对照 13 行', str(t3['apRows']))
+                ck(t3['notify'] == 10, '审批通知知会 10 处', str(t3['notify']))
+                # 与源数据逐条一致（源文件 = 与生产环境逐字等价的规范化串）
+                sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+                from build_approval_flows import parse as _parse
+                _d = _parse(os.path.join(ROOT, 'docs-usage-standard', 'approval-flows.txt'))
+                _expect = [f['name'] + ('' if f['status'] == 'ENABLED' else '已停用') for f in _d]
                 ck(t3['flowNames'] == _expect,
                    '流程名称与源数据一致（含停用标记）', str(t3['flowNames']))
-                ck(t3['nodes'] == sum(len(f['nodes']) for f in _d['flows']),
-                   '节点总数与源数据一致（%d）' % sum(len(f['nodes']) for f in _d['flows']),
-                   str(t3['nodes']))
-                ck(t3['notify'] == sum(1 for f in _d['flows'] for n in f['nodes'] if n.get('notify')),
+                ck(t3['nodes'] == sum(len(f['nodes']) for f in _d),
+                   '节点总数与源数据一致（%d）' % sum(len(f['nodes']) for f in _d), str(t3['nodes']))
+                ck(t3['notify'] == sum(1 for f in _d for n in f['nodes'] if n['notify']),
                    '审批通知知会数与源数据一致')
-                ck(t3['apRows'] == len({a for f in _d['flows'] for n in f['nodes']
-                                       for a in (n.get('approvers') or []) + (n.get('notify') or [])}),
+                ck(t3['apRows'] == len({a for f in _d for n in f['nodes']
+                                       for a in n['approvers'] + n['notify']}),
                    '审批人与知会人人数与源数据一致')
-                ck(t3['dfRows'] == len(_d['flows']), '核对行数与源数据一致')
-                ck(t3['multi'] == sum(1 for f in _d['flows'] for n in f['nodes']
-                                      if len(n.get('approvers') or []) > 1),
+                ck(t3['dfRows'] == len(_d), '核对行数与源数据一致')
+                ck(t3['mdRows'] == len({f['module'] for f in _d}),
+                   '应用模块表行数与源数据一致')
+                ck(t3['mdCols'] == 5, '应用模块表 5 列', str(t3['mdCols']))
+                ck(t3['multi'] == sum(1 for f in _d for n in f['nodes'] if len(n['approvers']) > 1),
                    '会签节点数与源数据一致')
             ck(not errs, '审批责任人说明 tab 无 JS 错误：%s' % errs)
             ck(not errs, 'tab 切换后仍无 JS 错误：%s' % errs)
