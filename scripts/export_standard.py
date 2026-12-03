@@ -129,7 +129,7 @@ def build_toc(md):
 
 
 def build_html(tabs, title, subtitle, chips):
-    """tabs: [(标签, md)]"""
+    """tabs: [(标签, md 或 None, 原始 HTML 或 None)]"""
     today = date.today().isoformat()
     chip_html = ''.join('<span>%s</span>' % esc(c) for c in chips)
     hero = """
@@ -142,17 +142,20 @@ def build_html(tabs, title, subtitle, chips):
 """ % (esc(title), esc(PLATFORM), esc(subtitle), chip_html)
 
     btn_html, panel_html = [], []
-    for i, (label, md) in enumerate(tabs):
+    for i, (label, md, raw) in enumerate(tabs):
         btn_html.append(
             '<button type="button" class="tab%s" role="tab" id="tabbtn-%d" '
             'aria-controls="tabpanel-%d" aria-selected="%s" tabindex="%d" data-panel="%d">%s</button>'
             % (' on' if i == 0 else '', i, i, 'true' if i == 0 else 'false',
                0 if i == 0 else -1, i, esc(label)))
+        if raw is not None:
+            body = raw
+        else:
+            body = build_toc(md) + export_docs.md_to_html(strip_h1(md), shift=0)
         panel_html.append(
             '<section class="panel%s" id="tabpanel-%d" role="tabpanel" '
-            'aria-labelledby="tabbtn-%d">%s%s</section>'
-            % (' on' if i == 0 else '', i, i, build_toc(md),
-               export_docs.md_to_html(strip_h1(md), shift=0)))
+            'aria-labelledby="tabbtn-%d">%s</section>'
+            % (' on' if i == 0 else '', i, i, body))
 
     tabs_bar = ('<div class="tabs" role="tablist" aria-label="文档分区">%s</div>'
                 % ''.join(btn_html)) if len(tabs) > 1 else ''
@@ -204,7 +207,9 @@ def main():
     ap.add_argument('--tab-label', default='使用与运维标准',
                     help='第一个 tab 的标签（--src 对应）')
     ap.add_argument('--tab', action='append', default=[],
-                    help='追加 tab，格式「标签=路径」，可重复')
+                    help='追加 tab（markdown 源稿），格式「标签=路径」，可重复')
+    ap.add_argument('--tab-html', action='append', default=[],
+                    help='追加 tab（原始 HTML 片段），格式「标签=路径」，可重复')
     ap.add_argument('--no-docx', action='store_true')
     a = ap.parse_args()
 
@@ -216,13 +221,19 @@ def main():
     os.makedirs(out, exist_ok=True)
     stem = os.path.splitext(os.path.basename(src))[0]
 
-    tabs = [(a.tab_label, open(src, encoding='utf-8').read())]
+    tabs = [(a.tab_label, open(src, encoding='utf-8').read(), None)]
     for spec in a.tab:
         t = parse_tab(spec)
         if not t:
             return 1
         label, path = t
-        tabs.append((label, open(path, encoding='utf-8').read()))
+        tabs.append((label, open(path, encoding='utf-8').read(), None))
+    for spec in a.tab_html:
+        t = parse_tab(spec)
+        if not t:
+            return 1
+        label, path = t
+        tabs.append((label, None, open(path, encoding='utf-8').read()))
 
     hp = os.path.join(out, stem + '.html')
     with open(hp, 'w', encoding='utf-8') as f:

@@ -1,0 +1,149 @@
+{
+  "source": "生产环境 · 审批管理 / 审批流程配置（approval/template/page + approval/template/detailById）",
+  "fetchedAt": "2026-12-03 13:45",
+  "note": "节点顺序取自系统编排 nodeSeq；nodeType 1=提交申请 2=审批 3=办结；remind=未处理提醒时限(小时)；ch=通知渠道(INBOX 站内信 / SMS 短信)；同一 nodeId 下多名审批人为会签节点；cond=进入条件(不满足则跳过该节点)",
+  "flows": [
+    {
+      "name": "项目准入审批", "module": "项目准入", "nodeCount": 6, "running": 0, "total": 29, "avgSec": 21906,
+      "desc": "项目准入：提交节点 + 5 级串行审批（业务部→金融部→风控部→财务部→分管副总）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "风控部审批", "approvers": ["孙亚林"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "财务审批", "approvers": ["张影", "王雨桐"], "remind": 24, "ch": "INBOX,SMS", "desc": "财务会签审批节点"},
+        {"seq": 5, "name": "分管副总", "approvers": ["马向前", "刘浩", "姚远", "孙亚林", "郝阳"], "remind": 12, "ch": "INBOX,SMS"},
+        {"seq": 6, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "付款审批", "module": "付款管理", "nodeCount": 9, "running": 5, "total": 30, "avgSec": 3805,
+      "desc": "付款：提交节点 + 5 级串行审批（业务部→财务部→风控部→分管副总→财务分管→总经理→董事长）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX"},
+        {"seq": 3, "name": "财务部审批", "approvers": ["张影"], "remind": 2, "ch": "INBOX"},
+        {"seq": 4, "name": "风控审批", "approvers": ["孙亚林"], "remind": 2, "ch": "INBOX"},
+        {"seq": 5, "name": "分管副总审批", "approvers": ["姚远"], "remind": 2, "ch": "INBOX"},
+        {"seq": 6, "name": "财务分管副总", "approvers": ["马向前"], "remind": 2, "ch": "INBOX"},
+        {"seq": 7, "name": "总经理审批", "approvers": ["刘浩"], "remind": 2, "ch": "INBOX"},
+        {"seq": 8, "name": "董事长审批", "approvers": ["焦国庆"], "remind": 4, "ch": "INBOX", "cond": "付款金额 ≥ 20000"},
+        {"seq": 9, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "客户准入", "module": "客户准入", "nodeCount": 5, "running": 0, "total": 19, "avgSec": 2555,
+      "desc": "客户准入：提交节点 + 2 级串行审批（风控部→总经办）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "风控部审批", "approvers": ["孙亚林"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "分管副总审批", "approvers": ["姚远"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 5, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "框架合同审批", "module": "框架合同", "nodeCount": 8, "running": 0, "total": 11, "avgSec": 1883,
+      "desc": "框架合同：提交节点 + 4 级串行审批（业务部→风控部→财务部→分管副总→总经理→董事长）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "风控部审批", "approvers": ["孙亚林"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "财务审批", "approvers": ["王雨桐", "张影"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 5, "name": "分管副总审批", "approvers": ["姚远"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 6, "name": "总经理审批", "approvers": ["刘浩"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 7, "name": "董事长审批", "approvers": ["焦国庆"], "remind": 4, "ch": "INBOX,SMS"},
+        {"seq": 8, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "销售单批次合同审批", "module": "单批次合同", "nodeCount": 8, "running": 0, "total": 0, "avgSec": null,
+      "desc": "销售合同：6 级串行审批（业务部→风控部→财务部→分管副总→总经理→董事长）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "风控部审批", "approvers": ["孙亚林"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "财务审批", "approvers": ["王雨桐", "张影"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 5, "name": "分管副总审批", "approvers": ["姚远"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 6, "name": "总经理审批", "approvers": ["刘浩"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 7, "name": "董事长审批", "approvers": ["焦国庆"], "remind": 4, "ch": "INBOX,SMS"},
+        {"seq": 8, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "补充协议审批", "module": "补充协议", "nodeCount": 3, "running": 0, "total": 2, "avgSec": null,
+      "desc": "补充协议：提交节点 + 1 级审批（张爽）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "审批", "approvers": ["张爽"]},
+        {"seq": 3, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "放货指令审批", "module": "放货管理", "nodeCount": 5, "running": 0, "total": 10, "avgSec": 175,
+      "desc": "放货指令：3级串行审批（业务部→财务→金融部门）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "财务部审批", "approvers": ["张影", "王雨桐"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "金融部门审批", "approvers": ["司一祥", "艾玲玲"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 5, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "追保函审批", "module": "追保函管理", "nodeCount": 4, "running": 0, "total": 2, "avgSec": null,
+      "desc": "线下追保函：2 级串行审批（业务部→分管）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "分管副总审批", "approvers": ["姚远"], "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "采购结算单审批", "module": "采购结算", "nodeCount": 4, "running": 0, "total": 6, "avgSec": 15449,
+      "desc": "采购结算：提交节点 + 2 级串行审批（业务部→分管）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "分管副总审批", "approvers": ["姚远"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "货转审批", "module": "货转管理", "nodeCount": 5, "running": 0, "total": 0, "avgSec": null,
+      "desc": "货转：提交节点 + 4 级串行审批（业务部→金融部→财务部）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "金融部审批", "approvers": ["艾玲玲", "司一祥"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "财务部审批", "approvers": ["张影", "王雨桐"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 5, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "退款审批", "module": "退款管理", "nodeCount": 9, "running": 0, "total": 10, "avgSec": 135,
+      "desc": "退款审批（7级串行：业务部→财务部→风控部→分管副总→财务分管副总→总经理→董事长）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "财务审批", "approvers": ["张影"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "风控部审批", "approvers": ["孙亚林"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 5, "name": "分管副总审批", "approvers": ["姚远"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 6, "name": "财务分管副总", "approvers": ["马向前"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 7, "name": "总经理审批", "approvers": ["刘浩"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 8, "name": "董事长审批", "approvers": ["焦国庆"], "remind": 2, "ch": "INBOX,SMS", "cond": "退款金额 ≥ 20000"},
+        {"seq": 9, "name": "办结", "type": 3}
+      ]
+    },
+    {
+      "name": "销售结算单审批", "module": "销售结算", "nodeCount": 4, "running": 0, "total": 4, "avgSec": 101,
+      "desc": "销售结算：提交节点 + 4 级串行审批（业务部→风控部→财务部→总经理）",
+      "nodes": [
+        {"seq": 1, "name": "提交申请", "type": 1},
+        {"seq": 2, "name": "业务部审批", "approvers": ["张爽"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 3, "name": "分管副总审批", "approvers": ["姚远"], "remind": 2, "ch": "INBOX,SMS"},
+        {"seq": 4, "name": "办结", "type": 3}
+      ]
+    }
+  ]
+}

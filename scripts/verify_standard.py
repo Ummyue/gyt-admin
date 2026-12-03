@@ -187,9 +187,9 @@ def main():
                           .map(c=>c.textContent.trim()),
               };
             }""")
-            ck(t['tabCount'] == 2, '共 2 个 tab', str(t['tabCount']))
-            ck(t['panelCount'] == 2, '共 2 个面板', str(t['panelCount']))
-            ck(t['labels'] == ['使用与运维标准', '整改清单'],
+            ck(t['tabCount'] == 3, '共 3 个 tab', str(t['tabCount']))
+            ck(t['panelCount'] == 3, '共 3 个面板', str(t['panelCount']))
+            ck(t['labels'] == ['使用与运维标准', '整改清单', '审批责任人说明'],
                'tab 标签正确', str(t['labels']))
             ck(t['visible'] == 1, '初始只显示 1 个面板', str(t['visible']))
             ck(t['selected'] == 1, '初始选中 1 个 tab', str(t['selected']))
@@ -225,6 +225,48 @@ def main():
                 .map(tr=>[...tr.children].map(td=>td.textContent.trim()));
             }""")
             ck(got == items, '整改清单 9 条与源 md 逐条一致', str([(a, b) for a, b in zip(items, got) if a != b][:2]))
+            # ---------- 第三个 tab：审批责任人说明 ----------
+            pg.click('.tab >> nth=2')
+            pg.wait_for_timeout(300)
+            t3 = pg.evaluate("""() => {
+              const P = document.querySelector('#tabpanel-2');
+              if (!P) return null;
+              return {
+                vis: [...document.querySelectorAll('.panel')].filter(p=>p.offsetParent!==null).map(p=>p.id),
+                on: [...document.querySelectorAll('.tab')].find(b=>b.classList.contains('on')).textContent.trim(),
+                flows: P.querySelectorAll('.af').length,
+                nodes: P.querySelectorAll('.chain > .nd').length,
+                multi: P.querySelectorAll('.nd.multi').length,
+                cond: P.querySelectorAll('.nd.cond').length,
+                apRows: P.querySelectorAll('.ap-tb tbody tr').length,
+                dfRows: P.querySelectorAll('.df-tb tbody tr').length,
+                flowNames: [...P.querySelectorAll('.af-t')].map(e=>e.textContent.trim()),
+              };
+            }""")
+            ck(t3 is not None, '第三个 tab 面板存在')
+            if t3:
+                ck(t3['vis'] == ['tabpanel-2'], '切到第 3 个 tab 后仅显示审批责任人说明面板', str(t3['vis']))
+                ck(t3['on'] == '审批责任人说明', '第 3 个 tab 呈选中态', str(t3['on']))
+                ck(t3['flows'] == 12, '审批流程图 12 项', str(t3['flows']))
+                ck(t3['dfRows'] == 12, '流程说明与编排核对 12 行', str(t3['dfRows']))
+                ck(t3['apRows'] == 11, '审批人对照 11 行', str(t3['apRows']))
+                ck(t3['multi'] == 8, '会签节点 8 处', str(t3['multi']))
+                ck(t3['cond'] == 2, '条件节点 2 处', str(t3['cond']))
+                # 与源数据逐条一致
+                import json as _json
+                _d = _json.load(open(os.path.join(ROOT, 'docs-usage-standard', 'approval-flows.json'),
+                                    encoding='utf-8'))
+                ck(t3['flowNames'] == [f['name'] for f in _d['flows']],
+                   '流程名称与源数据一致', str(t3['flowNames']))
+                ck(t3['nodes'] == sum(len(f['nodes']) for f in _d['flows']),
+                   '节点总数与源数据一致（%d）' % sum(len(f['nodes']) for f in _d['flows']),
+                   str(t3['nodes']))
+                ck(t3['cond'] == sum(1 for f in _d['flows'] for n in f['nodes'] if n.get('cond')),
+                   '条件节点数与源数据一致')
+                ck(t3['multi'] == sum(1 for f in _d['flows'] for n in f['nodes']
+                                      if len(n.get('approvers') or []) > 1),
+                   '会签节点数与源数据一致')
+            ck(not errs, '审批责任人说明 tab 无 JS 错误：%s' % errs)
             ck(not errs, 'tab 切换后仍无 JS 错误：%s' % errs)
             b.close()
     except ImportError:
