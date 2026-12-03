@@ -70,8 +70,21 @@ table td{min-width:100px}
 table td:first-child{min-width:44px}
 .hero h1{margin-bottom:4px}
 .foot{margin-top:44px}
+
+/* tab 条 */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin:0 0 26px;flex-wrap:wrap}
+.tab{appearance:none;border:0;background:transparent;font:inherit;font-size:14.5px;color:var(--tx2);
+  padding:10px 20px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;
+  border-radius:7px 7px 0 0;transition:color .15s,background .15s}
+.tab:hover{color:var(--pri);background:#eff6ff}
+.tab.on{color:var(--pri);font-weight:600;border-bottom-color:var(--pri);background:#fff}
+.tab:focus-visible{outline:2px solid var(--pri);outline-offset:-3px}
+.panel{display:none}
+.panel.on{display:block}
+
 @media print{main{max-width:100%;padding:0}.toc{break-after:avoid}
-h2,h3{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}
+h2,h3{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}
+.tabs{display:none}.panel{display:block!important}.panel+.panel{break-before:page}}
 </style></head><body>
 <main>
 <div class="hero">
@@ -80,7 +93,7 @@ h2,h3{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}
   <p>第三章运维侧（科技公司）· 第四章业务侧（业主各岗位）</p>
   <div class="meta"><span>运维侧 + 业务侧 一份标准</span><span>日常作业 + 配置变更 + 故障上报</span></div>
 </div>
-<div class="toc"><div class="toc-t">目录</div><ol><li><a href="#一这份标准怎么用">一、这份标准怎么用</a></li><li><a href="#二角色与职责对照">二、角色与职责对照</a></li><li><a href="#三运维侧日常作业标准">三、运维侧日常作业标准</a></li><li><a href="#四业务侧日常作业标准">四、业务侧日常作业标准</a></li><li><a href="#五配置变更标准">五、配置变更标准</a></li><li><a href="#六故障与异常上报">六、故障与异常上报</a></li><li><a href="#七需业主确认">七、需业主确认</a></li><li><a href="#附录作业项与平台功能对照">附录 · 作业项与平台功能对照</a></li></ol></div><h2 id="一这份标准怎么用">一、这份标准怎么用</h2>
+<div class="tabs" role="tablist" aria-label="文档分区"><button type="button" class="tab on" role="tab" id="tabbtn-0" aria-controls="tabpanel-0" aria-selected="true" tabindex="0" data-panel="0">使用与运维标准</button><button type="button" class="tab" role="tab" id="tabbtn-1" aria-controls="tabpanel-1" aria-selected="false" tabindex="-1" data-panel="1">整改清单</button></div><section class="panel on" id="tabpanel-0" role="tabpanel" aria-labelledby="tabbtn-0"><div class="toc"><div class="toc-t">目录</div><ol style="columns:2"><li><a href="#一这份标准怎么用">一、这份标准怎么用</a></li><li><a href="#二角色与职责对照">二、角色与职责对照</a></li><li><a href="#三运维侧日常作业标准">三、运维侧日常作业标准</a></li><li><a href="#四业务侧日常作业标准">四、业务侧日常作业标准</a></li><li><a href="#五配置变更标准">五、配置变更标准</a></li><li><a href="#六故障与异常上报">六、故障与异常上报</a></li><li><a href="#七需业主确认">七、需业主确认</a></li><li><a href="#附录作业项与平台功能对照">附录 · 作业项与平台功能对照</a></li></ol></div><h2 id="一这份标准怎么用">一、这份标准怎么用</h2>
 <ol><li><strong>谁执行哪部分</strong>：第三章给科技公司的运维与系统管理人员；第四章给业主的业务、财务、仓储岗位。</li><li><strong>每条作业项都写清四件事</strong>：谁做、多久做一次、做到什么程度算合格、做完在哪留痕。</li><li><strong>时限里的数字是建议值</strong>，业主确认后生效（见第七章）。标准管的是"用系统干活的规矩"，不替代业务制度、合同约定和审批权限规定。</li><li><strong>标准里的动作在系统里都有落点</strong>，附录列出了逐项对应关系——没有要求做系统里做不到的事。</li></ol>
 <h2 id="二角色与职责对照">二、角色与职责对照</h2>
 <table><thead><tr><th>角色</th><th>归属</th><th>在本标准中承担的作业项</th></tr></thead><tbody><tr><td>系统管理员</td><td>科技公司（平台侧）</td><td>账号与权限维护、审批流程配置、预警规则配置、配置变更留档</td></tr><tr><td>企业管理员</td><td>业主（业务侧）</td><td>单据审核与驳回、预警日常认领、基础数据确认、异常上报</td></tr><tr><td>业务操作员</td><td>业主（业务侧）</td><td>立项资料、合同双签件、业务材料上传、发货收货确认、凭证上传</td></tr><tr><td>财务专员</td><td>业主（业务侧）</td><td>付款 / 退款 / 回款、保证金、结算单、发票</td></tr><tr><td>仓储岗</td><td>业主（业务侧）</td><td>出入库登记、提放货单据、库存台账与巡库</td></tr><tr><td>只读查看员</td><td>业主（业务侧）</td><td>查阅与报表导出，不新增、不修改、不提交</td></tr></tbody></table>
@@ -99,6 +112,39 @@ h2,h3{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}
 <h2 id="七需业主确认">七、需业主确认</h2>
 <table><thead><tr><th>需确认项</th><th>建议</th><th>确认人</th></tr></thead><tbody><tr><td>第三、四章各项时限的具体数值</td><td>见第三、四章</td><td>业主业务负责人</td></tr><tr><td>异常上报对象与联系方式</td><td>—</td><td>业主</td></tr><tr><td>变更登记表与异常登记表的保管方</td><td>科技公司</td><td>业主</td></tr><tr><td>标准生效日期</td><td>建议先试运行 1 个月再正式执行</td><td>双方</td></tr></tbody></table>
 <h2 id="附录作业项与平台功能对照">附录 · 作业项与平台功能对照</h2>
-<table><thead><tr><th>章节</th><th>作业项</th><th>对应菜单路径</th></tr></thead><tbody><tr><td>运维侧</td><td>系统可用性检查</td><td>工作台</td></tr><tr><td>运维侧</td><td>预警处置巡检</td><td>预警中心 / 预警查询</td></tr><tr><td>运维侧</td><td>盯市监控维护</td><td>数字供应链 / 盯市管理</td></tr><tr><td>运维侧</td><td>基础数据维护</td><td>准入管理 / 企业准入、黑名单管理</td></tr><tr><td>运维侧</td><td>单据滞留排查</td><td>数字供应链 / 各业务列表</td></tr><tr><td>运维侧</td><td>账号与权限复核</td><td>账户中心 / 企业管理 / 角色权限管理</td></tr><tr><td>运维侧</td><td>报表输出</td><td>数据中心 / 项目台账表 / 业务线台账表 / 资金占压表 / 库存明细表 / 应收应付表 / 合规验证报告管理 / 驾驶舱</td></tr><tr><td>运维侧</td><td>备份与日志检查</td><td>部署侧执行，平台无对应菜单</td></tr><tr><td>业务侧</td><td>立项资料齐备</td><td>准入管理 / 项目准入</td></tr><tr><td>业务侧</td><td>企业准入资料齐备</td><td>准入管理 / 企业准入</td></tr><tr><td>业务侧</td><td>合同双签件上传</td><td>数字供应链 / 合同管理</td></tr><tr><td>业务侧</td><td>五类业务材料上传</td><td>数据中心 / 合规验证报告管理</td></tr><tr><td>业务侧</td><td>审批及时响应</td><td>数字供应链 / 审批管理 / 审批流程监控</td></tr><tr><td>业务侧</td><td>收货与货权确认</td><td>数字供应链 / 收发货管理、货转管理</td></tr><tr><td>业务侧</td><td>资金与票据凭证</td><td>数字供应链 / 资金管理、结算单管理、发票管理</td></tr><tr><td>业务侧</td><td>出入库与提放货登记</td><td>仓储管理</td></tr><tr><td>业务侧</td><td>预警认领</td><td>预警中心 / 预警查询</td></tr><tr><td>业务侧</td><td>作废与撤回说明</td><td>数字供应链 / 各业务列表</td></tr></tbody></table>
-<div class="foot">大宗商品数字供应链平台 · 系统使用与运维标准（建议稿）<br>生成日期：2026-12-02</div>
-</main></body></html>
+<table><thead><tr><th>章节</th><th>作业项</th><th>对应菜单路径</th></tr></thead><tbody><tr><td>运维侧</td><td>系统可用性检查</td><td>工作台</td></tr><tr><td>运维侧</td><td>预警处置巡检</td><td>预警中心 / 预警查询</td></tr><tr><td>运维侧</td><td>盯市监控维护</td><td>数字供应链 / 盯市管理</td></tr><tr><td>运维侧</td><td>基础数据维护</td><td>准入管理 / 企业准入、黑名单管理</td></tr><tr><td>运维侧</td><td>单据滞留排查</td><td>数字供应链 / 各业务列表</td></tr><tr><td>运维侧</td><td>账号与权限复核</td><td>账户中心 / 企业管理 / 角色权限管理</td></tr><tr><td>运维侧</td><td>报表输出</td><td>数据中心 / 项目台账表 / 业务线台账表 / 资金占压表 / 库存明细表 / 应收应付表 / 合规验证报告管理 / 驾驶舱</td></tr><tr><td>运维侧</td><td>备份与日志检查</td><td>部署侧执行，平台无对应菜单</td></tr><tr><td>业务侧</td><td>立项资料齐备</td><td>准入管理 / 项目准入</td></tr><tr><td>业务侧</td><td>企业准入资料齐备</td><td>准入管理 / 企业准入</td></tr><tr><td>业务侧</td><td>合同双签件上传</td><td>数字供应链 / 合同管理</td></tr><tr><td>业务侧</td><td>五类业务材料上传</td><td>数据中心 / 合规验证报告管理</td></tr><tr><td>业务侧</td><td>审批及时响应</td><td>数字供应链 / 审批管理 / 审批流程监控</td></tr><tr><td>业务侧</td><td>收货与货权确认</td><td>数字供应链 / 收发货管理、货转管理</td></tr><tr><td>业务侧</td><td>资金与票据凭证</td><td>数字供应链 / 资金管理、结算单管理、发票管理</td></tr><tr><td>业务侧</td><td>出入库与提放货登记</td><td>仓储管理</td></tr><tr><td>业务侧</td><td>预警认领</td><td>预警中心 / 预警查询</td></tr><tr><td>业务侧</td><td>作废与撤回说明</td><td>数字供应链 / 各业务列表</td></tr></tbody></table></section><section class="panel" id="tabpanel-1" role="tabpanel" aria-labelledby="tabbtn-1"><div class="toc"><div class="toc-t">目录</div><ol style="columns:1"><li><a href="#一整改事项清单">一、整改事项清单</a></li><li><a href="#二清单说明">二、清单说明</a></li><li><a href="#三后续确认">三、后续确认</a></li></ol></div><blockquote><p>平台建设整改事项，共 9 项。每项含「整改项」与「整改内容」两部分，内容为本期建设范围说明。</p></blockquote>
+<h2 id="一整改事项清单">一、整改事项清单</h2>
+<table><thead><tr><th>#</th><th>整改项</th><th>整改内容</th></tr></thead><tbody><tr><td>1</td><td>出入库变动提醒</td><td>新增出入库数据变更提醒能力，通过站内信与短信同步通知合同发起人及财务全员，保障出入库变动可及时感知、跟进。</td></tr><tr><td>2</td><td>看板与运输数据优化</td><td>调整看板展示口径，按品类汇总展示总量及总金额；运输数据兼容多式联运类型，当前支持汽运+火运组合场景。</td></tr><tr><td>3</td><td>销售合同回款计划与预警</td><td>销售合同新增“计划回款时间”字段，并在预警协同配置中补充临期、超期消息提醒规则，强化回款进度管控。</td></tr><tr><td>4</td><td>项目准入风险判定与留痕</td><td>优化项目准入环节企业负面信息及穿透式监管的风险判断条件；支持人工修正风险结果，并逐条留存修改原因，确保操作可追溯。</td></tr><tr><td>5</td><td>业务附件自定义与“无此附件说明”</td><td>各业务模块支持自定义附件上传配置，必传附件场景可选择上传【无此附件说明】类附件，兼顾规范与业务弹性。</td></tr><tr><td>6</td><td>在册企业附件回显优化</td><td>优化在册企业已上传附件的回显逻辑与展示体验，提升信息核对效率。</td></tr><tr><td>7</td><td>回款审批流程</td><td>新增回款审批流程，完善回款业务闭环与过程管控。</td></tr><tr><td>8</td><td>审批短信提醒与结果抄送</td><td>增加审批环节短信提醒能力，并支持审批结果抄送，提升审批时效与信息同步范围。</td></tr><tr><td>9</td><td>角色与权限体系改造</td><td>将权限体系改造为可维护的具体角色配置模式，支持按角色精细设置数据权限、操作权限及业务权限，提升权限管理的灵活性与可控性。</td></tr></tbody></table>
+<h2 id="二清单说明">二、清单说明</h2>
+<table><thead><tr><th>说明项</th><th>内容</th></tr></thead><tbody><tr><td>事项数量</td><td>9 项</td></tr><tr><td>覆盖范围</td><td>出入库提醒、看板与运输数据、销售回款预警、项目准入风险、附件配置与回显、回款审批、审批提醒与抄送、角色权限体系</td></tr><tr><td>与标准的关系</td><td>本清单为系统能力建设事项；《系统使用与运维标准》描述的是系统投入使用后的作业要求与分工，两者互为补充</td></tr></tbody></table>
+<h2 id="三后续确认">三、后续确认</h2>
+<table><thead><tr><th>需确认项</th><th>说明</th></tr></thead><tbody><tr><td>事项排期</td><td>各项整改的先后顺序与交付时间，由业主与平台方共同确定</td></tr><tr><td>验收口径</td><td>每项整改的验收标准与验证方式，建议在实施前逐项确认</td></tr><tr><td>与既有模块的关系</td><td>部分整改项会改变现有操作方式（如附件自定义、回款审批流程），需同步更新相关操作说明</td></tr></tbody></table></section>
+<div class="foot">大宗商品数字供应链平台 · 系统使用与运维标准（建议稿）<br>生成日期：2026-12-03</div>
+</main>
+<script>
+(function(){
+  var bar=document.querySelector('.tabs'); if(!bar) return;
+  var btns=[].slice.call(bar.querySelectorAll('.tab'));
+  var panels=[].slice.call(document.querySelectorAll('.panel'));
+  function show(i){
+    btns.forEach(function(b,k){
+      b.classList.toggle('on',k===i);
+      b.setAttribute('aria-selected',k===i?'true':'false');
+      b.tabIndex=k===i?0:-1;
+    });
+    panels.forEach(function(p,k){ p.classList.toggle('on',k===i); });
+  }
+  btns.forEach(function(b,i){
+    b.addEventListener('click',function(){ show(i); });
+    b.addEventListener('keydown',function(e){
+      var n=null;
+      if(e.key==='ArrowRight') n=(i+1)%btns.length;
+      else if(e.key==='ArrowLeft') n=(i-1+btns.length)%btns.length;
+      else if(e.key==='Home') n=0;
+      else if(e.key==='End') n=btns.length-1;
+      if(n!==null){ e.preventDefault(); show(n); btns[n].focus(); }
+    });
+  });
+  show(0);
+})();
+</script></body></html>

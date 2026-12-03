@@ -72,11 +72,13 @@ def main():
     html = read(HTML)
     fails, checks = [], 0
 
-    def ck(cond, label):
+    def ck(cond, label, detail=''):
         nonlocal checks
         checks += 1
         if not cond:
             fails.append(label)
+            if detail:
+                print('  ✗ %s  — %s' % (label, detail))
 
     # ---------- A. 文档自身 ----------
     ck(bool(md), '源稿存在')
@@ -168,6 +170,62 @@ def main():
             ck(r['h1'] == 1, '渲染后 1 个一级标题')
             ck(r['nav'] == 0, '渲染后无导航侧栏')
             ck(r['sw'] <= r['cw'] + 1, '页面无横向滚动')
+
+            # ---------- tab 结构 ----------
+            t = pg.evaluate("""() => {
+              const tabs=[...document.querySelectorAll('.tab')];
+              const panels=[...document.querySelectorAll('.panel')];
+              return {
+                labels: tabs.map(b=>b.textContent.trim()),
+                tabCount: tabs.length, panelCount: panels.length,
+                visible: panels.filter(p=>p.offsetParent!==null).length,
+                selected: tabs.filter(b=>b.getAttribute('aria-selected')==='true').length,
+                roles: tabs.every(b=>b.getAttribute('role')==='tab'),
+                panelsRole: panels.every(p=>p.getAttribute('role')==='tabpanel'),
+                remRows: document.querySelectorAll('#tabpanel-1 table')[0].querySelectorAll('tbody tr').length,
+                remFirst: [...(document.querySelectorAll('#tabpanel-1 tbody tr')[0]||{children:[]}).children]
+                          .map(c=>c.textContent.trim()),
+              };
+            }""")
+            ck(t['tabCount'] == 2, '共 2 个 tab', str(t['tabCount']))
+            ck(t['panelCount'] == 2, '共 2 个面板', str(t['panelCount']))
+            ck(t['labels'] == ['使用与运维标准', '整改清单'],
+               'tab 标签正确', str(t['labels']))
+            ck(t['visible'] == 1, '初始只显示 1 个面板', str(t['visible']))
+            ck(t['selected'] == 1, '初始选中 1 个 tab', str(t['selected']))
+            ck(t['roles'] and t['panelsRole'], 'tab/tabpanel 无障碍角色齐备')
+            # 点击第 2 个 tab → 面板切换
+            pg.click('.tab >> nth=1')
+            pg.wait_for_timeout(300)
+            sw = pg.evaluate("""() => {
+              const panels=[...document.querySelectorAll('.panel')];
+              const tabs=[...document.querySelectorAll('.tab')];
+              return {visible: panels.filter(p=>p.offsetParent!==null).map(p=>p.id),
+                      on: tabs.find(b=>b.classList.contains('on')).textContent.trim(),
+                      remRows: document.querySelectorAll('#tabpanel-1 table')[0].querySelectorAll('tbody tr').length};
+            }""")
+            ck(sw['visible'] == ['tabpanel-1'], '切到第 2 个 tab 后仅显示整改清单面板', str(sw['visible']))
+            ck(sw['on'] == '整改清单', '第 2 个 tab 呈选中态', str(sw['on']))
+            ck(sw['remRows'] == 9, '整改事项 9 行', str(sw['remRows']))
+
+            # 整改清单 9 项与源 md 逐条一致
+            src_md = open(os.path.join(ROOT, 'docs-usage-standard', 'remediation-list.md'),
+                          encoding='utf-8').read()
+            items = []
+            for ln in src_md.split('\n'):
+                ln = ln.strip()
+                if not ln.startswith('|'):
+                    continue
+                cs = [c.strip() for c in re.split(r'(?<!\\)\|', ln.strip().strip('|'))]
+                if len(cs) == 3 and cs[0] not in ('#',) and not set(cs[0]) <= set('-: '):
+                    items.append(cs)
+            ck(len(items) == 9, '源 md 整改事项 9 条', str(len(items)))
+            got = pg.evaluate("""() => {
+              return [...document.querySelectorAll('#tabpanel-1 table')[0].querySelectorAll('tbody tr')]
+                .map(tr=>[...tr.children].map(td=>td.textContent.trim()));
+            }""")
+            ck(got == items, '整改清单 9 条与源 md 逐条一致', str([(a, b) for a, b in zip(items, got) if a != b][:2]))
+            ck(not errs, 'tab 切换后仍无 JS 错误：%s' % errs)
             b.close()
     except ImportError:
         print('⚠️ 缺 playwright，跳过渲染检查')

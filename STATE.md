@@ -2213,3 +2213,31 @@ user 提供图（检查分类 / 校验项 / 检查规则 / 检查过程 / 校验
 
 **重构**：`export_compliance_items_xlsx.py` 改用共用 builder，
 产物内容不变（`verify_compliance_items_xlsx.py` 51/51 复验通过）。
+
+### 补充：系统使用与运维标准 HTML 加 tab —— 整改清单（2026-12-03）
+
+user：在《系统使用与运维标准》的 HTML 中另起一个 tab，记录 9 项整改清单。
+
+**改动**
+- 新增源稿 `docs-usage-standard/remediation-list.md`（整改清单 9 项 + 清单说明 + 后续确认）
+- `scripts/export_standard.py` 升级为**多 tab 导出器**：
+  · `--tab-label` 第一个 tab 标签、`--tab "标签=路径"` 追加后续 tab（可重复）
+  · `--no-docx` 跳过 Word 导出
+  · tab 条：下划线式（`.tabs` / `.tab.on`），下边框线取主色
+  · 无障碍：`role="tablist"/"tab"/"tabpanel"` + `aria-selected` / `aria-controls`
+    + 左右方向键 / Home / End 切换
+  · 打印：隐藏 tab 条、两个面板都输出、第二个面板另起一页
+  · 目录：条目 ≤ 4 时改单栏，避免 3 项分两栏显得空
+- tab1（使用与运维标准）正文**逐字节未变**（已断言 md_to_html 结果仍完整包含在新页面中）
+
+**整改清单 9 项**（user 原文）
+出入库变动提醒 / 看板与运输数据优化 / 销售合同回款计划与预警 / 项目准入风险判定与留痕 /
+业务附件自定义与"无此附件说明" / 在册企业附件回显优化 / 回款审批流程 /
+审批短信提醒与结果抄送 / 角色与权限体系改造
+
+**Word 版未动**：`docs-usage-standard/系统使用+运维标准（建议稿）.docx` 是 user 自己改过的版本
+（标题与 §一 改写），本轮只出 HTML，避免生成同内容不同名的 Word 造成混淆。
+
+**验证 `scripts/verify_standard.py`（131 → 143 项）**
+tab 数/面板数/标签文案/初始可见面板/选中态/无障碍角色、点击切换后面板互斥、
+整改事项 9 行与源 md 逐条一致、切换后无 JS 错误 → **143/143**
