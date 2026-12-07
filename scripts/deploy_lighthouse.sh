@@ -119,6 +119,17 @@ server {
     index  index.html;
     charset utf-8;
 
+    # ---- BI 驾驶舱（2026-12-07 从已下线的 Cloudflare Pages 迁入） ----
+    # 原 iframe 指向 https://ygt-bi-dashboard.pages.dev/... ，该域名已 NXDOMAIN。
+    # ⚠ 必须用 ^~：nginx 的正则 location（下方 ~* \.html$ / \.(css|js)$）优先于
+    #   普通前缀 location，写成 `location /bi/` 会被正则抢走 → 用 root 解析 → 404。
+    # ⚠ 本块必须留在部署模板里：手工改 yugangtong.conf 会被下次部署整体重写冲掉。
+    # ⚠ 域名 443 入口在 /etc/nginx/conf.d/yf9club.conf，那份不受本脚本影响，需单独维护。
+    location ^~ /bi/ {
+        alias /var/www/ygt-bi-dashboard/;
+        add_header Cache-Control "no-cache, must-revalidate" always;
+    }
+
     # ---- 静态资源缓存 ----
     # ⚠️ 原型会频繁改动 css/js/页面，7 天强缓存会让用户浏览器一直拿到旧版本
     #    （2026-11-09 踩坑：permission-tree.js 改了 5 版，用户看到的还是第 1 版）

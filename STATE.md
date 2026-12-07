@@ -2394,3 +2394,41 @@ user：补加了一个「回款审批（正式）」，补一下流程及其模�
 
 **验证 `scripts/verify_standard.py`（158 → 160 项）**：15 流程 / 85 节点 / 10 处审批通知 /
 13 位审批人与知会人 / 核对表 3 列 15 行 / 应用模块表 13 行 5 列 / 与源数据一致 → **160/160**
+
+### 驾驶舱修复：BI 从已下线的 Cloudflare Pages 迁入腾讯云（2026-12-07）
+
+user：驾驶舱 ECharts 效果消失、直接显示错误。
+
+**根因**：`pages/cockpit.html` 的 iframe 指向
+`https://ygt-bi-dashboard.pages.dev/dashboard-command-center` —— 该 Cloudflare Pages 域名
+**DNS 已 NXDOMAIN**（项目此前已整体从 CF Pages 下线）。线上实测 iframe 请求
+`net::ERR_CONNECTION_CLOSED`，驾驶舱区域空白（iframe 导航失败也会触发 `load`，
+loading 提示被移除，所以连「加载中」都不显示）。
+
+**顺带修掉的隐患**：BI 项目（`workspace/ygt-bi-dashboard`，纯静态 17 文件 1.4MB）
+的 ECharts 走 `cdn.jsdelivr.net`（7 个页面都有）—— 国内访问不稳，
+即使域名修好也可能出现「ECharts 效果消失」。
+
+**处置**
+1. `ygt-bi-dashboard` 备份 `ygt-bi-dashboard-backup-20261207-082710.tar.gz` + `git init` 建版本保护
+2. ECharts 本地化：下载 `echarts@5.5.0` 到 `js/vendor/echarts.min.js`（1006K，
+   sha256 `42f8329d…`），7 处引用改本地 → **0 个外部域名请求**
+3. 部署到 `/var/www/ygt-bi-dashboard`（`/var/www` 需 sudo：先 `sudo mkdir` + `chown ubuntu`）
+4. nginx 加 `location ^~ /bi/ { alias /var/www/ygt-bi-dashboard/; }`
+5. `pages/cockpit.html` iframe src → `../bi/dashboard-command-center.html`
+
+**两个踩到的坑**
+- ⚠ **必须用 `^~`**：nginx 的正则 location（`~* \.html$` / `\.(css|js)$`）优先于普通前缀，
+  写成 `location /bi/` 会被正则抢走，用 server 的 root `/var/www/yugangtong` 解析 → 404
+- ⚠ **改错文件**：域名 443 入口是 `/etc/nginx/conf.d/**yf9club.conf**`，
+  `yugangtong.conf` 只是 IP 直连（80）。错误日志
+  `open() "/var/www/yugangtong/bi/..." failed` 才暴露出来
+- ⚠ **手工改 yugangtong.conf 会被部署冲掉**：`scripts/deploy_lighthouse.sh` 用 heredoc
+  整体重写该文件（`sudo tee "$NGINX_CONF"`）。已把 `/bi/` 块写进**部署模板**，
+  `yf9club.conf` 不受脚本影响、需单独维护（已加，两者都备份了 conf）
+
+**验证**：域名 HTTPS + IP 直连 HTTP 双入口，iframe 内 4 个 canvas、`echarts` 全局对象存在、
+**0 外部域名请求、0 失败请求、0 page error**
+
+**未处理**：`ygt-bi-dashboard/index.html`（BI 首页，不在驾驶舱 iframe 内）仍引用
+`cdn.tailwindcss.com`（运行时 JIT，本地化需构建产物）。如需一并本地化需引入 Tailwind 构建。
