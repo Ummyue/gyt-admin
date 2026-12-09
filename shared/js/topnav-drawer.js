@@ -168,7 +168,16 @@
       label: '数据中心',
       icon: '📊',
       subMenus: [
-        { label: '驾驶舱', file: 'cockpit.html' },
+        {
+          label: '驾驶舱', file: 'cockpit.html',
+          // 驾驶舱视图方案：数据维度不变，只换地图视角与排版。
+          // 父项有 children 后在左 sidemenu 里变成「只能展开」的目录项，
+          // 所以第一个子项保留指向 cockpit.html 的入口（与「企业管理」同一约定）。
+          children: [
+            { label: '全球流线视图', file: 'cockpit.html' },
+            { label: '走廊聚焦视图', file: 'cockpit-corridor.html' }
+          ]
+        },
         { label: '项目台账表', file: 'report-project.html' },
         { label: '业务线台账表', file: 'report-bizline.html' },
         { label: '资金占压表', file: 'report-fund.html' },
