@@ -175,7 +175,11 @@
           // 所以第一个子项保留指向 cockpit.html 的入口（与「企业管理」同一约定）。
           children: [
             { label: '全球流线视图', file: 'cockpit.html' },
-            { label: '走廊聚焦视图', file: 'cockpit-corridor.html' }
+            { label: '走廊聚焦视图', file: 'cockpit-corridor.html' },
+            // 三套视觉语言（数据维度不变，只换主题 token 与图表语法）
+            { label: '石墨仪器视图', file: 'cockpit-graphite.html' },
+            { label: '深空遥测视图', file: 'cockpit-telemetry.html' },
+            { label: '磷光雷达视图', file: 'cockpit-phosphor.html' }
           ]
         },
         { label: '项目台账表', file: 'report-project.html' },
