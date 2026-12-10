@@ -210,6 +210,76 @@
       margin: 0 4px;
     }
 
+
+    /* ===== 合同签署情况：按合同单位的柱状图 ===== */
+    .unit-expr {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 3px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .unit-expr b {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 1px;
+    }
+    .unit-expr i {
+      font-style: normal;
+      color: var(--text-tertiary);
+      margin: 0 3px;
+    }
+    .unit-expr .unit-total { color: var(--color-primary); font-size: 17px; }
+    .unit-expr .unit-total-note { color: var(--text-tertiary); font-size: 12px; }
+
+    /* 合同签署情况卡片：柱状图区域自适应填满同行卡片高度 */
+    .wb-section-card:has(.unit-bars) { display: flex; flex-direction: column; }
+    .unit-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+      flex: 1;
+      min-height: 176px;
+      padding: 18px 4px 0;
+    }
+    .unit-bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+    }
+    .unit-bar-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .unit-bar-track {
+      flex: 1;
+      width: 46px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .unit-bar-fill {
+      width: 100%;
+      background: linear-gradient(180deg, #3B82F6 0%, #1E40AF 100%);
+      border-radius: 4px 4px 0 0;
+    }
+    .unit-bar-label {
+      margin-top: 8px;
+      padding-top: 6px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-light);
+    }
+
     .fund-stack { display: flex; flex-direction: column; gap: 14px; }
     .fund-block {
       border: 1px solid var(--border-light);
@@ -585,25 +655,28 @@
               <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
             </div>
           </div>
-          <div class="biz-summary-text">新增采购合同量 <strong>2</strong> 万(吨)</div>
-          <div class="biz-donut-wrap">
-            <div class="donut donut-others">
-              <div class="donut-inner">
-                <div class="donut-value">20,000</div>
-                <div class="donut-unit">吨</div>
-              </div>
+          <div class="biz-summary-text">
+            新增采购合同量
+            <span class="unit-expr">
+              <b>11,600</b> 吨<i>+</i><b>4,800</b> 件<i>+</i><b>3,600</b> 只<i>=</i><b class="unit-total">20,000</b><span class="unit-total-note">（吨/件/只）</span>
+            </span>
+          </div>
+          <!-- 按合同单位统计（与驾驶舱同一口径：同单位的品类合并） -->
+          <div class="unit-bars">
+            <div class="unit-bar-col">
+              <div class="unit-bar-val">11,600</div>
+              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 100%"></div></div>
+              <div class="unit-bar-label">吨</div>
             </div>
-            <div class="donut-list">
-              <div class="donut-list-item">
-                <span class="donut-list-dot" style="background: #94A3B8;"></span>
-                <span class="donut-list-text">其他</span>
-                <span class="donut-list-value">20,000 吨<span class="donut-list-pct">100%</span></span>
-              </div>
-              <div class="donut-list-item">
-                <span class="donut-list-dot" style="background: #FB923C;"></span>
-                <span class="donut-list-text">火运</span>
-                <span class="donut-list-value">20,000 吨<span class="donut-list-pct">100%</span></span>
-              </div>
+            <div class="unit-bar-col">
+              <div class="unit-bar-val">4,800</div>
+              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 41.4%"></div></div>
+              <div class="unit-bar-label">件</div>
+            </div>
+            <div class="unit-bar-col">
+              <div class="unit-bar-val">3,600</div>
+              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 31.0%"></div></div>
+              <div class="unit-bar-label">只</div>
             </div>
           </div>
         </div>
