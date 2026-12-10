@@ -176,10 +176,10 @@
           children: [
             { label: '全球流线视图', file: 'cockpit.html' },
             { label: '走廊聚焦视图', file: 'cockpit-corridor.html' },
-            // 三套视觉语言（数据维度不变，只换主题 token 与图表语法）
-            { label: '石墨仪器视图', file: 'cockpit-graphite.html' },
-            { label: '深空遥测视图', file: 'cockpit-telemetry.html' },
-            { label: '磷光雷达视图', file: 'cockpit-phosphor.html' }
+            // 三套方案：底座与组件语言取自平台现有大屏，差异在排版
+            { label: '方案一 · 三列总览', file: 'cockpit-plan1.html' },
+            { label: '方案二 · 走廊主视觉', file: 'cockpit-plan2.html' },
+            { label: '方案三 · 条形矩阵', file: 'cockpit-plan3.html' }
           ]
         },
         { label: '项目台账表', file: 'report-project.html' },
