@@ -212,9 +212,34 @@
 
 
 
-    /* ===== 合同签署情况：合并大图（柱 = 品类，线 = 采购 / 销售） ===== */
-    .wb-section-card:has(.sign-chart) { display: flex; flex-direction: column; }
-    .sign-legend {
+    /* ===== 发运情况摘要：数量表达式 ===== */
+    .unit-expr {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 3px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .unit-expr b {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 1px;
+    }
+    .unit-expr i {
+      font-style: normal;
+      color: var(--text-tertiary);
+      margin: 0 3px;
+    }
+    .unit-expr .unit-total { color: var(--color-primary); font-size: 17px; }
+    .unit-expr .unit-total-note { color: var(--text-tertiary); font-size: 12px; }
+
+
+    /* ===== 合并大图（堆叠柱 = 品类，折线 = 维度合计）：合同签署情况 / 发运情况共用 ===== */
+    .wb-section-card:has(.combo-chart) { display: flex; flex-direction: column; }
+    .combo-legend {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -223,16 +248,16 @@
       font-size: 11px;
       color: var(--text-secondary);
     }
-    .sign-legend-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
-    .sign-legend-group > em { font-style: normal; color: var(--text-tertiary); }
-    .sign-legend .item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-    .sign-legend i.bar { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
-    .sign-legend i.line { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
-    .sign-legend b { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
+    .combo-legend-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+    .combo-legend-group > em { font-style: normal; color: var(--text-tertiary); }
+    .combo-legend .item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .combo-legend i.bar { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+    .combo-legend i.line { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+    .combo-legend b { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
 
-    .sign-body { position: relative; flex: 1; min-height: 240px; }
-    .sign-yaxis { position: absolute; left: 0; top: 12px; bottom: 12px; width: 44px; }
-    .sign-yaxis span {
+    .combo-body { position: relative; flex: 1; min-height: 240px; }
+    .combo-yaxis { position: absolute; left: 0; top: 12px; bottom: 12px; width: 44px; }
+    .combo-yaxis span {
       position: absolute;
       right: 0;
       font-family: var(--font-mono);
@@ -240,15 +265,15 @@
       color: var(--text-tertiary);
       line-height: 1;
     }
-    .sign-yaxis .y-max  { top: 0; transform: translateY(-50%); }
-    .sign-yaxis .y-mid  { top: 50%; transform: translateY(-50%); }
-    .sign-yaxis .y-zero { bottom: 0; transform: translateY(50%); }
-    .sign-plot { position: absolute; left: 68px; right: 64px; top: 12px; bottom: 12px; }
-    .sign-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--border-light); }
-    .sign-seg { position: absolute; width: 30px; transform: translateX(-50%); }
-    .sign-seg.is-top { border-radius: 3px 3px 0 0; }
-    .sign-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
-    .sign-dot {
+    .combo-yaxis .y-max  { top: 0; transform: translateY(-50%); }
+    .combo-yaxis .y-mid  { top: 50%; transform: translateY(-50%); }
+    .combo-yaxis .y-zero { bottom: 0; transform: translateY(50%); }
+    .combo-plot { position: absolute; left: 68px; right: 64px; top: 12px; bottom: 12px; }
+    .combo-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--border-light); }
+    .combo-seg { position: absolute; width: 30px; transform: translateX(-50%); }
+    .combo-seg.is-top { border-radius: 3px 3px 0 0; }
+    .combo-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+    .combo-dot {
       position: absolute;
       width: 7px;
       height: 7px;
@@ -256,7 +281,7 @@
       border-radius: 50%;
       transform: translate(-50%, 50%);
     }
-    .sign-val {
+    .combo-val {
       position: absolute;
       left: 100%;
       transform: translate(20px, 50%);
@@ -266,8 +291,8 @@
       line-height: 1;
       white-space: nowrap;
     }
-    .sign-xaxis { position: relative; height: 18px; margin: 0 64px 0 68px; }
-    .sign-xaxis span {
+    .combo-xaxis { position: relative; height: 18px; margin: 0 64px 0 68px; }
+    .combo-xaxis span {
       position: absolute;
       top: 4px;
       transform: translateX(-50%);
@@ -275,112 +300,8 @@
       color: var(--text-tertiary);
       white-space: nowrap;
     }
+    .combo-note { margin-top: 8px; font-size: 10px; color: var(--text-tertiary); line-height: 1.5; }
 
-    /* ===== 发运情况：按合同单位分面的折线图 ===== */
-    .ship-switch {
-      display: inline-flex;
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-default);
-      overflow: hidden;
-      background: var(--bg-page);
-    }
-    .ship-switch-btn {
-      border: none;
-      background: transparent;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-family: inherit;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-    .ship-switch-btn + .ship-switch-btn { border-left: 1px solid var(--border-default); }
-    .ship-switch-btn.active { background: var(--color-primary); color: var(--text-inverse); }
-
-    /* 发运情况卡片：图表面板自适应填满同行卡片高度 */
-    .wb-section-card:has(.ship-panels) { display: flex; flex-direction: column; }
-    .ship-panels {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      flex: 1;
-      min-height: 196px;
-    }
-    .ship-panel {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 0 14px;
-    }
-    .ship-panel:first-child { padding-left: 0; }
-    .ship-panel:last-child { padding-right: 0; }
-    .ship-panel + .ship-panel { border-left: 1px solid var(--border-light); }
-    .ship-panel-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-    }
-    .ship-unit { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-    .ship-unit-total {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--color-primary);
-    }
-    .ship-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2px 10px;
-      margin: 4px 0 8px;
-      min-height: 32px;
-      font-size: 10px;
-      color: var(--text-secondary);
-    }
-    .ship-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .ship-legend i { display: inline-block; width: 10px; height: 2px; border-radius: 1px; }
-    .ship-legend em { font-style: normal; font-family: var(--font-mono); color: var(--text-tertiary); }
-    .ship-body { position: relative; flex: 1; min-height: 120px; }
-    .ship-yaxis { position: absolute; left: 0; top: 10px; bottom: 10px; width: 26px; }
-    .ship-yaxis span {
-      position: absolute;
-      right: 0;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      color: var(--text-tertiary);
-      line-height: 1;
-    }
-    .ship-yaxis .y-max  { top: 0; transform: translateY(-50%); }
-    .ship-yaxis .y-mid  { top: 50%; transform: translateY(-50%); }
-    .ship-yaxis .y-zero { bottom: 0; transform: translateY(50%); }
-    .ship-plot { position: absolute; left: 32px; right: 38px; top: 10px; bottom: 10px; }
-    .ship-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--border-light); }
-    .ship-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
-    .ship-dot {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      border: 1.5px solid #FFFFFF;
-      border-radius: 50%;
-      transform: translate(-50%, 50%);
-    }
-    .ship-val {
-      position: absolute;
-      left: 100%;
-      transform: translate(6px, 50%);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      line-height: 1;
-      white-space: nowrap;
-    }
-    .ship-xaxis { position: relative; height: 16px; margin: 0 38px 0 32px; }
-    .ship-xaxis span {
-      position: absolute;
-      top: 4px;
-      transform: translateX(-50%);
-      font-size: 9px;
-      color: var(--text-tertiary);
-      white-space: nowrap;
-    }
-    .ship-note { margin-top: 8px; font-size: 10px; color: var(--text-tertiary); line-height: 1.5; }
 
     .fund-stack { display: flex; flex-direction: column; gap: 14px; }
     .fund-block {
@@ -758,8 +679,8 @@
             </div>
           </div>
           <!-- 按「品类 · 合同单位」分面，面板内采购 / 销售两条线 -->
-          <div class="sign-chart" id="signChart"></div>
-          <div class="ship-note">口径：折线为采购 / 销售当月新签数量合计（跨品类、跨单位相加）；柱为各品类当月数量（采购 + 销售），单位见品类标签；7 月截至 07-27</div>
+          <div class="combo-chart" id="signChart"></div>
+          <div class="combo-note">口径：折线为采购 / 销售当月新签数量合计（跨品类、跨单位相加）；柱为各品类当月数量（采购 + 销售），单位见品类标签；7 月截至 07-27</div>
         </div>
 
         <!-- 发运情况 -->
@@ -767,10 +688,6 @@
           <div class="wb-section-header">
             <div class="wb-section-title">发运情况</div>
             <div class="wb-section-meta">
-              <span class="ship-switch" id="shipSwitch">
-                <button type="button" class="ship-switch-btn active" data-dim="cat">按品类</button>
-                <button type="button" class="ship-switch-btn" data-dim="mode">按发运方式</button>
-              </span>
               <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
             </div>
           </div>
@@ -780,9 +697,9 @@
               <b>1,761</b> 吨<i>+</i><b>729</b> 件<i>+</i><b>547</b> 只<i>=</i><b class="unit-total">3,037</b><span class="unit-total-note">（吨/件/只）</span>
             </span>
           </div>
-          <!-- 按合同单位分面：吨 / 件 / 只 各一个面板，面板内一条线一个品类（可切换为发运方式） -->
-          <div class="ship-panels" id="shipPanels"></div>
-          <div class="ship-note">口径：按合同单位分面，各面板纵轴独立，吨 / 件 / 只不可加总；同一单位下各品类并列成线；摘要合计仅作读数汇总；7 月截至 07-27</div>
+          <!-- 合并大图：柱 = 各品类当月发运量，线 = 火运 / 汽运 / 火运+汽运 当月合计 -->
+          <div class="combo-chart" id="shipChart"></div>
+          <div class="combo-note">口径：柱为各品类当月发运量（三种发运方式合计），折线为火运 / 汽运 / 火运+汽运 当月合计（跨品类相加）；单位见品类标签；7 月截至 07-27</div>
         </div>
 
         <!-- 资金 -->
@@ -1065,7 +982,7 @@
     });
   </script>
   <script>
-    // ========== 工作台折线图：通用绘制 + 合同签署情况 / 发运情况两个卡片 ==========
+    // ========== 工作台图表：合并大图（堆叠柱 = 品类，折线 = 维度当月合计） ==========
     var LINE_MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月'];
 
     function lineFmt(v) { return v.toLocaleString('en-US'); }
@@ -1081,172 +998,30 @@
       return nice * exp;
     }
 
-    // 单个面板的绘图区：纵轴刻度 + 网格 + 折线 + 圆点 + 末月数值 + 横轴月份
-    function linePlotHTML(series, unit) {
+    // cfg = { cats:[{cat,unit,color}], lines:[{key,name,color}], rows:[{cat,key,m}], barLabel, lineLabel }
+    // 柱：各品类当月数量（该品类所有维度合计）；线：各维度当月合计（跨品类相加）
+    function comboChartHTML(cfg) {
       var n = LINE_MONTHS.length;
-      var maxV = 0;
-      series.forEach(function (s) { s.m.forEach(function (v) { if (v > maxV) maxV = v; }); });
-      var yMax = lineNiceMax(maxV);
-      var html = '';
 
-      html += '<div class="ship-body">';
-      html += '<div class="ship-yaxis"><span class="y-max">' + lineFmt(yMax) + '</span>' +
-              '<span class="y-mid">' + lineFmt(Math.round(yMax / 2)) + '</span><span class="y-zero">0</span></div>';
-      html += '<div class="ship-plot">';
-      html += '<div class="ship-grid" style="bottom:100%"></div>' +
-              '<div class="ship-grid" style="bottom:50%"></div>' +
-              '<div class="ship-grid" style="bottom:0"></div>';
-
-      html += '<svg class="ship-svg" viewBox="0 0 100 100" preserveAspectRatio="none">';
-      series.forEach(function (s) {
-        var pts = s.m.map(function (v, i) {
-          return (i / (n - 1) * 100).toFixed(2) + ',' + (100 - v / yMax * 100).toFixed(2);
-        }).join(' ');
-        html += '<polyline points="' + pts + '" fill="none" stroke="' + s.color + '" stroke-width="2" ' +
-                'stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
-      });
-      html += '</svg>';
-
-      series.forEach(function (s) {
-        s.m.forEach(function (v, i) {
-          html += '<span class="ship-dot" style="left:' + (i / (n - 1) * 100).toFixed(2) + '%;' +
-                  'bottom:' + (v / yMax * 100).toFixed(2) + '%;background:' + s.color + '" ' +
-                  'title="' + LINE_MONTHS[i] + ' ' + s.name + ' ' + lineFmt(v) + ' ' + unit + '"></span>';
+      function val(cat, key, i) {
+        var v = 0;
+        cfg.rows.forEach(function (r) {
+          if ((!cat || r.cat === cat) && (!key || r.key === key)) v += r.m[i];
         });
-      });
-
-      // 末月数值标签：多条线接近时错开，避免重叠
-      var labels = series.map(function (s) { return { s: s, bottom: s.m[n - 1] / yMax * 100 }; })
-                         .sort(function (a, b) { return a.bottom - b.bottom; });
-      for (var i = 1; i < labels.length; i++) {
-        if (labels[i].bottom - labels[i - 1].bottom < 9) labels[i].bottom = labels[i - 1].bottom + 9;
+        return v;
       }
-      labels.forEach(function (l) {
-        html += '<span class="ship-val" style="bottom:' + Math.min(l.bottom, 100).toFixed(2) + '%;color:' + l.s.color + '">' +
-                lineFmt(l.s.m[n - 1]) + '</span>';
-      });
 
-      html += '</div></div>';
-
-      html += '<div class="ship-xaxis">';
-      LINE_MONTHS.forEach(function (m, i) {
-        html += '<span style="left:' + (i / (n - 1) * 100).toFixed(2) + '%">' + m + '</span>';
-      });
-      html += '</div>';
-
-      return html;
-    }
-
-    // ---------- 发运情况：按合同单位分面，线 = 品类 / 发运方式 ----------
-    var SHIP_UNITS = ['吨', '件', '只'];
-    // 最细粒度：品类 × 合同单位 × 发运方式 × 月度发运量
-    // 合计口径不变：吨 1,761（淀粉制品 1,176 + 玉米 585）/ 件 729 / 只 547
-    var SHIP_ROWS = [
-      { unit: '吨', cat: '淀粉制品', mode: '火运',      m: [120, 96, 132, 108, 144, 120, 108] },
-      { unit: '吨', cat: '淀粉制品', mode: '汽运',      m: [36, 30, 42, 33, 39, 30, 27] },
-      { unit: '吨', cat: '淀粉制品', mode: '火运+汽运', m: [18, 15, 21, 12, 18, 15, 12] },
-      { unit: '吨', cat: '玉米',     mode: '火运',      m: [60, 48, 66, 54, 72, 60, 48] },
-      { unit: '吨', cat: '玉米',     mode: '汽运',      m: [24, 18, 27, 21, 24, 18, 15] },
-      { unit: '吨', cat: '玉米',     mode: '火运+汽运', m: [6, 3, 6, 3, 6, 3, 3] },
-      { unit: '件', cat: '糖粉',     mode: '火运',      m: [72, 60, 84, 66, 90, 72, 60] },
-      { unit: '件', cat: '糖粉',     mode: '汽运',      m: [30, 24, 33, 27, 30, 24, 21] },
-      { unit: '件', cat: '糖粉',     mode: '火运+汽运', m: [9, 6, 6, 3, 6, 3, 3] },
-      { unit: '只', cat: '谷物',     mode: '火运',      m: [54, 45, 60, 48, 63, 51, 42] },
-      { unit: '只', cat: '谷物',     mode: '汽运',      m: [27, 21, 24, 18, 27, 21, 18] },
-      { unit: '只', cat: '谷物',     mode: '火运+汽运', m: [6, 3, 6, 3, 6, 3, 1] }
-    ];
-    var SHIP_COLORS = {
-      '淀粉制品': '#3B82F6', '玉米': '#F59E0B', '糖粉': '#7C3AED', '谷物': '#059669',
-      '火运': '#3B82F6', '汽运': '#F59E0B', '火运+汽运': '#7C3AED'
-    };
-    var shipDim = 'cat';
-
-    // 某个单位面板内的线集合：dim = cat（按品类）或 mode（按发运方式）
-    function shipSeries(unit, dim) {
-      var order = [], map = {};
-      SHIP_ROWS.forEach(function (r) {
-        if (r.unit !== unit) return;
-        var name = r[dim];
-        if (!map[name]) {
-          map[name] = { name: name, color: SHIP_COLORS[name], m: LINE_MONTHS.map(function () { return 0; }), total: 0 };
-          order.push(map[name]);
-        }
-        for (var i = 0; i < r.m.length; i++) { map[name].m[i] += r.m[i]; map[name].total += r.m[i]; }
-      });
-      return order;
-    }
-
-    function shipRender() {
-      var host = document.getElementById('shipPanels');
-      if (!host) return;
-      var html = '';
-
-      SHIP_UNITS.forEach(function (unit) {
-        var series = shipSeries(unit, shipDim);
-        var unitTotal = 0;
-        series.forEach(function (s) { unitTotal += s.total; });
-
-        html += '<div class="ship-panel">';
-        html += '<div class="ship-panel-head"><span class="ship-unit">' + unit + '</span>' +
-                '<span class="ship-unit-total">' + lineFmt(unitTotal) + '</span></div>';
-        html += '<div class="ship-legend">';
-        series.forEach(function (s) {
-          html += '<span><i style="background:' + s.color + '"></i>' + s.name + '<em>' + lineFmt(s.total) + '</em></span>';
-        });
-        html += '</div>';
-        html += linePlotHTML(series, unit);
-        html += '</div>';
-      });
-
-      host.innerHTML = html;
-    }
-
-    // ---------- 合同签署情况：合并大图（柱 = 各品类当月数量，线 = 采购 / 销售当月合计） ----------
-    // 最细粒度：品类 × 合同单位 × 合同方向 × 月度新签合同数量
-    var SIGN_CATS = [
-      { cat: '淀粉制品', unit: '吨', color: '#60A5FA' },
-      { cat: '糖粉',     unit: '件', color: '#A78BFA' },
-      { cat: '谷物',     unit: '只', color: '#34D399' }
-    ];
-    var SIGN_DIRS = [
-      { dir: '采购', color: '#1E40AF' },
-      { dir: '销售', color: '#F59E0B' }
-    ];
-    var SIGN_ROWS = [
-      { cat: '淀粉制品', unit: '吨', dir: '采购', m: [1400, 1200, 1800, 1600, 2000, 1900, 1700] },
-      { cat: '淀粉制品', unit: '吨', dir: '销售', m: [600, 1500, 1000, 1900, 1200, 2100, 900] },
-      { cat: '糖粉',     unit: '件', dir: '采购', m: [600, 500, 800, 700, 900, 750, 550] },
-      { cat: '糖粉',     unit: '件', dir: '销售', m: [800, 700, 900, 900, 1100, 1100, 800] },
-      { cat: '谷物',     unit: '只', dir: '采购', m: [450, 400, 550, 500, 650, 600, 450] },
-      { cat: '谷物',     unit: '只', dir: '销售', m: [500, 400, 500, 500, 600, 600, 500] }
-    ];
-
-    // 取某品类 / 某方向在第 i 月的数量；cat、dir 传 null 表示不限
-    function signVal(cat, dir, i) {
-      var v = 0;
-      SIGN_ROWS.forEach(function (r) {
-        if ((!cat || r.cat === cat) && (!dir || r.dir === dir)) v += r.m[i];
-      });
-      return v;
-    }
-
-    function signRender() {
-      var host = document.getElementById('signChart');
-      if (!host) return;
-      var n = LINE_MONTHS.length;
-
-      // 柱：各品类当月数量（采购 + 销售）；线：采购 / 销售当月合计（跨品类相加）
-      var stacks = SIGN_CATS.map(function (c) {
-        var m = LINE_MONTHS.map(function (_, i) { return signVal(c.cat, null, i); });
+      var stacks = cfg.cats.map(function (c) {
+        var m = LINE_MONTHS.map(function (_, i) { return val(c.cat, null, i); });
         var total = 0;
         m.forEach(function (v) { total += v; });
         return { cat: c.cat, unit: c.unit, color: c.color, m: m, total: total };
       });
-      var lines = SIGN_DIRS.map(function (d) {
-        var m = LINE_MONTHS.map(function (_, i) { return signVal(null, d.dir, i); });
+      var lines = cfg.lines.map(function (l) {
+        var m = LINE_MONTHS.map(function (_, i) { return val(null, l.key, i); });
         var total = 0;
         m.forEach(function (v) { total += v; });
-        return { name: d.dir, color: d.color, m: m, total: total };
+        return { name: l.name, color: l.color, m: m, total: total };
       });
 
       var maxV = 0;
@@ -1260,27 +1035,27 @@
 
       var html = '';
 
-      // 图例：柱 = 品类（带合同单位），线 = 采购 / 销售（带区间合计）
-      html += '<div class="sign-legend">';
-      html += '<span class="sign-legend-group"><em>柱 · 品类</em>';
+      // 图例：柱 = 品类（带合同单位），线 = 维度（带区间合计）
+      html += '<div class="combo-legend">';
+      html += '<span class="combo-legend-group"><em>' + cfg.barLabel + '</em>';
       stacks.forEach(function (s) {
         html += '<span class="item"><i class="bar" style="background:' + s.color + '"></i>' + s.cat + ' · ' + s.unit + '</span>';
       });
       html += '</span>';
-      html += '<span class="sign-legend-group"><em>线 · 合同方向</em>';
+      html += '<span class="combo-legend-group"><em>' + cfg.lineLabel + '</em>';
       lines.forEach(function (l) {
         html += '<span class="item"><i class="line" style="background:' + l.color + '"></i>' + l.name +
                 ' <b>' + lineFmt(l.total) + '</b></span>';
       });
       html += '</span></div>';
 
-      html += '<div class="sign-body">';
-      html += '<div class="sign-yaxis"><span class="y-max">' + lineFmt(yMax) + '</span>' +
+      html += '<div class="combo-body">';
+      html += '<div class="combo-yaxis"><span class="y-max">' + lineFmt(yMax) + '</span>' +
               '<span class="y-mid">' + lineFmt(Math.round(yMax / 2)) + '</span><span class="y-zero">0</span></div>';
-      html += '<div class="sign-plot">';
-      html += '<div class="sign-grid" style="bottom:100%"></div>' +
-              '<div class="sign-grid" style="bottom:50%"></div>' +
-              '<div class="sign-grid" style="bottom:0"></div>';
+      html += '<div class="combo-plot">';
+      html += '<div class="combo-grid" style="bottom:100%"></div>' +
+              '<div class="combo-grid" style="bottom:50%"></div>' +
+              '<div class="combo-grid" style="bottom:0"></div>';
 
       // 堆叠柱：自下而上按品类顺序
       LINE_MONTHS.forEach(function (_, i) {
@@ -1289,16 +1064,17 @@
         stacks.forEach(function (s, k) {
           var v = s.m[i];
           var isTop = (k === stacks.length - 1);
-          html += '<div class="sign-seg' + (isTop ? ' is-top' : '') + '" style="left:' + x + '%;' +
+          var parts = cfg.lines.map(function (l) { return l.name + ' ' + lineFmt(val(s.cat, l.key, i)); }).join(' + ');
+          html += '<div class="combo-seg' + (isTop ? ' is-top' : '') + '" style="left:' + x + '%;' +
                   'bottom:' + (cum / yMax * 100).toFixed(2) + '%;height:' + (v / yMax * 100).toFixed(2) + '%;' +
                   'background:' + s.color + '" title="' + LINE_MONTHS[i] + ' ' + s.cat + ' · ' + s.unit + ' ' + lineFmt(v) +
-                  '（采购 ' + lineFmt(signVal(s.cat, '采购', i)) + ' + 销售 ' + lineFmt(signVal(s.cat, '销售', i)) + '）"></div>';
+                  '（' + parts + '）"></div>';
           cum += v;
         });
       });
 
-      // 折线：采购 / 销售当月合计
-      html += '<svg class="sign-svg" viewBox="0 0 100 100" preserveAspectRatio="none">';
+      // 折线：各维度当月合计
+      html += '<svg class="combo-svg" viewBox="0 0 100 100" preserveAspectRatio="none">';
       lines.forEach(function (l) {
         var pts = l.m.map(function (v, i) {
           return (i / (n - 1) * 100).toFixed(2) + ',' + (100 - v / yMax * 100).toFixed(2);
@@ -1310,46 +1086,93 @@
 
       lines.forEach(function (l) {
         l.m.forEach(function (v, i) {
-          html += '<span class="sign-dot" style="left:' + (i / (n - 1) * 100).toFixed(2) + '%;' +
+          html += '<span class="combo-dot" style="left:' + (i / (n - 1) * 100).toFixed(2) + '%;' +
                   'bottom:' + (v / yMax * 100).toFixed(2) + '%;background:' + l.color + '" title="' +
                   LINE_MONTHS[i] + ' ' + l.name + ' ' + lineFmt(v) + '"></span>';
         });
       });
 
-      // 末月数值标签：两条线接近时错开
+      // 末月数值标签：多条线接近时错开
       var labels = lines.map(function (l) { return { l: l, bottom: l.m[n - 1] / yMax * 100 }; })
                         .sort(function (a, b) { return a.bottom - b.bottom; });
       for (var i = 1; i < labels.length; i++) {
         if (labels[i].bottom - labels[i - 1].bottom < 6) labels[i].bottom = labels[i - 1].bottom + 6;
       }
       labels.forEach(function (o) {
-        html += '<span class="sign-val" style="bottom:' + Math.min(o.bottom, 100).toFixed(2) + '%;color:' + o.l.color + '">' +
+        html += '<span class="combo-val" style="bottom:' + Math.min(o.bottom, 100).toFixed(2) + '%;color:' + o.l.color + '">' +
                 lineFmt(o.l.m[n - 1]) + '</span>';
       });
 
       html += '</div></div>';
 
-      html += '<div class="sign-xaxis">';
+      html += '<div class="combo-xaxis">';
       LINE_MONTHS.forEach(function (m, i) {
         html += '<span style="left:' + (i / (n - 1) * 100).toFixed(2) + '%">' + m + '</span>';
       });
       html += '</div>';
 
-      host.innerHTML = html;
+      return html;
     }
 
+    // ---------- 合同签署情况：柱 = 各品类当月新签数量（采购 + 销售），线 = 采购 / 销售当月合计 ----------
+    var SIGN_CFG = {
+      barLabel: '柱 · 品类',
+      lineLabel: '线 · 合同方向',
+      cats: [
+        { cat: '淀粉制品', unit: '吨', color: '#93C5FD' },
+        { cat: '糖粉',     unit: '件', color: '#C4B5FD' },
+        { cat: '谷物',     unit: '只', color: '#86EFAC' }
+      ],
+      lines: [
+        { key: '采购', name: '采购', color: '#1E40AF' },
+        { key: '销售', name: '销售', color: '#DC2626' }
+      ],
+      rows: [
+        { cat: '淀粉制品', key: '采购', m: [1400, 1200, 1800, 1600, 2000, 1900, 1700] },
+        { cat: '淀粉制品', key: '销售', m: [600, 1500, 1000, 1900, 1200, 2100, 900] },
+        { cat: '糖粉',     key: '采购', m: [600, 500, 800, 700, 900, 750, 550] },
+        { cat: '糖粉',     key: '销售', m: [800, 700, 900, 900, 1100, 1100, 800] },
+        { cat: '谷物',     key: '采购', m: [450, 400, 550, 500, 650, 600, 450] },
+        { cat: '谷物',     key: '销售', m: [500, 400, 500, 500, 600, 600, 500] }
+      ]
+    };
 
-    document.querySelectorAll('#shipSwitch .ship-switch-btn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.querySelectorAll('#shipSwitch .ship-switch-btn').forEach(function (x) { x.classList.remove('active'); });
-        b.classList.add('active');
-        shipDim = b.getAttribute('data-dim');
-        shipRender();
-      });
-    });
+    // ---------- 发运情况：柱 = 各品类当月发运量（三种发运方式合计），线 = 火运 / 汽运 / 火运+汽运 当月合计 ----------
+    var SHIP_CFG = {
+      barLabel: '柱 · 品类',
+      lineLabel: '线 · 发运方式',
+      cats: [
+        { cat: '淀粉制品', unit: '吨', color: '#93C5FD' },
+        { cat: '玉米',     unit: '吨', color: '#FDBA74' },
+        { cat: '糖粉',     unit: '件', color: '#C4B5FD' },
+        { cat: '谷物',     unit: '只', color: '#86EFAC' }
+      ],
+      lines: [
+        { key: '火运',      name: '火运',      color: '#1E40AF' },
+        { key: '汽运',      name: '汽运',      color: '#DC2626' },
+        { key: '火运+汽运', name: '火运+汽运', color: '#0F766E' }
+      ],
+      rows: [
+        { cat: '淀粉制品', key: '火运',      m: [120, 96, 132, 108, 144, 120, 108] },
+        { cat: '淀粉制品', key: '汽运',      m: [36, 30, 42, 33, 39, 30, 27] },
+        { cat: '淀粉制品', key: '火运+汽运', m: [18, 15, 21, 12, 18, 15, 12] },
+        { cat: '玉米',     key: '火运',      m: [60, 48, 66, 54, 72, 60, 48] },
+        { cat: '玉米',     key: '汽运',      m: [24, 18, 27, 21, 24, 18, 15] },
+        { cat: '玉米',     key: '火运+汽运', m: [6, 3, 6, 3, 6, 3, 3] },
+        { cat: '糖粉',     key: '火运',      m: [72, 60, 84, 66, 90, 72, 60] },
+        { cat: '糖粉',     key: '汽运',      m: [30, 24, 33, 27, 30, 24, 21] },
+        { cat: '糖粉',     key: '火运+汽运', m: [9, 6, 6, 3, 6, 3, 3] },
+        { cat: '谷物',     key: '火运',      m: [54, 45, 60, 48, 63, 51, 42] },
+        { cat: '谷物',     key: '汽运',      m: [27, 21, 24, 18, 27, 21, 18] },
+        { cat: '谷物',     key: '火运+汽运', m: [6, 3, 6, 3, 6, 3, 1] }
+      ]
+    };
 
-    shipRender();
-    signRender();
+    var signHost = document.getElementById('signChart');
+    if (signHost) signHost.innerHTML = comboChartHTML(SIGN_CFG);
+
+    var shipHost = document.getElementById('shipChart');
+    if (shipHost) shipHost.innerHTML = comboChartHTML(SHIP_CFG);
   </script>
   <script src="../shared/js/topnav-drawer.js"></script>
 <script src="../assets/js/pin-annotation.js"></script>
