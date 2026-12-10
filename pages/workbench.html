@@ -211,6 +211,141 @@
     }
 
 
+
+    /* ===== 合同签署情况：采购 / 销售分列（复刻驾驶舱采销模块） ===== */
+    .deal-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .deal-col { min-width: 0; }
+    .deal-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .deal-title::before {
+      content: '';
+      width: 3px;
+      height: 12px;
+      background: var(--color-primary);
+      border-radius: 2px;
+    }
+    .deal-cap {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin: 8px 0 4px;
+    }
+    .deal-tot { display: flex; align-items: baseline; gap: 6px; }
+    .deal-num {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .deal-num.deal-contract { color: var(--color-primary); }
+    .deal-tot > i { font-style: normal; color: var(--text-tertiary); }
+    .deal-pct {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-primary);
+      white-space: nowrap;
+    }
+    .deal-pct i { font-style: normal; font-size: 10px; font-weight: 400; margin-left: 1px; color: var(--text-tertiary); }
+    .deal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      height: 118px;
+      padding-top: 16px;
+    }
+    .deal-group { flex: 1; display: flex; flex-direction: column; height: 100%; min-width: 0; }
+    .deal-group-bars {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+    }
+    .deal-bar-col {
+      flex: 0 0 24px;
+      width: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      min-width: 0;
+    }
+    .deal-bar-val {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+    .deal-bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+    .deal-bar-fill { width: 100%; border-radius: 3px 3px 0 0; }
+    .deal-bar-fill.is-total { background: #F59E0B; }
+    .deal-bar-fill.is-exec  { background: var(--color-primary); }
+    .deal-group-label {
+      margin-top: 4px;
+      padding-top: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-top: 1px solid var(--border-light);
+    }
+    .deal-legend {
+      display: flex;
+      gap: 12px;
+      margin: 6px 0 4px;
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+    .deal-legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+    .deal-legend .lg-total { background: #F59E0B; }
+    .deal-legend .lg-exec  { background: var(--color-primary); }
+    .deal-table { margin-top: 2px; }
+    .deal-head, .deal-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: 6px;
+      align-items: baseline;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+    .deal-head {
+      color: var(--text-tertiary);
+      font-size: 9px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 2px;
+      margin-bottom: 2px;
+    }
+    .deal-head span:not(:first-child), .deal-row span:not(:first-child) { text-align: right; }
+    .deal-row { border-bottom: 1px solid var(--border-light); }
+    .deal-row:last-child { border-bottom: none; }
+    .deal-name { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deal-name em { font-style: normal; color: var(--color-primary); margin-left: 3px; }
+    .deal-v { font-family: var(--font-mono); color: var(--text-primary); }
+    .deal-row .deal-v + .deal-v { color: var(--text-secondary); }
+    .deal-p { font-family: var(--font-mono); color: var(--color-primary); min-width: 38px; }
+    .deal-note { margin-top: 4px; font-size: 9px; color: var(--text-tertiary); line-height: 1.4; }
+
     /* ===== 合同签署情况：按合同单位的柱状图 ===== */
     .unit-expr {
       display: inline-flex;
@@ -681,45 +816,160 @@
               <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
             </div>
           </div>
-          <div class="biz-summary-text">
-            新增采购合同量
-            <span class="unit-expr">
-              <b>1,160</b> 吨<i>+</i><b>480</b> 件<i>+</i><b>360</b> 只<i>=</i><b class="unit-total">2,000</b><span class="unit-total-note">（吨/件/只）</span>
-            </span>
-          </div>
-          <!-- 按合同单位统计，单位下保留各品类柱（与驾驶舱同一口径） -->
-          <div class="unit-bars">
-        <div class="unit-group">
-          <div class="unit-group-bars">
-            <div class="unit-bar-col">
-              <div class="unit-bar-val">1,160</div>
-              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 100%"></div></div>
-              <div class="unit-bar-cat">淀粉制品</div>
-            </div>
-          </div>
-          <div class="unit-group-label">吨</div>
+        <div class="deal-split">
+      <div class="deal-col">
+        <div class="deal-title">采购情况</div>
+        <div class="deal-cap">全部合同汇总 · 总量 / 订单合同已执行量</div>
+        <div class="deal-tot">
+          <span class="deal-num deal-contract">20,000.00</span><i>/</i><span class="deal-num">15,577.85</span>
+          <span class="deal-pct">77.9<i>%</i></span>
         </div>
-        <div class="unit-group">
-          <div class="unit-group-bars">
-            <div class="unit-bar-col">
-              <div class="unit-bar-val">480</div>
-              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 41.4%"></div></div>
-              <div class="unit-bar-cat">糖粉</div>
+        <div class="deal-cap">各合同单位 · 总量 / 订单合同已执行量</div>
+        <div class="deal-bars">
+          <div class="deal-group">
+            <div class="deal-group-bars">
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">11,600</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 100%"></div></div>
+              </div>
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">10,281</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 88.6%"></div></div>
+              </div>
             </div>
+            <div class="deal-group-label">吨</div>
           </div>
-          <div class="unit-group-label">件</div>
-        </div>
-        <div class="unit-group">
-          <div class="unit-group-bars">
-            <div class="unit-bar-col">
-              <div class="unit-bar-val">360</div>
-              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 31.0%"></div></div>
-              <div class="unit-bar-cat">谷物</div>
+          <div class="deal-group">
+            <div class="deal-group-bars">
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">4,800</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 41.4%"></div></div>
+              </div>
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">3,116</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 26.9%"></div></div>
+              </div>
             </div>
+            <div class="deal-group-label">件</div>
           </div>
-          <div class="unit-group-label">只</div>
+          <div class="deal-group">
+            <div class="deal-group-bars">
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">3,600</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 31.0%"></div></div>
+              </div>
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">2,181</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 18.8%"></div></div>
+              </div>
+            </div>
+            <div class="deal-group-label">只</div>
+          </div>
         </div>
+        <div class="deal-legend">
+          <span><i class="lg-total"></i>总量</span>
+          <span><i class="lg-exec"></i>订单合同已执行量</span>
+        </div>
+        <div class="deal-table">
+          <div class="deal-head"><span>品类 · 单位</span><span>总量</span><span>已执行量</span><span>进度</span></div>
+          <div class="deal-row">
+            <span class="deal-name">淀粉制品<em>吨</em></span>
+            <span class="deal-v">11,600.00</span>
+            <span class="deal-v">10,281.38</span>
+            <span class="deal-p">88.6%</span>
           </div>
+          <div class="deal-row">
+            <span class="deal-name">糖粉<em>件</em></span>
+            <span class="deal-v">4,800.00</span>
+            <span class="deal-v">3,115.57</span>
+            <span class="deal-p">64.9%</span>
+          </div>
+          <div class="deal-row">
+            <span class="deal-name">谷物<em>只</em></span>
+            <span class="deal-v">3,600.00</span>
+            <span class="deal-v">2,180.90</span>
+            <span class="deal-p">60.6%</span>
+          </div>
+        </div>
+        <div class="deal-note">口径：汇总按各合同单位直接相加；同一品类的合同单位一致</div>
+      </div>
+      <div class="deal-col">
+        <div class="deal-title">销售情况</div>
+        <div class="deal-cap">全部合同汇总 · 总量 / 订单合同已执行量</div>
+        <div class="deal-tot">
+          <span class="deal-num deal-contract">20,000.00</span><i>/</i><span class="deal-num">4,282.25</span>
+          <span class="deal-pct">21.4<i>%</i></span>
+        </div>
+        <div class="deal-cap">各合同单位 · 总量 / 订单合同已执行量</div>
+        <div class="deal-bars">
+          <div class="deal-group">
+            <div class="deal-group-bars">
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">10,400</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 100%"></div></div>
+              </div>
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">1,884</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 18.1%"></div></div>
+              </div>
+            </div>
+            <div class="deal-group-label">吨</div>
+          </div>
+          <div class="deal-group">
+            <div class="deal-group-bars">
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">5,600</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 53.8%"></div></div>
+              </div>
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">1,370</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 13.2%"></div></div>
+              </div>
+            </div>
+            <div class="deal-group-label">件</div>
+          </div>
+          <div class="deal-group">
+            <div class="deal-group-bars">
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">4,000</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 38.5%"></div></div>
+              </div>
+              <div class="deal-bar-col">
+                <div class="deal-bar-val">1,028</div>
+                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 9.9%"></div></div>
+              </div>
+            </div>
+            <div class="deal-group-label">只</div>
+          </div>
+        </div>
+        <div class="deal-legend">
+          <span><i class="lg-total"></i>总量</span>
+          <span><i class="lg-exec"></i>订单合同已执行量</span>
+        </div>
+        <div class="deal-table">
+          <div class="deal-head"><span>品类 · 单位</span><span>总量</span><span>已执行量</span><span>进度</span></div>
+          <div class="deal-row">
+            <span class="deal-name">淀粉制品<em>吨</em></span>
+            <span class="deal-v">10,400.00</span>
+            <span class="deal-v">1,884.19</span>
+            <span class="deal-p">18.1%</span>
+          </div>
+          <div class="deal-row">
+            <span class="deal-name">糖粉<em>件</em></span>
+            <span class="deal-v">5,600.00</span>
+            <span class="deal-v">1,370.32</span>
+            <span class="deal-p">24.5%</span>
+          </div>
+          <div class="deal-row">
+            <span class="deal-name">谷物<em>只</em></span>
+            <span class="deal-v">4,000.00</span>
+            <span class="deal-v">1,027.74</span>
+            <span class="deal-p">25.7%</span>
+          </div>
+        </div>
+        <div class="deal-note">口径：汇总按各合同单位直接相加；同一品类的合同单位一致</div>
+      </div>
+        </div>
         </div>
 
         <!-- 发运情况 -->
