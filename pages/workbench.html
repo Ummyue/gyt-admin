@@ -245,12 +245,28 @@
       min-height: 176px;
       padding: 18px 4px 0;
     }
+    .unit-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+    }
+    .unit-group-bars {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+    }
     .unit-bar-col {
       flex: 1;
+      max-width: 78px;
       display: flex;
       flex-direction: column;
       align-items: center;
       height: 100%;
+      min-width: 0;
     }
     .unit-bar-val {
       font-family: var(--font-mono);
@@ -270,13 +286,23 @@
       background: linear-gradient(180deg, #3B82F6 0%, #1E40AF 100%);
       border-radius: 4px 4px 0 0;
     }
-    .unit-bar-label {
-      margin-top: 8px;
+    .unit-bar-cat {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .unit-group-label {
+      margin-top: 4px;
       padding-top: 6px;
       width: 100%;
       text-align: center;
       font-size: 12px;
-      color: var(--text-secondary);
+      font-weight: 600;
+      color: var(--text-primary);
       border-top: 1px solid var(--border-light);
     }
 
@@ -658,26 +684,41 @@
           <div class="biz-summary-text">
             新增采购合同量
             <span class="unit-expr">
-              <b>11,600</b> 吨<i>+</i><b>4,800</b> 件<i>+</i><b>3,600</b> 只<i>=</i><b class="unit-total">20,000</b><span class="unit-total-note">（吨/件/只）</span>
+              <b>1,160</b> 吨<i>+</i><b>480</b> 件<i>+</i><b>360</b> 只<i>=</i><b class="unit-total">2,000</b><span class="unit-total-note">（吨/件/只）</span>
             </span>
           </div>
-          <!-- 按合同单位统计（与驾驶舱同一口径：同单位的品类合并） -->
+          <!-- 按合同单位统计，单位下保留各品类柱（与驾驶舱同一口径） -->
           <div class="unit-bars">
+        <div class="unit-group">
+          <div class="unit-group-bars">
             <div class="unit-bar-col">
-              <div class="unit-bar-val">11,600</div>
+              <div class="unit-bar-val">1,160</div>
               <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 100%"></div></div>
-              <div class="unit-bar-label">吨</div>
+              <div class="unit-bar-cat">淀粉制品</div>
             </div>
+          </div>
+          <div class="unit-group-label">吨</div>
+        </div>
+        <div class="unit-group">
+          <div class="unit-group-bars">
             <div class="unit-bar-col">
-              <div class="unit-bar-val">4,800</div>
+              <div class="unit-bar-val">480</div>
               <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 41.4%"></div></div>
-              <div class="unit-bar-label">件</div>
+              <div class="unit-bar-cat">糖粉</div>
             </div>
+          </div>
+          <div class="unit-group-label">件</div>
+        </div>
+        <div class="unit-group">
+          <div class="unit-group-bars">
             <div class="unit-bar-col">
-              <div class="unit-bar-val">3,600</div>
+              <div class="unit-bar-val">360</div>
               <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 31.0%"></div></div>
-              <div class="unit-bar-label">只</div>
+              <div class="unit-bar-cat">谷物</div>
             </div>
+          </div>
+          <div class="unit-group-label">只</div>
+        </div>
           </div>
         </div>
 
@@ -689,26 +730,44 @@
               <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
             </div>
           </div>
-          <div class="biz-summary-text">发运量 <strong>3,037</strong> (吨)</div>
-          <div class="biz-donut-wrap">
-            <div class="donut donut-others">
-              <div class="donut-inner">
-                <div class="donut-value">3,037</div>
-                <div class="donut-unit">吨</div>
-              </div>
+          <div class="biz-summary-text">
+            发运量
+            <span class="unit-expr">
+              <b>1,761</b> 吨<i>+</i><b>729</b> 件<i>+</i><b>547</b> 只<i>=</i><b class="unit-total">3,037</b><span class="unit-total-note">（吨/件/只）</span>
+            </span>
+          </div>
+          <!-- 按合同单位统计，单位下保留各品类柱 -->
+          <div class="unit-bars">
+        <div class="unit-group">
+          <div class="unit-group-bars">
+            <div class="unit-bar-col">
+              <div class="unit-bar-val">1,761</div>
+              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 100%"></div></div>
+              <div class="unit-bar-cat">淀粉制品</div>
             </div>
-            <div class="donut-list">
-              <div class="donut-list-item">
-                <span class="donut-list-dot" style="background: #94A3B8;"></span>
-                <span class="donut-list-text">其他</span>
-                <span class="donut-list-value">3,037 吨<span class="donut-list-pct">100%</span></span>
-              </div>
-              <div class="donut-list-item">
-                <span class="donut-list-dot" style="background: #FB923C;"></span>
-                <span class="donut-list-text">火运</span>
-                <span class="donut-list-value">3,037 吨<span class="donut-list-pct">100%</span></span>
-              </div>
+          </div>
+          <div class="unit-group-label">吨</div>
+        </div>
+        <div class="unit-group">
+          <div class="unit-group-bars">
+            <div class="unit-bar-col">
+              <div class="unit-bar-val">729</div>
+              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 41.4%"></div></div>
+              <div class="unit-bar-cat">糖粉</div>
             </div>
+          </div>
+          <div class="unit-group-label">件</div>
+        </div>
+        <div class="unit-group">
+          <div class="unit-group-bars">
+            <div class="unit-bar-col">
+              <div class="unit-bar-val">547</div>
+              <div class="unit-bar-track"><div class="unit-bar-fill" style="height: 31.0%"></div></div>
+              <div class="unit-bar-cat">谷物</div>
+            </div>
+          </div>
+          <div class="unit-group-label">只</div>
+        </div>
           </div>
         </div>
 
