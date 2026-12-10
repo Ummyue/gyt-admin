@@ -212,72 +212,69 @@
 
 
 
-    /* ===== 合同签署情况：按「品类 · 合同单位」分面，采购 / 销售双线 ===== */
-    .sign-head {
+    /* ===== 合同签署情况：合并大图（柱 = 品类，线 = 采购 / 销售） ===== */
+    .wb-section-card:has(.sign-chart) { display: flex; flex-direction: column; }
+    .sign-legend {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .sign-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
-    .sign-title em {
-      font-style: normal;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 24px;
+      margin: 2px 0 12px;
       font-size: 11px;
-      font-weight: 400;
-      color: var(--text-tertiary);
-      margin-left: 4px;
+      color: var(--text-secondary);
     }
-    .sign-diff {
+    .sign-legend-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+    .sign-legend-group > em { font-style: normal; color: var(--text-tertiary); }
+    .sign-legend .item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .sign-legend i.bar { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+    .sign-legend i.line { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+    .sign-legend b { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
+
+    .sign-body { position: relative; flex: 1; min-height: 240px; }
+    .sign-yaxis { position: absolute; left: 0; top: 12px; bottom: 12px; width: 44px; }
+    .sign-yaxis span {
+      position: absolute;
+      right: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-tertiary);
+      line-height: 1;
+    }
+    .sign-yaxis .y-max  { top: 0; transform: translateY(-50%); }
+    .sign-yaxis .y-mid  { top: 50%; transform: translateY(-50%); }
+    .sign-yaxis .y-zero { bottom: 0; transform: translateY(50%); }
+    .sign-plot { position: absolute; left: 68px; right: 64px; top: 12px; bottom: 12px; }
+    .sign-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--border-light); }
+    .sign-seg { position: absolute; width: 30px; transform: translateX(-50%); }
+    .sign-seg.is-top { border-radius: 3px 3px 0 0; }
+    .sign-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+    .sign-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border: 1.5px solid #FFFFFF;
+      border-radius: 50%;
+      transform: translate(-50%, 50%);
+    }
+    .sign-val {
+      position: absolute;
+      left: 100%;
+      transform: translate(20px, 50%);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .sign-xaxis { position: relative; height: 18px; margin: 0 64px 0 68px; }
+    .sign-xaxis span {
+      position: absolute;
+      top: 4px;
+      transform: translateX(-50%);
       font-size: 10px;
       color: var(--text-tertiary);
       white-space: nowrap;
     }
-    .sign-diff b {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .sign-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2px 12px;
-      margin: 4px 0 8px;
-      min-height: 32px;
-      font-size: 10px;
-      color: var(--text-secondary);
-    }
-    .sign-stats span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .sign-stats i { display: inline-block; width: 10px; height: 2px; border-radius: 1px; }
-    .sign-stats b { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
-
-    /* ===== 合同签署情况：按合同单位的柱状图 ===== */
-    .unit-expr {
-      display: inline-flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 3px;
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-    .unit-expr b {
-      font-family: var(--font-mono);
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin: 0 1px;
-    }
-    .unit-expr i {
-      font-style: normal;
-      color: var(--text-tertiary);
-      margin: 0 3px;
-    }
-    .unit-expr .unit-total { color: var(--color-primary); font-size: 17px; }
-    .unit-expr .unit-total-note { color: var(--text-tertiary); font-size: 12px; }
 
     /* ===== 发运情况：按合同单位分面的折线图 ===== */
     .ship-switch {
@@ -761,8 +758,8 @@
             </div>
           </div>
           <!-- 按「品类 · 合同单位」分面，面板内采购 / 销售两条线 -->
-          <div class="ship-panels" id="signPanels"></div>
-          <div class="ship-note">口径：按「品类 · 合同单位」分面，各面板纵轴独立，吨 / 件 / 只不可加总；数值为当月新签合同数量；7 月截至 07-27</div>
+          <div class="sign-chart" id="signChart"></div>
+          <div class="ship-note">口径：折线为采购 / 销售当月新签数量合计（跨品类、跨单位相加）；柱为各品类当月数量（采购 + 销售），单位见品类标签；7 月截至 07-27</div>
         </div>
 
         <!-- 发运情况 -->
@@ -1204,53 +1201,143 @@
       host.innerHTML = html;
     }
 
-    // ---------- 合同签署情况：按「品类 · 合同单位」分面，采购 / 销售双线 ----------
+    // ---------- 合同签署情况：合并大图（柱 = 各品类当月数量，线 = 采购 / 销售当月合计） ----------
     // 最细粒度：品类 × 合同单位 × 合同方向 × 月度新签合同数量
+    var SIGN_CATS = [
+      { cat: '淀粉制品', unit: '吨', color: '#60A5FA' },
+      { cat: '糖粉',     unit: '件', color: '#A78BFA' },
+      { cat: '谷物',     unit: '只', color: '#34D399' }
+    ];
+    var SIGN_DIRS = [
+      { dir: '采购', color: '#1E40AF' },
+      { dir: '销售', color: '#F59E0B' }
+    ];
     var SIGN_ROWS = [
       { cat: '淀粉制品', unit: '吨', dir: '采购', m: [1400, 1200, 1800, 1600, 2000, 1900, 1700] },
-      { cat: '淀粉制品', unit: '吨', dir: '销售', m: [1200, 1100, 1600, 1500, 1800, 1700, 1500] },
+      { cat: '淀粉制品', unit: '吨', dir: '销售', m: [600, 1500, 1000, 1900, 1200, 2100, 900] },
       { cat: '糖粉',     unit: '件', dir: '采购', m: [600, 500, 800, 700, 900, 750, 550] },
-      { cat: '糖粉',     unit: '件', dir: '销售', m: [700, 600, 900, 800, 1000, 850, 750] },
+      { cat: '糖粉',     unit: '件', dir: '销售', m: [800, 700, 900, 900, 1100, 1100, 800] },
       { cat: '谷物',     unit: '只', dir: '采购', m: [450, 400, 550, 500, 650, 600, 450] },
-      { cat: '谷物',     unit: '只', dir: '销售', m: [500, 450, 650, 550, 700, 650, 500] }
+      { cat: '谷物',     unit: '只', dir: '销售', m: [500, 400, 500, 500, 600, 600, 500] }
     ];
-    var SIGN_COLORS = { '采购': '#3B82F6', '销售': '#F59E0B' };
+
+    // 取某品类 / 某方向在第 i 月的数量；cat、dir 传 null 表示不限
+    function signVal(cat, dir, i) {
+      var v = 0;
+      SIGN_ROWS.forEach(function (r) {
+        if ((!cat || r.cat === cat) && (!dir || r.dir === dir)) v += r.m[i];
+      });
+      return v;
+    }
 
     function signRender() {
-      var host = document.getElementById('signPanels');
+      var host = document.getElementById('signChart');
       if (!host) return;
+      var n = LINE_MONTHS.length;
 
-      var order = [], map = {};
-      SIGN_ROWS.forEach(function (r) {
-        var key = r.cat + '·' + r.unit;
-        if (!map[key]) { map[key] = { cat: r.cat, unit: r.unit, series: [] }; order.push(map[key]); }
+      // 柱：各品类当月数量（采购 + 销售）；线：采购 / 销售当月合计（跨品类相加）
+      var stacks = SIGN_CATS.map(function (c) {
+        var m = LINE_MONTHS.map(function (_, i) { return signVal(c.cat, null, i); });
         var total = 0;
-        r.m.forEach(function (v) { total += v; });
-        map[key].series.push({ name: r.dir, color: SIGN_COLORS[r.dir], m: r.m, total: total });
+        m.forEach(function (v) { total += v; });
+        return { cat: c.cat, unit: c.unit, color: c.color, m: m, total: total };
       });
+      var lines = SIGN_DIRS.map(function (d) {
+        var m = LINE_MONTHS.map(function (_, i) { return signVal(null, d.dir, i); });
+        var total = 0;
+        m.forEach(function (v) { total += v; });
+        return { name: d.dir, color: d.color, m: m, total: total };
+      });
+
+      var maxV = 0;
+      LINE_MONTHS.forEach(function (_, i) {
+        var sum = 0;
+        stacks.forEach(function (s) { sum += s.m[i]; });
+        if (sum > maxV) maxV = sum;
+      });
+      lines.forEach(function (l) { l.m.forEach(function (v) { if (v > maxV) maxV = v; }); });
+      var yMax = lineNiceMax(maxV);
 
       var html = '';
-      order.forEach(function (g) {
-        var buy = 0, sale = 0;
-        g.series.forEach(function (s) { if (s.name === '采购') buy = s.total; else sale = s.total; });
-        var diff = buy - sale;
-        var diffText = diff === 0 ? '持平'
-                     : (diff > 0 ? '采购多 <b>' + lineFmt(diff) + '</b>' : '销售多 <b>' + lineFmt(-diff) + '</b>');
 
-        html += '<div class="ship-panel">';
-        html += '<div class="sign-head"><span class="sign-title">' + g.cat + '<em>' + g.unit + '</em></span>' +
-                '<span class="sign-diff">' + diffText + '</span></div>';
-        html += '<div class="sign-stats">';
-        g.series.forEach(function (s) {
-          html += '<span><i style="background:' + s.color + '"></i>' + s.name + ' <b>' + lineFmt(s.total) + '</b></span>';
-        });
-        html += '</div>';
-        html += linePlotHTML(g.series, g.unit);
-        html += '</div>';
+      // 图例：柱 = 品类（带合同单位），线 = 采购 / 销售（带区间合计）
+      html += '<div class="sign-legend">';
+      html += '<span class="sign-legend-group"><em>柱 · 品类</em>';
+      stacks.forEach(function (s) {
+        html += '<span class="item"><i class="bar" style="background:' + s.color + '"></i>' + s.cat + ' · ' + s.unit + '</span>';
       });
+      html += '</span>';
+      html += '<span class="sign-legend-group"><em>线 · 合同方向</em>';
+      lines.forEach(function (l) {
+        html += '<span class="item"><i class="line" style="background:' + l.color + '"></i>' + l.name +
+                ' <b>' + lineFmt(l.total) + '</b></span>';
+      });
+      html += '</span></div>';
+
+      html += '<div class="sign-body">';
+      html += '<div class="sign-yaxis"><span class="y-max">' + lineFmt(yMax) + '</span>' +
+              '<span class="y-mid">' + lineFmt(Math.round(yMax / 2)) + '</span><span class="y-zero">0</span></div>';
+      html += '<div class="sign-plot">';
+      html += '<div class="sign-grid" style="bottom:100%"></div>' +
+              '<div class="sign-grid" style="bottom:50%"></div>' +
+              '<div class="sign-grid" style="bottom:0"></div>';
+
+      // 堆叠柱：自下而上按品类顺序
+      LINE_MONTHS.forEach(function (_, i) {
+        var x = (i / (n - 1) * 100).toFixed(2);
+        var cum = 0;
+        stacks.forEach(function (s, k) {
+          var v = s.m[i];
+          var isTop = (k === stacks.length - 1);
+          html += '<div class="sign-seg' + (isTop ? ' is-top' : '') + '" style="left:' + x + '%;' +
+                  'bottom:' + (cum / yMax * 100).toFixed(2) + '%;height:' + (v / yMax * 100).toFixed(2) + '%;' +
+                  'background:' + s.color + '" title="' + LINE_MONTHS[i] + ' ' + s.cat + ' · ' + s.unit + ' ' + lineFmt(v) +
+                  '（采购 ' + lineFmt(signVal(s.cat, '采购', i)) + ' + 销售 ' + lineFmt(signVal(s.cat, '销售', i)) + '）"></div>';
+          cum += v;
+        });
+      });
+
+      // 折线：采购 / 销售当月合计
+      html += '<svg class="sign-svg" viewBox="0 0 100 100" preserveAspectRatio="none">';
+      lines.forEach(function (l) {
+        var pts = l.m.map(function (v, i) {
+          return (i / (n - 1) * 100).toFixed(2) + ',' + (100 - v / yMax * 100).toFixed(2);
+        }).join(' ');
+        html += '<polyline points="' + pts + '" fill="none" stroke="' + l.color + '" stroke-width="2.5" ' +
+                'stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+      });
+      html += '</svg>';
+
+      lines.forEach(function (l) {
+        l.m.forEach(function (v, i) {
+          html += '<span class="sign-dot" style="left:' + (i / (n - 1) * 100).toFixed(2) + '%;' +
+                  'bottom:' + (v / yMax * 100).toFixed(2) + '%;background:' + l.color + '" title="' +
+                  LINE_MONTHS[i] + ' ' + l.name + ' ' + lineFmt(v) + '"></span>';
+        });
+      });
+
+      // 末月数值标签：两条线接近时错开
+      var labels = lines.map(function (l) { return { l: l, bottom: l.m[n - 1] / yMax * 100 }; })
+                        .sort(function (a, b) { return a.bottom - b.bottom; });
+      for (var i = 1; i < labels.length; i++) {
+        if (labels[i].bottom - labels[i - 1].bottom < 6) labels[i].bottom = labels[i - 1].bottom + 6;
+      }
+      labels.forEach(function (o) {
+        html += '<span class="sign-val" style="bottom:' + Math.min(o.bottom, 100).toFixed(2) + '%;color:' + o.l.color + '">' +
+                lineFmt(o.l.m[n - 1]) + '</span>';
+      });
+
+      html += '</div></div>';
+
+      html += '<div class="sign-xaxis">';
+      LINE_MONTHS.forEach(function (m, i) {
+        html += '<span style="left:' + (i / (n - 1) * 100).toFixed(2) + '%">' + m + '</span>';
+      });
+      html += '</div>';
 
       host.innerHTML = html;
     }
+
 
     document.querySelectorAll('#shipSwitch .ship-switch-btn').forEach(function (b) {
       b.addEventListener('click', function () {
