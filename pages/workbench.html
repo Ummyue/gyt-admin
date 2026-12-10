@@ -212,145 +212,48 @@
 
 
 
-    /* ===== 合同签署情况：采购 / 销售分列（复刻驾驶舱采销模块） ===== */
-    .deal-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
-    }
-    .deal-col { min-width: 0; }
-    /* 采购 / 销售两块数据相互独立，用竖线明确分割 */
-    .deal-col:first-child { padding-right: 24px; }
-    .deal-col + .deal-col {
-      border-left: 1px solid var(--border-strong);
-      padding-left: 24px;
-    }
-    .deal-title {
+    /* ===== 合同签署情况：按「品类 · 合同单位」分面，采购 / 销售双线 ===== */
+    .sign-head {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sign-title {
       font-size: 13px;
       font-weight: 600;
       color: var(--text-primary);
-      margin-bottom: 6px;
+      white-space: nowrap;
     }
-    .deal-title::before {
-      content: '';
-      width: 3px;
-      height: 12px;
-      background: var(--color-primary);
-      border-radius: 2px;
-    }
-    .deal-cap {
+    .sign-title em {
+      font-style: normal;
       font-size: 11px;
+      font-weight: 400;
       color: var(--text-tertiary);
-      margin: 8px 0 4px;
+      margin-left: 4px;
     }
-    .deal-tot { display: flex; align-items: baseline; gap: 6px; }
-    .deal-num {
+    .sign-diff {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+    .sign-diff b {
       font-family: var(--font-mono);
-      font-size: 15px;
       font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
-    .deal-num.deal-contract { color: var(--color-primary); }
-    .deal-tot > i { font-style: normal; color: var(--text-tertiary); }
-    .deal-pct {
-      margin-left: auto;
-      font-family: var(--font-mono);
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--color-primary);
-      white-space: nowrap;
-    }
-    .deal-pct i { font-style: normal; font-size: 10px; font-weight: 400; margin-left: 1px; color: var(--text-tertiary); }
-    .deal-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 14px;
-      height: 118px;
-      padding-top: 16px;
-    }
-    .deal-group { flex: 1; display: flex; flex-direction: column; height: 100%; min-width: 0; }
-    .deal-group-bars {
-      flex: 1;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 10px;
-    }
-    .deal-bar-col {
-      flex: 0 0 24px;
-      width: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 100%;
-      min-width: 0;
-    }
-    .deal-bar-val {
-      font-family: var(--font-mono);
-      font-size: 8px;
       color: var(--text-secondary);
-      margin-bottom: 3px;
-      white-space: nowrap;
     }
-    .deal-bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
-    .deal-bar-fill { width: 100%; border-radius: 3px 3px 0 0; }
-    .deal-bar-fill.is-total { background: #F59E0B; }
-    .deal-bar-fill.is-exec  { background: var(--color-primary); }
-    .deal-group-label {
-      margin-top: 4px;
-      padding-top: 4px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-primary);
-      border-top: 1px solid var(--border-light);
-    }
-    .deal-legend {
+    .sign-stats {
       display: flex;
-      gap: 12px;
-      margin: 6px 0 4px;
+      flex-wrap: wrap;
+      gap: 2px 12px;
+      margin: 4px 0 8px;
+      min-height: 32px;
       font-size: 10px;
-      color: var(--text-tertiary);
+      color: var(--text-secondary);
     }
-    .deal-legend i {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      margin-right: 4px;
-      vertical-align: -1px;
-    }
-    .deal-legend .lg-total { background: #F59E0B; }
-    .deal-legend .lg-exec  { background: var(--color-primary); }
-    .deal-table { margin-top: 2px; }
-    .deal-head, .deal-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
-      gap: 6px;
-      align-items: baseline;
-      font-size: 10px;
-      line-height: 1.7;
-    }
-    .deal-head {
-      color: var(--text-tertiary);
-      font-size: 9px;
-      border-bottom: 1px solid var(--border-light);
-      padding-bottom: 2px;
-      margin-bottom: 2px;
-    }
-    .deal-head span:not(:first-child), .deal-row span:not(:first-child) { text-align: right; }
-    .deal-row { border-bottom: 1px solid var(--border-light); }
-    .deal-row:last-child { border-bottom: none; }
-    .deal-name { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .deal-name em { font-style: normal; color: var(--color-primary); margin-left: 3px; }
-    .deal-v { font-family: var(--font-mono); color: var(--text-primary); }
-    .deal-row .deal-v + .deal-v { color: var(--text-secondary); }
-    .deal-p { font-family: var(--font-mono); color: var(--color-primary); min-width: 38px; }
-    .deal-note { margin-top: 4px; font-size: 9px; color: var(--text-tertiary); line-height: 1.4; }
+    .sign-stats span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .sign-stats i { display: inline-block; width: 10px; height: 2px; border-radius: 1px; }
+    .sign-stats b { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
 
     /* ===== 合同签署情况：按合同单位的柱状图 ===== */
     .unit-expr {
@@ -857,160 +760,9 @@
               <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
             </div>
           </div>
-        <div class="deal-split">
-      <div class="deal-col">
-        <div class="deal-title">采购情况</div>
-        <div class="deal-cap">全部合同汇总 · 总量 / 订单合同已执行量</div>
-        <div class="deal-tot">
-          <span class="deal-num deal-contract">20,000.00</span><i>/</i><span class="deal-num">15,577.85</span>
-          <span class="deal-pct">77.9<i>%</i></span>
-        </div>
-        <div class="deal-cap">各合同单位 · 总量 / 订单合同已执行量</div>
-        <div class="deal-bars">
-          <div class="deal-group">
-            <div class="deal-group-bars">
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">11,600</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 100%"></div></div>
-              </div>
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">10,281</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 88.6%"></div></div>
-              </div>
-            </div>
-            <div class="deal-group-label">吨</div>
-          </div>
-          <div class="deal-group">
-            <div class="deal-group-bars">
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">4,800</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 41.4%"></div></div>
-              </div>
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">3,116</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 26.9%"></div></div>
-              </div>
-            </div>
-            <div class="deal-group-label">件</div>
-          </div>
-          <div class="deal-group">
-            <div class="deal-group-bars">
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">3,600</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 31.0%"></div></div>
-              </div>
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">2,181</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 18.8%"></div></div>
-              </div>
-            </div>
-            <div class="deal-group-label">只</div>
-          </div>
-        </div>
-        <div class="deal-legend">
-          <span><i class="lg-total"></i>总量</span>
-          <span><i class="lg-exec"></i>订单合同已执行量</span>
-        </div>
-        <div class="deal-table">
-          <div class="deal-head"><span>品类 · 单位</span><span>总量</span><span>已执行量</span><span>进度</span></div>
-          <div class="deal-row">
-            <span class="deal-name">淀粉制品<em>吨</em></span>
-            <span class="deal-v">11,600.00</span>
-            <span class="deal-v">10,281.38</span>
-            <span class="deal-p">88.6%</span>
-          </div>
-          <div class="deal-row">
-            <span class="deal-name">糖粉<em>件</em></span>
-            <span class="deal-v">4,800.00</span>
-            <span class="deal-v">3,115.57</span>
-            <span class="deal-p">64.9%</span>
-          </div>
-          <div class="deal-row">
-            <span class="deal-name">谷物<em>只</em></span>
-            <span class="deal-v">3,600.00</span>
-            <span class="deal-v">2,180.90</span>
-            <span class="deal-p">60.6%</span>
-          </div>
-        </div>
-        <div class="deal-note">口径：汇总按各合同单位直接相加；同一品类的合同单位一致</div>
-      </div>
-      <div class="deal-col">
-        <div class="deal-title">销售情况</div>
-        <div class="deal-cap">全部合同汇总 · 总量 / 订单合同已执行量</div>
-        <div class="deal-tot">
-          <span class="deal-num deal-contract">20,000.00</span><i>/</i><span class="deal-num">4,282.25</span>
-          <span class="deal-pct">21.4<i>%</i></span>
-        </div>
-        <div class="deal-cap">各合同单位 · 总量 / 订单合同已执行量</div>
-        <div class="deal-bars">
-          <div class="deal-group">
-            <div class="deal-group-bars">
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">10,400</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 100%"></div></div>
-              </div>
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">1,884</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 18.1%"></div></div>
-              </div>
-            </div>
-            <div class="deal-group-label">吨</div>
-          </div>
-          <div class="deal-group">
-            <div class="deal-group-bars">
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">5,600</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 53.8%"></div></div>
-              </div>
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">1,370</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 13.2%"></div></div>
-              </div>
-            </div>
-            <div class="deal-group-label">件</div>
-          </div>
-          <div class="deal-group">
-            <div class="deal-group-bars">
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">4,000</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-total" style="height: 38.5%"></div></div>
-              </div>
-              <div class="deal-bar-col">
-                <div class="deal-bar-val">1,028</div>
-                <div class="deal-bar-track"><div class="deal-bar-fill is-exec" style="height: 9.9%"></div></div>
-              </div>
-            </div>
-            <div class="deal-group-label">只</div>
-          </div>
-        </div>
-        <div class="deal-legend">
-          <span><i class="lg-total"></i>总量</span>
-          <span><i class="lg-exec"></i>订单合同已执行量</span>
-        </div>
-        <div class="deal-table">
-          <div class="deal-head"><span>品类 · 单位</span><span>总量</span><span>已执行量</span><span>进度</span></div>
-          <div class="deal-row">
-            <span class="deal-name">淀粉制品<em>吨</em></span>
-            <span class="deal-v">10,400.00</span>
-            <span class="deal-v">1,884.19</span>
-            <span class="deal-p">18.1%</span>
-          </div>
-          <div class="deal-row">
-            <span class="deal-name">糖粉<em>件</em></span>
-            <span class="deal-v">5,600.00</span>
-            <span class="deal-v">1,370.32</span>
-            <span class="deal-p">24.5%</span>
-          </div>
-          <div class="deal-row">
-            <span class="deal-name">谷物<em>只</em></span>
-            <span class="deal-v">4,000.00</span>
-            <span class="deal-v">1,027.74</span>
-            <span class="deal-p">25.7%</span>
-          </div>
-        </div>
-        <div class="deal-note">口径：汇总按各合同单位直接相加；同一品类的合同单位一致</div>
-      </div>
-        </div>
+          <!-- 按「品类 · 合同单位」分面，面板内采购 / 销售两条线 -->
+          <div class="ship-panels" id="signPanels"></div>
+          <div class="ship-note">口径：按「品类 · 合同单位」分面，各面板纵轴独立，吨 / 件 / 只不可加总；数值为当月新签合同数量；7 月截至 07-27</div>
         </div>
 
         <!-- 发运情况 -->
@@ -1316,8 +1068,79 @@
     });
   </script>
   <script>
-    // ========== 发运情况：按合同单位分面的折线图 ==========
-    var SHIP_MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月'];
+    // ========== 工作台折线图：通用绘制 + 合同签署情况 / 发运情况两个卡片 ==========
+    var LINE_MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月'];
+
+    function lineFmt(v) { return v.toLocaleString('en-US'); }
+
+    // 纵轴上限：留 12% 顶部余量后取整到 1 / 1.2 / 1.5 / 2 / 2.5 / 3 / 4 / 5 / 6 / 8 / 10 × 10^n
+    function lineNiceMax(v) {
+      if (v <= 0) return 10;
+      var target = v * 1.12;
+      var exp = Math.pow(10, Math.floor(Math.log10(target)));
+      var f = target / exp;
+      var nice = f <= 1 ? 1 : f <= 1.2 ? 1.2 : f <= 1.5 ? 1.5 : f <= 2 ? 2 : f <= 2.5 ? 2.5 :
+                  f <= 3 ? 3 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 6 ? 6 : f <= 8 ? 8 : 10;
+      return nice * exp;
+    }
+
+    // 单个面板的绘图区：纵轴刻度 + 网格 + 折线 + 圆点 + 末月数值 + 横轴月份
+    function linePlotHTML(series, unit) {
+      var n = LINE_MONTHS.length;
+      var maxV = 0;
+      series.forEach(function (s) { s.m.forEach(function (v) { if (v > maxV) maxV = v; }); });
+      var yMax = lineNiceMax(maxV);
+      var html = '';
+
+      html += '<div class="ship-body">';
+      html += '<div class="ship-yaxis"><span class="y-max">' + lineFmt(yMax) + '</span>' +
+              '<span class="y-mid">' + lineFmt(Math.round(yMax / 2)) + '</span><span class="y-zero">0</span></div>';
+      html += '<div class="ship-plot">';
+      html += '<div class="ship-grid" style="bottom:100%"></div>' +
+              '<div class="ship-grid" style="bottom:50%"></div>' +
+              '<div class="ship-grid" style="bottom:0"></div>';
+
+      html += '<svg class="ship-svg" viewBox="0 0 100 100" preserveAspectRatio="none">';
+      series.forEach(function (s) {
+        var pts = s.m.map(function (v, i) {
+          return (i / (n - 1) * 100).toFixed(2) + ',' + (100 - v / yMax * 100).toFixed(2);
+        }).join(' ');
+        html += '<polyline points="' + pts + '" fill="none" stroke="' + s.color + '" stroke-width="2" ' +
+                'stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+      });
+      html += '</svg>';
+
+      series.forEach(function (s) {
+        s.m.forEach(function (v, i) {
+          html += '<span class="ship-dot" style="left:' + (i / (n - 1) * 100).toFixed(2) + '%;' +
+                  'bottom:' + (v / yMax * 100).toFixed(2) + '%;background:' + s.color + '" ' +
+                  'title="' + LINE_MONTHS[i] + ' ' + s.name + ' ' + lineFmt(v) + ' ' + unit + '"></span>';
+        });
+      });
+
+      // 末月数值标签：多条线接近时错开，避免重叠
+      var labels = series.map(function (s) { return { s: s, bottom: s.m[n - 1] / yMax * 100 }; })
+                         .sort(function (a, b) { return a.bottom - b.bottom; });
+      for (var i = 1; i < labels.length; i++) {
+        if (labels[i].bottom - labels[i - 1].bottom < 9) labels[i].bottom = labels[i - 1].bottom + 9;
+      }
+      labels.forEach(function (l) {
+        html += '<span class="ship-val" style="bottom:' + Math.min(l.bottom, 100).toFixed(2) + '%;color:' + l.s.color + '">' +
+                lineFmt(l.s.m[n - 1]) + '</span>';
+      });
+
+      html += '</div></div>';
+
+      html += '<div class="ship-xaxis">';
+      LINE_MONTHS.forEach(function (m, i) {
+        html += '<span style="left:' + (i / (n - 1) * 100).toFixed(2) + '%">' + m + '</span>';
+      });
+      html += '</div>';
+
+      return html;
+    }
+
+    // ---------- 发运情况：按合同单位分面，线 = 品类 / 发运方式 ----------
     var SHIP_UNITS = ['吨', '件', '只'];
     // 最细粒度：品类 × 合同单位 × 发运方式 × 月度发运量
     // 合计口径不变：吨 1,761（淀粉制品 1,176 + 玉米 585）/ 件 729 / 只 547
@@ -1341,8 +1164,6 @@
     };
     var shipDim = 'cat';
 
-    function shipFmt(v) { return v.toLocaleString('en-US'); }
-
     // 某个单位面板内的线集合：dim = cat（按品类）或 mode（按发运方式）
     function shipSeries(unit, dim) {
       var order = [], map = {};
@@ -1350,7 +1171,7 @@
         if (r.unit !== unit) return;
         var name = r[dim];
         if (!map[name]) {
-          map[name] = { name: name, color: SHIP_COLORS[name], m: SHIP_MONTHS.map(function () { return 0; }), total: 0 };
+          map[name] = { name: name, color: SHIP_COLORS[name], m: LINE_MONTHS.map(function () { return 0; }), total: 0 };
           order.push(map[name]);
         }
         for (var i = 0; i < r.m.length; i++) { map[name].m[i] += r.m[i]; map[name].total += r.m[i]; }
@@ -1358,84 +1179,73 @@
       return order;
     }
 
-    // 纵轴上限：留 15% 顶部余量后取整
-    function shipNiceMax(v) {
-      if (v <= 0) return 10;
-      var step = v >= 100 ? 10 : (v >= 20 ? 5 : 1);
-      return Math.ceil(v * 1.15 / step) * step;
-    }
-
     function shipRender() {
       var host = document.getElementById('shipPanels');
       if (!host) return;
-      var n = SHIP_MONTHS.length;
       var html = '';
 
       SHIP_UNITS.forEach(function (unit) {
         var series = shipSeries(unit, shipDim);
-        var unitTotal = 0, maxV = 0;
-        series.forEach(function (s) {
-          unitTotal += s.total;
-          s.m.forEach(function (v) { if (v > maxV) maxV = v; });
-        });
-        var yMax = shipNiceMax(maxV);
+        var unitTotal = 0;
+        series.forEach(function (s) { unitTotal += s.total; });
 
         html += '<div class="ship-panel">';
         html += '<div class="ship-panel-head"><span class="ship-unit">' + unit + '</span>' +
-                '<span class="ship-unit-total">' + shipFmt(unitTotal) + '</span></div>';
-
+                '<span class="ship-unit-total">' + lineFmt(unitTotal) + '</span></div>';
         html += '<div class="ship-legend">';
         series.forEach(function (s) {
-          html += '<span><i style="background:' + s.color + '"></i>' + s.name + '<em>' + shipFmt(s.total) + '</em></span>';
+          html += '<span><i style="background:' + s.color + '"></i>' + s.name + '<em>' + lineFmt(s.total) + '</em></span>';
         });
         html += '</div>';
+        html += linePlotHTML(series, unit);
+        html += '</div>';
+      });
 
-        html += '<div class="ship-body">';
-        html += '<div class="ship-yaxis"><span class="y-max">' + shipFmt(yMax) + '</span>' +
-                '<span class="y-mid">' + shipFmt(Math.round(yMax / 2)) + '</span><span class="y-zero">0</span></div>';
-        html += '<div class="ship-plot">';
-        html += '<div class="ship-grid" style="bottom:100%"></div>' +
-                '<div class="ship-grid" style="bottom:50%"></div>' +
-                '<div class="ship-grid" style="bottom:0"></div>';
+      host.innerHTML = html;
+    }
 
-        html += '<svg class="ship-svg" viewBox="0 0 100 100" preserveAspectRatio="none">';
-        series.forEach(function (s) {
-          var pts = s.m.map(function (v, i) {
-            return (i / (n - 1) * 100).toFixed(2) + ',' + (100 - v / yMax * 100).toFixed(2);
-          }).join(' ');
-          html += '<polyline points="' + pts + '" fill="none" stroke="' + s.color + '" stroke-width="2" ' +
-                  'stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
-        });
-        html += '</svg>';
+    // ---------- 合同签署情况：按「品类 · 合同单位」分面，采购 / 销售双线 ----------
+    // 最细粒度：品类 × 合同单位 × 合同方向 × 月度新签合同数量
+    var SIGN_ROWS = [
+      { cat: '淀粉制品', unit: '吨', dir: '采购', m: [1400, 1200, 1800, 1600, 2000, 1900, 1700] },
+      { cat: '淀粉制品', unit: '吨', dir: '销售', m: [1200, 1100, 1600, 1500, 1800, 1700, 1500] },
+      { cat: '糖粉',     unit: '件', dir: '采购', m: [600, 500, 800, 700, 900, 750, 550] },
+      { cat: '糖粉',     unit: '件', dir: '销售', m: [700, 600, 900, 800, 1000, 850, 750] },
+      { cat: '谷物',     unit: '只', dir: '采购', m: [450, 400, 550, 500, 650, 600, 450] },
+      { cat: '谷物',     unit: '只', dir: '销售', m: [500, 450, 650, 550, 700, 650, 500] }
+    ];
+    var SIGN_COLORS = { '采购': '#3B82F6', '销售': '#F59E0B' };
 
-        series.forEach(function (s) {
-          s.m.forEach(function (v, i) {
-            html += '<span class="ship-dot" style="left:' + (i / (n - 1) * 100).toFixed(2) + '%;' +
-                    'bottom:' + (v / yMax * 100).toFixed(2) + '%;background:' + s.color + '" ' +
-                    'title="' + SHIP_MONTHS[i] + ' ' + s.name + ' ' + shipFmt(v) + ' ' + unit + '"></span>';
-          });
-        });
+    function signRender() {
+      var host = document.getElementById('signPanels');
+      if (!host) return;
 
-        // 末月数值标签：多条线接近时错开，避免重叠
-        var labels = series.map(function (s) {
-          return { s: s, bottom: s.m[n - 1] / yMax * 100 };
-        }).sort(function (a, b) { return a.bottom - b.bottom; });
-        for (var i = 1; i < labels.length; i++) {
-          if (labels[i].bottom - labels[i - 1].bottom < 9) labels[i].bottom = labels[i - 1].bottom + 9;
-        }
-        labels.forEach(function (l) {
-          html += '<span class="ship-val" style="bottom:' + Math.min(l.bottom, 100).toFixed(2) + '%;color:' + l.s.color + '">' +
-                  shipFmt(l.s.m[n - 1]) + '</span>';
-        });
+      var order = [], map = {};
+      SIGN_ROWS.forEach(function (r) {
+        var key = r.cat + '·' + r.unit;
+        if (!map[key]) { map[key] = { cat: r.cat, unit: r.unit, series: [] }; order.push(map[key]); }
+        var total = 0;
+        r.m.forEach(function (v) { total += v; });
+        map[key].series.push({ name: r.dir, color: SIGN_COLORS[r.dir], m: r.m, total: total });
+      });
 
-        html += '</div></div>';
+      var html = '';
+      order.forEach(function (g) {
+        var buy = 0, sale = 0;
+        g.series.forEach(function (s) { if (s.name === '采购') buy = s.total; else sale = s.total; });
+        var diff = buy - sale;
+        var diffText = diff === 0 ? '持平'
+                     : (diff > 0 ? '采购多 <b>' + lineFmt(diff) + '</b>' : '销售多 <b>' + lineFmt(-diff) + '</b>');
 
-        html += '<div class="ship-xaxis">';
-        SHIP_MONTHS.forEach(function (m, i) {
-          html += '<span style="left:' + (i / (n - 1) * 100).toFixed(2) + '%">' + m + '</span>';
+        html += '<div class="ship-panel">';
+        html += '<div class="sign-head"><span class="sign-title">' + g.cat + '<em>' + g.unit + '</em></span>' +
+                '<span class="sign-diff">' + diffText + '</span></div>';
+        html += '<div class="sign-stats">';
+        g.series.forEach(function (s) {
+          html += '<span><i style="background:' + s.color + '"></i>' + s.name + ' <b>' + lineFmt(s.total) + '</b></span>';
         });
         html += '</div>';
-
+        html += linePlotHTML(g.series, g.unit);
         html += '</div>';
       });
 
@@ -1452,6 +1262,7 @@
     });
 
     shipRender();
+    signRender();
   </script>
   <script src="../shared/js/topnav-drawer.js"></script>
 <script src="../assets/js/pin-annotation.js"></script>
