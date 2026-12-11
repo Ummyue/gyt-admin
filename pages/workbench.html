@@ -239,6 +239,7 @@
 
     /* ===== 合并大图（堆叠柱 = 品类，折线 = 维度合计）：合同签署情况 / 发运情况共用 ===== */
     .wb-section-card:has(.combo-chart) { display: flex; flex-direction: column; }
+    .combo-chart { display: flex; flex-direction: column; flex: 1; }
     .combo-legend {
       display: flex;
       flex-wrap: wrap;
@@ -303,24 +304,16 @@
     .combo-note { margin-top: 8px; font-size: 10px; color: var(--text-tertiary); line-height: 1.5; }
 
 
-    .fund-stack { display: flex; flex-direction: column; gap: 14px; }
-    .fund-block {
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      background: var(--bg-page);
-    }
-    .fund-block-header {
+    /* 右侧列：自有资金 + 公告，各自独立成卡 */
+    .biz-side {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
     }
-    .fund-block-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
+    .biz-side > .wb-section-card:first-child { flex: 0 0 auto; }
+    .biz-side > .wb-section-card:last-child { flex: 1; display: flex; flex-direction: column; }
+    .biz-side > .wb-section-card:last-child .notice-empty { flex: 1; min-height: 120px; }
     .fund-block-filter {
       font-size: 11px;
       color: var(--text-tertiary);
@@ -367,7 +360,7 @@
     /* ===== 区块 3：预警 + 公告（2 列独立 card） ===== */
     .notice-row {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1fr;
       gap: 16px;
     }
     .warning-grid {
@@ -667,136 +660,7 @@
       </div>
     </div>
 
-    <!-- ===== 区块 2：业务概览（3 个独立 card） ===== -->
-    <div class="workbench-section">
-      <div class="biz-row">
-        <!-- 合同签署情况 -->
-        <div class="wb-section-card">
-          <div class="wb-section-header">
-            <div class="wb-section-title">合同签署情况</div>
-            <div class="wb-section-meta">
-              <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
-            </div>
-          </div>
-          <!-- 按「品类 · 合同单位」分面，面板内采购 / 销售两条线 -->
-          <div class="combo-chart" id="signChart"></div>
-          <div class="combo-note">口径：折线为采购 / 销售当月新签数量合计（跨品类、跨单位相加）；柱为各品类当月数量（采购 + 销售），单位见品类标签；7 月截至 07-27</div>
-        </div>
-
-        <!-- 发运情况 -->
-        <div class="wb-section-card">
-          <div class="wb-section-header">
-            <div class="wb-section-title">发运情况</div>
-            <div class="wb-section-meta">
-              <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
-            </div>
-          </div>
-          <div class="biz-summary-text">
-            发运量
-            <span class="unit-expr">
-              <b>1,761</b> 吨<i>+</i><b>729</b> 件<i>+</i><b>547</b> 只<i>=</i><b class="unit-total">3,037</b><span class="unit-total-note">（吨/件/只）</span>
-            </span>
-          </div>
-          <!-- 合并大图：柱 = 各品类当月发运量，线 = 火运 / 汽运 / 火运+汽运 当月合计 -->
-          <div class="combo-chart" id="shipChart"></div>
-          <div class="combo-note">口径：柱为各品类当月发运量（三种发运方式合计），折线为火运 / 汽运 / 火运+汽运 当月合计（跨品类相加）；单位见品类标签；7 月截至 07-27</div>
-        </div>
-
-        <!-- 资金 -->
-        <div class="wb-section-card">
-          <div class="fund-stack">
-            <div class="fund-block">
-              <div class="fund-block-header">
-                <div class="fund-block-title">自有资金</div>
-                <div class="fund-block-filter">本年 ▾</div>
-              </div>
-              <div class="fund-row">
-                <div class="fund-icon pay">付</div>
-                <div class="fund-body">
-                  <div class="fund-label">付款金额</div>
-                  <div class="fund-value">1,032.58<span class="unit">万元</span></div>
-                </div>
-              </div>
-              <div class="fund-row">
-                <div class="fund-icon collect">收</div>
-                <div class="fund-body">
-                  <div class="fund-label">回款金额</div>
-                  <div class="fund-value">1,054.14<span class="unit">万元</span></div>
-                </div>
-              </div>
-            </div>
-            <div class="fund-block">
-              <div class="fund-block-header">
-                <div class="fund-block-title">融资资金</div>
-                <div class="fund-block-filter">全部 · 本年 ▾</div>
-              </div>
-              <div class="fund-row">
-                <div class="fund-icon disburse">放</div>
-                <div class="fund-body">
-                  <div class="fund-label">放款金额</div>
-                  <div class="fund-value">0<span class="unit">元</span></div>
-                </div>
-              </div>
-              <div class="fund-row">
-                <div class="fund-icon repay">还</div>
-                <div class="fund-body">
-                  <div class="fund-label">还款金额</div>
-                  <div class="fund-value">0<span class="unit">元</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== 区块 3：预警提醒 + 公告（2 个独立 card） ===== -->
-    <div class="workbench-section">
-      <div class="notice-row">
-        <div class="wb-section-card">
-          <div class="wb-section-header">
-            <div class="wb-section-title">预警提醒<span class="red-dot"></span></div>
-            <div class="wb-section-action">查看全部</div>
-          </div>
-          <div class="warning-grid">
-            <div class="warning-card">
-              <div class="warning-icon high">高</div>
-              <div class="warning-count">0<span class="warning-count-unit"> / 项</span></div>
-              <span class="warning-tag high">高风险</span>
-              <div class="warning-desc">有风险记得要及时处理</div>
-              <div class="warning-action">立即处理 <span class="arrow">›</span></div>
-            </div>
-            <div class="warning-card">
-              <div class="warning-icon mid">中</div>
-              <div class="warning-count">0<span class="warning-count-unit"> / 项</span></div>
-              <span class="warning-tag mid">中风险</span>
-              <div class="warning-desc">有风险记得要及时处理</div>
-              <div class="warning-action">立即处理 <span class="arrow">›</span></div>
-            </div>
-            <div class="warning-card">
-              <div class="warning-icon low">低</div>
-              <div class="warning-count">0<span class="warning-count-unit"> / 项</span></div>
-              <span class="warning-tag low">低风险</span>
-              <div class="warning-desc">很棒!目前暂无风险存在</div>
-              <div class="warning-action">立即处理 <span class="arrow">›</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="wb-section-card">
-          <div class="wb-section-header">
-            <div class="wb-section-title">公告</div>
-            <div class="wb-section-action">更多</div>
-          </div>
-          <div class="notice-empty">
-            <div class="notice-empty-icon">📭</div>
-            <div>暂无公告</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== 区块 4：待办事项（独立 card） ===== -->
+    <!-- ===== 区块 2：待办事项（独立 card） ===== -->
     <div class="workbench-section">
       <div class="todo-card">
         <div class="todo-header">
@@ -841,6 +705,113 @@
             </div>
             <div class="pagination-size">10 条/页</div>
             <div class="pagination-jump">跳至 <input type="text" value="1"> 页</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 区块 3：业务概览（合同签署 / 发运情况 / 自有资金 + 公告） ===== -->
+    <div class="workbench-section">
+      <div class="biz-row">
+        <!-- 合同签署情况 -->
+        <div class="wb-section-card">
+          <div class="wb-section-header">
+            <div class="wb-section-title">合同签署情况</div>
+            <div class="wb-section-meta">
+              <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
+            </div>
+          </div>
+          <!-- 按「品类 · 合同单位」分面，面板内采购 / 销售两条线 -->
+          <div class="combo-chart" id="signChart"></div>
+          <div class="combo-note">口径：折线为采购 / 销售当月新签数量合计（跨品类、跨单位相加）；柱为各品类当月数量（采购 + 销售），单位见品类标签；7 月截至 07-27</div>
+        </div>
+
+        <!-- 发运情况 -->
+        <div class="wb-section-card">
+          <div class="wb-section-header">
+            <div class="wb-section-title">发运情况</div>
+            <div class="wb-section-meta">
+              <span class="meta-time">2026-01-01 ~ 2026-07-27</span>
+            </div>
+          </div>
+          <div class="biz-summary-text">
+            发运量
+            <span class="unit-expr">
+              <b>1,761</b> 吨<i>+</i><b>729</b> 件<i>+</i><b>547</b> 只<i>=</i><b class="unit-total">3,037</b><span class="unit-total-note">（吨/件/只）</span>
+            </span>
+          </div>
+          <!-- 合并大图：柱 = 各品类当月发运量，线 = 火运 / 汽运 / 火运+汽运 当月合计 -->
+          <div class="combo-chart" id="shipChart"></div>
+          <div class="combo-note">口径：柱为各品类当月发运量（三种发运方式合计），折线为火运 / 汽运 / 火运+汽运 当月合计（跨品类相加）；单位见品类标签；7 月截至 07-27</div>
+        </div>
+
+        <!-- 右侧列：自有资金 + 公告（两个独立模块） -->
+        <div class="biz-side">
+          <div class="wb-section-card">
+            <div class="wb-section-header">
+              <div class="wb-section-title">自有资金</div>
+              <div class="fund-block-filter">本年 ▾</div>
+            </div>
+            <div class="fund-row">
+              <div class="fund-icon pay">付</div>
+              <div class="fund-body">
+                <div class="fund-label">付款金额</div>
+                <div class="fund-value">1,032.58<span class="unit">万元</span></div>
+              </div>
+            </div>
+            <div class="fund-row">
+              <div class="fund-icon collect">收</div>
+              <div class="fund-body">
+                <div class="fund-label">回款金额</div>
+                <div class="fund-value">1,054.14<span class="unit">万元</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-section-card">
+            <div class="wb-section-header">
+              <div class="wb-section-title">公告</div>
+              <div class="wb-section-action">更多</div>
+            </div>
+            <div class="notice-empty">
+              <div class="notice-empty-icon">📭</div>
+              <div>暂无公告</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 区块 4：预警提醒（独立 card） ===== -->
+    <div class="workbench-section">
+      <div class="notice-row">
+        <div class="wb-section-card">
+          <div class="wb-section-header">
+            <div class="wb-section-title">预警提醒<span class="red-dot"></span></div>
+            <div class="wb-section-action">查看全部</div>
+          </div>
+          <div class="warning-grid">
+            <div class="warning-card">
+              <div class="warning-icon high">高</div>
+              <div class="warning-count">0<span class="warning-count-unit"> / 项</span></div>
+              <span class="warning-tag high">高风险</span>
+              <div class="warning-desc">有风险记得要及时处理</div>
+              <div class="warning-action">立即处理 <span class="arrow">›</span></div>
+            </div>
+            <div class="warning-card">
+              <div class="warning-icon mid">中</div>
+              <div class="warning-count">0<span class="warning-count-unit"> / 项</span></div>
+              <span class="warning-tag mid">中风险</span>
+              <div class="warning-desc">有风险记得要及时处理</div>
+              <div class="warning-action">立即处理 <span class="arrow">›</span></div>
+            </div>
+            <div class="warning-card">
+              <div class="warning-icon low">低</div>
+              <div class="warning-count">0<span class="warning-count-unit"> / 项</span></div>
+              <span class="warning-tag low">低风险</span>
+              <div class="warning-desc">很棒!目前暂无风险存在</div>
+              <div class="warning-action">立即处理 <span class="arrow">›</span></div>
+            </div>
           </div>
         </div>
       </div>
