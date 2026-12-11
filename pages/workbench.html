@@ -239,7 +239,42 @@
 
     /* ===== 合并大图（堆叠柱 = 品类，折线 = 维度合计）：合同签署情况 / 发运情况共用 ===== */
     .wb-section-card:has(.combo-chart) { display: flex; flex-direction: column; }
-    .combo-chart { display: flex; flex-direction: column; flex: 1; }
+    .combo-chart { display: flex; flex-direction: column; flex: 1; position: relative; }
+    /* 月份热区：悬停该月区域显示当月汇总 */
+    .combo-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 14.2857%;
+      transform: translateX(-50%);
+    }
+    .combo-band:hover { background: rgba(30, 64, 175, 0.04); }
+    /* 悬停气泡 */
+    .combo-tip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 20;
+      min-width: 132px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .combo-tip.show { opacity: 1; }
+    .combo-tip .tip-title { font-weight: 600; margin-bottom: 4px; }
+    .combo-tip .tip-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .combo-tip .tip-row span { color: #CBD5E1; }
+    .combo-tip .tip-row b { font-family: var(--font-mono); font-weight: 600; }
+    .combo-tip .tip-sep { height: 1px; background: rgba(255, 255, 255, 0.16); margin: 5px 0; }
+    .combo-tip .tip-foot { margin-top: 4px; font-size: 11px; color: #94A3B8; }
     .combo-legend {
       display: flex;
       flex-wrap: wrap;
@@ -274,6 +309,8 @@
     .combo-seg { position: absolute; width: 30px; transform: translateX(-50%); }
     .combo-seg.is-top { border-radius: 3px 3px 0 0; }
     .combo-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+    /* 折线与末月标签不拦截指针，悬停交给柱段 / 圆点 / 月份热区 */
+    .combo-svg, .combo-val { pointer-events: none; }
     .combo-dot {
       position: absolute;
       width: 7px;
@@ -971,8 +1008,11 @@
 
     // cfg = { cats:[{cat,unit,color}], lines:[{key,name,color}], rows:[{cat,key,m}], barLabel, lineLabel }
     // 柱：各品类当月数量（该品类所有维度合计）；线：各维度当月合计（跨品类相加）
+    // 返回 { html, tips }，tips[i] 为 data-tip="i" 对应的气泡内容
     function comboChartHTML(cfg) {
       var n = LINE_MONTHS.length;
+      var tips = [];
+      function tipRef(inner) { tips.push(inner); return ' data-tip="' + (tips.length - 1) + '"'; }
 
       function val(cat, key, i) {
         var v = 0;
@@ -1028,6 +1068,21 @@
               '<div class="combo-grid" style="bottom:50%"></div>' +
               '<div class="combo-grid" style="bottom:0"></div>';
 
+      // 月份热区：悬停该月区域显示当月汇总（柱段与圆点优先）
+      LINE_MONTHS.forEach(function (mon, i) {
+        var bandTip = '<div class="tip-title">' + mon + '</div>' +
+          stacks.map(function (s) {
+            return '<div class="tip-row"><span>' + s.cat + ' · ' + s.unit + '</span><b>' + lineFmt(s.m[i]) + '</b></div>';
+          }).join('') +
+          '<div class="tip-sep"></div>' +
+          lines.map(function (l) {
+            return '<div class="tip-row"><span>' + l.name + '</span><b>' + lineFmt(l.m[i]) + '</b></div>';
+          }).join('') +
+          '<div class="tip-foot">线为跨品类合计 · 单位 吨/件/只</div>';
+        html += '<div class="combo-band"' + tipRef(bandTip) +
+                ' style="left:' + (i / (n - 1) * 100).toFixed(2) + '%"></div>';
+      });
+
       // 堆叠柱：自下而上按品类顺序
       LINE_MONTHS.forEach(function (_, i) {
         var x = (i / (n - 1) * 100).toFixed(2);
@@ -1035,11 +1090,11 @@
         stacks.forEach(function (s, k) {
           var v = s.m[i];
           var isTop = (k === stacks.length - 1);
-          var parts = cfg.lines.map(function (l) { return l.name + ' ' + lineFmt(val(s.cat, l.key, i)); }).join(' + ');
-          html += '<div class="combo-seg' + (isTop ? ' is-top' : '') + '" style="left:' + x + '%;' +
-                  'bottom:' + (cum / yMax * 100).toFixed(2) + '%;height:' + (v / yMax * 100).toFixed(2) + '%;' +
-                  'background:' + s.color + '" title="' + LINE_MONTHS[i] + ' ' + s.cat + ' · ' + s.unit + ' ' + lineFmt(v) +
-                  '（' + parts + '）"></div>';
+          var segTip = '<div class="tip-title">' + s.cat + ' · ' + s.unit + '</div>' +
+                       '<div class="tip-row"><span>数量</span><b>' + lineFmt(v) + '</b></div>';
+          html += '<div class="combo-seg' + (isTop ? ' is-top' : '') + '"' + tipRef(segTip) +
+                  ' style="left:' + x + '%;bottom:' + (cum / yMax * 100).toFixed(2) + '%;' +
+                  'height:' + (v / yMax * 100).toFixed(2) + '%;background:' + s.color + '"></div>';
           cum += v;
         });
       });
@@ -1057,9 +1112,12 @@
 
       lines.forEach(function (l) {
         l.m.forEach(function (v, i) {
-          html += '<span class="combo-dot" style="left:' + (i / (n - 1) * 100).toFixed(2) + '%;' +
-                  'bottom:' + (v / yMax * 100).toFixed(2) + '%;background:' + l.color + '" title="' +
-                  LINE_MONTHS[i] + ' ' + l.name + ' ' + lineFmt(v) + '"></span>';
+          var dotTip = '<div class="tip-title">' + l.name + '</div>' +
+                       '<div class="tip-row"><span>总数量</span><b>' + lineFmt(v) + '</b></div>' +
+                       '<div class="tip-row"><span>单位</span><b>吨/件/只</b></div>';
+          html += '<span class="combo-dot"' + tipRef(dotTip) +
+                  ' style="left:' + (i / (n - 1) * 100).toFixed(2) + '%;' +
+                  'bottom:' + (v / yMax * 100).toFixed(2) + '%;background:' + l.color + '"></span>';
         });
       });
 
@@ -1082,7 +1140,38 @@
       });
       html += '</div>';
 
-      return html;
+      html += '<div class="combo-tip"></div>';
+
+      return { html: html, tips: tips };
+    }
+
+    // 悬停气泡：鼠标所在元素带 data-tip 时显示其内容，跟随鼠标定位
+    function bindComboTips(host, tips) {
+      var tip = host.querySelector('.combo-tip');
+      if (!tip) return;
+
+      function hide() { tip.classList.remove('show'); }
+
+      host.addEventListener('mousemove', function (e) {
+        var t = e.target.closest ? e.target.closest('[data-tip]') : null;
+        if (!t || !host.contains(t)) { hide(); return; }
+        var inner = tips[+t.getAttribute('data-tip')];
+        if (!inner) { hide(); return; }
+        if (tip.dataset.cur !== t.getAttribute('data-tip')) {
+          tip.innerHTML = inner;
+          tip.dataset.cur = t.getAttribute('data-tip');
+        }
+        tip.classList.add('show');
+        var hr = host.getBoundingClientRect();
+        var x = e.clientX - hr.left, y = e.clientY - hr.top;
+        var tw = tip.offsetWidth, th = tip.offsetHeight;
+        var left = Math.max(0, Math.min(x - tw / 2, hr.width - tw));
+        var top = y - th - 14;
+        if (top < 0) top = y + 18;
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+      });
+      host.addEventListener('mouseleave', hide);
     }
 
     // ---------- 合同签署情况：柱 = 各品类当月新签数量（采购 + 销售），线 = 采购 / 销售当月合计 ----------
@@ -1140,10 +1229,18 @@
     };
 
     var signHost = document.getElementById('signChart');
-    if (signHost) signHost.innerHTML = comboChartHTML(SIGN_CFG);
+    if (signHost) {
+      var signRes = comboChartHTML(SIGN_CFG);
+      signHost.innerHTML = signRes.html;
+      bindComboTips(signHost, signRes.tips);
+    }
 
     var shipHost = document.getElementById('shipChart');
-    if (shipHost) shipHost.innerHTML = comboChartHTML(SHIP_CFG);
+    if (shipHost) {
+      var shipRes = comboChartHTML(SHIP_CFG);
+      shipHost.innerHTML = shipRes.html;
+      bindComboTips(shipHost, shipRes.tips);
+    }
   </script>
   <script src="../shared/js/topnav-drawer.js"></script>
 <script src="../assets/js/pin-annotation.js"></script>
