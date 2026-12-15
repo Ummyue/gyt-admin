@@ -59,84 +59,6 @@
     .tag-cyan { background: #CFFAFE; color: #155E75; }
     .tag-gray { background: #F1F5F9; color: #475569; }
 
-    /* v1.7.99.135：新增企业额度设置 弹窗样式（按 user 2026-08-05 反馈图1） */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 1000; padding: 20px;
-    }
-    .modal-panel {
-      background: #fff; border-radius: 8px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
-      max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column;
-      overflow: hidden;
-    }
-    .modal-header {
-      padding: 18px 24px; border-bottom: 1px solid var(--border-light);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .modal-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
-    .modal-close {
-      background: none; border: none; font-size: 24px; line-height: 1;
-      color: var(--text-tertiary); cursor: pointer; padding: 0; width: 28px; height: 28px;
-      display: flex; align-items: center; justify-content: center; border-radius: 4px;
-    }
-    .modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
-    .modal-body { padding: 20px 24px; flex: 1; overflow-y: auto; }
-    .modal-footer {
-      padding: 14px 24px; border-top: 1px solid var(--border-light);
-      display: flex; align-items: center; justify-content: flex-end; gap: 12px;
-    }
-    /* form 字段（与 design-system.css 对齐） */
-    .form-row { display: flex; align-items: center; gap: 16px; }
-    .form-label {
-      flex: 0 0 90px; font-size: 13px; color: var(--text-secondary);
-      text-align: right; line-height: 1.4;
-    }
-    .form-input {
-      flex: 1; height: 36px; padding: 0 12px; font-size: 14px;
-      border: 1px solid var(--border-default); border-radius: 4px;
-      background: #fff; color: var(--text-primary); outline: none;
-    }
-    .form-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(30,64,175,0.08); }
-    /* 紫色 select/input（图1 标记点） */
-    .form-input-purple {
-      background: #F3E8FF !important; color: #6B21A8;
-      border-color: #E9D5FF !important;
-    }
-    .form-input-purple::placeholder { color: #C4B5FD; }
-    .required-marker { color: #DC2626; margin-right: 2px; }
-    /* 关联项目信息 sub-block */
-    .form-block { background: #fff; }
-    .form-block-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .form-block-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
-    .add-row-link {
-      background: none; border: none; cursor: pointer; padding: 0;
-      color: var(--color-primary); font-size: 13px;
-    }
-    .add-row-link:hover { text-decoration: underline; }
-    /* 关联项目表 */
-    .quota-project-table {
-      width: 100%; border-collapse: collapse; font-size: 13px;
-      border: 1px solid var(--border-light); border-radius: 4px; overflow: hidden;
-    }
-    .quota-project-table th {
-      background: #F8FAFC; font-weight: 500; color: var(--text-secondary);
-      padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-light);
-    }
-    .quota-project-table td {
-      padding: 8px 12px; border-bottom: 1px solid var(--border-light);
-      vertical-align: middle;
-    }
-    .quota-project-table tr:last-child td { border-bottom: none; }
-    .delete-row-link {
-      color: var(--color-primary); cursor: pointer; font-size: 13px;
-      text-decoration: none;
-    }
-    .delete-row-link:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -225,9 +147,6 @@
               <span class="filter-empty-hint" style="font-size: 13px; color: var(--text-tertiary);">（无筛选条件）</span>
               <button class="clear-all-btn" type="button" style="display: none;" onclick="clearAllFilters(this)">清除全部</button>
               <div style="flex: 1;"></div>
-              <!-- v1.40.1：额度入口（原「客户额度信息」tap 移除后改为工具条入口，弹窗行为不变） -->
-              <button type="button" class="btn btn-secondary btn-sm" onclick="openAddQuotaModal(); return false;" style="font-size: 13px; padding: 4px 12px;">新增客户额度</button>
-              <a href="./customer-quota.html" style="font-size: 13px; color: var(--color-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">客户额度管理</a>
               <a style="font-size: 13px; color: var(--color-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
                 数据导出
@@ -330,155 +249,6 @@
         </div>
         <!-- /tap 1 -->
 
-        <!-- ========== 客户额度信息（v1.40.1：不再单列 tap，入口见上方工具条） ========== -->
-        <div class="customer-tap-panel" data-tap-panel="quota" hidden>
-          <div class="card" data-filter-panel style="margin-bottom: 0; padding: 0; border-radius: 8px 8px 0 0;">
-            <div style="padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-              <span style="font-size: 13px; color: var(--text-tertiary);">当前搜索：</span>
-              <span data-filter-chips class="filter-chips"></span>
-              <span class="filter-empty-hint" style="font-size: 13px; color: var(--text-tertiary);">（无筛选条件）</span>
-              <button class="clear-all-btn" type="button" style="display: none;" onclick="clearAllFilters(this)">清除全部</button>
-              <div style="flex: 1;"></div>
-              <a style="font-size: 13px; color: var(--color-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                数据导出
-              </a>
-            </div>
-            <div style="padding: 0 20px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 24px;">
-              <div class="cp-filter-item">
-                <span class="cp-filter-label">企业名称</span>
-                <input type="text" class="input" placeholder="请输入企业名称">
-              </div>
-              <div class="cp-filter-item">
-                <span class="cp-filter-label">项目名称</span>
-                <input type="text" class="input" placeholder="请输入项目名称">
-              </div>
-              <div class="cp-filter-item">
-                <span class="cp-filter-label">项目编号</span>
-                <input type="text" class="input" placeholder="请输入项目编号">
-              </div>
-              <div class="cp-filter-item">
-                <span class="cp-filter-label">授信额度</span>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <input type="text" class="input" placeholder="¥" style="flex: 1;">
-                  <span style="color: var(--text-tertiary);">—</span>
-                  <input type="text" class="input" placeholder="¥" style="flex: 1;">
-                </div>
-              </div>
-              <div class="cp-filter-item">
-                <span class="cp-filter-label">授信到期日期</span>
-                <input type="text" class="input" placeholder="请选择授信到期日期">
-              </div>
-            </div>
-          </div>
-
-          <div class="cp-block cp-block-tab" style="display: flex; align-items: center; gap: 24px; padding: 12px 20px; background: #fff; border-top: 1px dashed var(--border-light); border-bottom: 1px solid var(--border-light);">
-            <div class="cp-tab active" data-status="all" style="color: var(--color-primary); border-bottom: 2px solid var(--color-primary); padding: 6px 0; cursor: pointer;">全部 <span style="color: var(--color-primary); font-weight: 600;">12</span></div>
-            <div class="cp-tab" data-status="ineffective" style="color: #64748B; padding: 6px 0; cursor: pointer;">未生效 <span style="color: #64748B; font-weight: 600;">3</span></div>
-            <div class="cp-tab" data-status="effective" style="color: #15803D; padding: 6px 0; cursor: pointer;">已生效 <span style="color: #15803D; font-weight: 600;">7</span></div>
-            <div class="cp-tab" data-status="expired" style="color: #DC2626; padding: 6px 0; cursor: pointer;">已失效 <span style="color: #DC2626; font-weight: 600;">2</span></div>
-          </div>
-
-          <div class="card" style="border-radius: 0 0 8px 8px; border-top: none; padding: 0; overflow: hidden;">
-            <div style="overflow-x: auto;">
-              <table class="cp-table" style="min-width: 1500px;">
-                <thead>
-                  <tr>
-                    <th style="width: 16%;">企业名称</th>
-                    <th style="width: 12%;">项目编号</th>
-                    <th style="width: 14%;">项目名称</th>
-                    <th style="width: 10%;">授信额度(元)</th>
-                    <th style="width: 10%;">已用额度(元)</th>
-                    <th style="width: 10%;">可用额度(元)</th>
-                    <th style="width: 14%;">授信有效期</th>
-                    <th style="width: 6%;">状态</th>
-                    <th style="width: 140px; min-width: 140px;" class="col-action" style="text-align: right;">操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>中国投资技术股份有限公司</td>
-                    <td style="font-family: var(--font-mono); color: var(--color-primary);">LX20260122001</td>
-                    <td>进口木薯淀粉业务</td>
-                    <td style="text-align: right;">10,000.00</td>
-                    <td style="text-align: right;">1,000.00</td>
-                    <td style="text-align: right; color: #15803D; font-weight: 600;">7,000.00</td>
-                    <td>2024-12-12 ~ 2025-04-30</td>
-                    <td><span class="tag tag-gray">已失效</span></td>
-                    <td class="col-action" style="text-align: right;"><a href="javascript:void(0)">编辑</a></td>
-                  </tr>
-                  <tr>
-                    <td>山西宏达钢铁有限公司</td>
-                    <td style="font-family: var(--font-mono); color: var(--color-primary);">LX20260122001</td>
-                    <td>进口木薯淀粉业务</td>
-                    <td style="text-align: right;">10,000.00</td>
-                    <td style="text-align: right;">1,000.00</td>
-                    <td style="text-align: right; color: #15803D; font-weight: 600;">7,000.00</td>
-                    <td>2024-12-12 ~ 2025-04-30</td>
-                    <td><span class="tag tag-green">已生效</span></td>
-                    <td class="col-action" style="text-align: right;"><a href="javascript:void(0)">编辑</a></td>
-                  </tr>
-                  <tr>
-                    <td>上海蔚来汽车有限公司</td>
-                    <td style="font-family: var(--font-mono); color: var(--color-primary);">LX20260122001</td>
-                    <td>进口木薯淀粉业务</td>
-                    <td style="text-align: right;">10,000.00</td>
-                    <td style="text-align: right;">1,000.00</td>
-                    <td style="text-align: right; color: #15803D; font-weight: 600;">7,000.00</td>
-                    <td>2024-12-12 ~ 2025-04-30</td>
-                    <td><span class="tag tag-orange">未生效</span></td>
-                    <td class="col-action" style="text-align: right;"><a href="javascript:void(0)">编辑</a></td>
-                  </tr>
-                  <tr>
-                    <td>四川中厚测试企业一分司</td>
-                    <td style="font-family: var(--font-mono); color: var(--color-primary);">LX20260122001</td>
-                    <td>进口木薯淀粉业务</td>
-                    <td style="text-align: right;">10,000.00</td>
-                    <td style="text-align: right;">1,000.00</td>
-                    <td style="text-align: right; color: #15803D; font-weight: 600;">7,000.00</td>
-                    <td>2024-12-12 ~ 2025-04-30</td>
-                    <td><span class="tag tag-gray">已失效</span></td>
-                    <td class="col-action" style="text-align: right;"><a href="javascript:void(0)">编辑</a></td>
-                  </tr>
-                  <tr>
-                    <td>中国投资技术股份有限公司</td>
-                    <td style="font-family: var(--font-mono); color: var(--color-primary);">LX20260122001</td>
-                    <td>进口木薯淀粉业务</td>
-                    <td style="text-align: right;">10,000.00</td>
-                    <td style="text-align: right;">1,000.00</td>
-                    <td style="text-align: right; color: #15803D; font-weight: 600;">7,000.00</td>
-                    <td>2024-12-12 ~ 2025-04-30</td>
-                    <td><span class="tag tag-green">已生效</span></td>
-                    <td class="col-action" style="text-align: right;"><a href="javascript:void(0)">编辑</a></td>
-                  </tr>
-                  <tr>
-                    <td>回迁房合作服务商（中孚）</td>
-                    <td style="font-family: var(--font-mono); color: var(--color-primary);">LX20260122001</td>
-                    <td>进口木薯淀粉业务</td>
-                    <td style="text-align: right;">10,000.00</td>
-                    <td style="text-align: right;">1,000.00</td>
-                    <td style="text-align: right; color: #15803D; font-weight: 600;">7,000.00</td>
-                    <td>2024-12-12 ~ 2025-04-30</td>
-                    <td><span class="tag tag-orange">未生效</span></td>
-                    <td class="col-action" style="text-align: right;"><a href="javascript:void(0)">编辑</a></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div style="padding: 14px 20px; display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--border-light);">
-              <span style="font-size: 13px; color: var(--text-tertiary);">共 12 条记录 · 第 1 / 2 页</span>
-              <div style="flex: 1;"></div>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <button style="padding: 4px 10px; border: 1px solid var(--border-default); background: #fff; border-radius: 4px; cursor: pointer;">&lt;</button>
-                <button style="padding: 4px 10px; border: 1px solid var(--color-primary); background: var(--color-primary); color: #fff; border-radius: 4px; cursor: pointer;">1</button>
-                <button style="padding: 4px 10px; border: 1px solid var(--border-default); background: #fff; border-radius: 4px; cursor: pointer;">2</button>
-                <button style="padding: 4px 10px; border: 1px solid var(--border-default); background: #fff; border-radius: 4px; cursor: pointer;">&gt;</button>
-                <span style="font-size: 13px; color: var(--text-tertiary); margin-left: 8px;">10 条/页</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- /tap 2 -->
         </div>
 
         <!-- ========== 分支 2：合作客商补录（独立数据、独立筛选与分页） ========== -->
@@ -580,44 +350,30 @@
       toast: function(msg, type) { console.log('[toast]', type, msg); },
       nav: function(url) { window.location.href = url; }
     };
-    // tap 切换（v1.7.99.15：客户基础信息 / 客户额度信息）
+    // tap 切换（v1.7.99.15：客户基础信息 / 客户额度信息；v1.40.2 额度 tap 已下线）
     (function() {
       var tabs = document.querySelectorAll('.tab-action-tab[data-tap]');
       var panels = document.querySelectorAll('.customer-tap-panel');
       var addBtn = document.getElementById('addBtn');
       var addBtnText = document.getElementById('addBtnText');
       function switchTap(target) {
-        tabs.forEach(function(t) { t.classList.remove('active'); });
-        panels.forEach(function(p) { p.hidden = true; });
-        var activeTab = document.querySelector('.tab-action-tab[data-tap="' + target + '"]');
-        if (activeTab) activeTab.classList.add('active');
-        var activePanel = document.querySelector('.customer-tap-panel[data-tap-panel="' + target + '"]');
+        // v1.40.2：客户额度信息 tap 已整体下线，页面只保留「客商信息」
+        var activePanel = document.querySelector('.customer-tap-panel[data-tap-panel="basic"]');
         if (activePanel) activePanel.hidden = false;
         // v1.7.99.15.2: tap 切换时同步切换右上角按钮
         var addCaret = document.getElementById('addBtnCaret');
-        // v1.40.1：客户额度信息不再单列 tap，额度入口见工具条
-        if (window.currentBranch && window.currentBranch !== 'admission') return;
-        if (target === 'quota') {
-          addBtnText.textContent = '新增客户额度';
-          // v1.7.99.135：客户额度 tap 改造（按 user 2026-08-05 反馈"新增企业额度如图2标记点，点击后补做图1弹窗"）—— 弹窗而非跳转
-          addBtn.setAttribute('href', 'javascript:void(0)');
-          addBtn.setAttribute('onclick', 'openAddQuotaModal(); return false;');
-          if (addCaret) addCaret.style.display = 'none';
-          closeAddMenu();
-        } else {
-          // v1.40.0：新增客商 → 下拉两个分支（新增客商准入 / 合作客商补录）
-          addBtnText.textContent = '新增客商';
-          addBtn.setAttribute('href', 'javascript:void(0)');
-          addBtn.setAttribute('onclick', 'toggleAddMenu(event); return false;');
-          if (addCaret) addCaret.style.display = '';
-        }
+        // v1.40.0：新增客商 → 下拉两个分支（新增客商准入 / 合作客商补录）
+        addBtnText.textContent = '新增客商';
+        addBtn.setAttribute('href', 'javascript:void(0)');
+        addBtn.setAttribute('onclick', 'toggleAddMenu(event); return false;');
+        if (addCaret) addCaret.style.display = '';
       }
       tabs.forEach(function(tab) {
         tab.addEventListener('click', function() {
           switchTap(tab.getAttribute('data-tap'));
         });
       });
-      // v1.40.1：客户额度 tap 已并入工具条入口，不再支持 #tap=quota
+      // v1.40.2：客户额度信息 tap 已整体下线，不再支持 #tap=quota
       window.switchTap = switchTap;
     })();
 
@@ -812,7 +568,7 @@
     var CUSTOMER_STATUS_META = {
       '待提交': { cls: 'pending', color: '#1E40AF', actions: ['查看', '编辑', '提交', '作废'] },
       '审核中': { cls: 'approving', color: '#A16207', actions: ['查看', '撤回'] },
-      '执行中': { cls: 'executing', color: '#15803D', actions: ['查看', '查看额度', '发起完结'] },
+      '执行中': { cls: 'executing', color: '#15803D', actions: ['查看', '发起完结'] },
       '已完结': { cls: 'finished', color: '#15803D', actions: ['查看'] },
       '驳回':   { cls: 'rejected', color: '#64748B', actions: ['查看', '编辑', '重新提交', '作废'] },
       '已作废': { cls: 'voided', color: '#DC2626', actions: ['查看'] }
@@ -833,7 +589,6 @@
         var typeTag = TYPE_TAG[c.type] || 'tag-blue';
         var actionBtns = meta.actions.map(function(act) {
           if (act === '查看') return '<a href="./customer-detail.html?no=' + c.id + '">查看</a>';
-          if (act === '查看额度') return '<a href="./customer-quota.html?customer=' + c.id + '" style="color: #1E40AF;">查看额度</a>';
           if (act === '编辑') return '<a href="./customer-apply.html?no=' + c.id + '">编辑</a>';
           if (act === '提交' || act === '重新提交') return '<a href="javascript:void(0)" onclick="customerFlow(\'' + act + '\', ' + c.id + ')">' + act + '</a>';
           if (act === '撤回') return '<a href="javascript:void(0)" style="color: #EA580C;" onclick="customerActionConfirm(\'撤回\', ' + c.id + ')">撤回</a>';
@@ -1042,7 +797,7 @@
       var statusRows = [
         { status: '待提交', desc: '客户信息填写中，尚未提交审核', actions: ['查看', '编辑', '提交', '作废'], color: '#1E40AF' },
         { status: '审核中', desc: '客户信息已提交，等待风控审核', actions: ['查看', '撤回'], color: '#A16207' },
-        { status: '执行中', desc: '客户已启动，可查看额度信息或发起完结', actions: ['查看', '查看额度', '发起完结'], color: '#15803D' },
+        { status: '执行中', desc: '客户已启动，可发起完结', actions: ['查看', '发起完结'], color: '#15803D' },
         { status: '已完结', desc: '客户业务已完结，仅可查看', actions: ['查看'], color: '#64748B' },
         { status: '驳回',   desc: '客户信息被驳回，可编辑后重新提交', actions: ['查看', '编辑', '重新提交', '作废'], color: '#DC2626' },
         { status: '已作废', desc: '客户信息已作废，仅可查看', actions: ['查看'], color: '#94A3B8' }
@@ -1097,160 +852,7 @@
   </div>
   <!-- /main-content -->
 
-  <!-- v1.7.99.135：新增企业额度设置 弹窗（按 user 2026-08-05 反馈"新增企业额度如图2标记点，点击后补做图1弹窗"修复） -->
-  <div class="modal-overlay" id="addQuotaModal" style="display: none;">
-    <div class="modal-panel" style="width: 720px;">
-      <div class="modal-header">
-        <div class="modal-title">新增企业额度设置</div>
-        <button type="button" class="modal-close" onclick="closeAddQuotaModal()" aria-label="关闭">×</button>
-      </div>
-      <div class="modal-body">
-        <!-- 区块 1：企业名称（必填） -->
-        <div class="form-row" style="margin-bottom: 0;">
-          <label class="form-label"><span class="required-marker">*</span>企业名称</label>
-          <select class="form-input form-input-purple" id="addQuotaCustomerName">
-            <option value="">请选择企业</option>
-            <option>中国投资技术股份有限公司</option>
-            <option>山西宏达钢铁有限公司</option>
-            <option>上海蔚来汽车有限公司</option>
-            <option>四川中厚测试企业一分司</option>
-            <option>回迁房合作服务商（中孚）</option>
-            <option>河南国际物流枢纽建设运营有限公司</option>
-          </select>
-        </div>
 
-        <!-- 区块 2：关联项目信息 -->
-        <div class="form-block" style="margin-top: 20px;">
-          <div class="form-block-header">
-            <div class="form-block-title">关联项目信息</div>
-            <button type="button" class="add-row-link" onclick="addQuotaRow()">+ 新增行</button>
-          </div>
-          <table class="quota-project-table" id="addQuotaProjectTable">
-            <thead>
-              <tr>
-                <th style="width: 60px;">序号</th>
-                <th>项目编号</th>
-                <th style="width: 28%;"><span class="required-marker">*</span>授信额度</th>
-                <th style="width: 26%;"><span class="required-marker">*</span>授信有效期</th>
-                <th style="width: 90px;">操作</th>
-              </tr>
-            </thead>
-            <tbody id="addQuotaTbody">
-              <!-- JS 渲染 1 行默认 -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default" onclick="closeAddQuotaModal()">取消</button>
-        <button type="button" class="btn btn-primary" onclick="saveAddQuota()">确定</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // v1.7.99.135：新增企业额度弹窗
-    function openAddQuotaModal() {
-      var modal = document.getElementById('addQuotaModal');
-      if (!modal) return;
-      // 每次打开重置 1 行
-      document.getElementById('addQuotaCustomerName').value = '';
-      renderQuotaProjectRows();
-      modal.style.display = 'flex';
-    }
-    function closeAddQuotaModal() {
-      var modal = document.getElementById('addQuotaModal');
-      if (modal) modal.style.display = 'none';
-    }
-    // 点击蒙层关闭
-    document.getElementById('addQuotaModal').addEventListener('click', function(e) {
-      if (e.target === this) closeAddQuotaModal();
-    });
-    // Esc 关闭
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeAddQuotaModal();
-    });
-    // 关联项目信息 行 增删
-    function renderQuotaProjectRows() {
-      var tbody = document.getElementById('addQuotaTbody');
-      if (!tbody) return;
-      var rows = tbody.querySelectorAll('tr');
-      // 重置 = 只保留 1 行
-      tbody.innerHTML = buildQuotaProjectRow(1);
-    }
-    function buildQuotaProjectRow(idx) {
-      return '<tr>'
-        + '<td style="text-align: center; color: var(--text-secondary);">' + idx + '</td>'
-        + '<td><select class="form-input form-input-purple" style="width: 100%;">'
-        +   '<option value="">请选择项目</option>'
-        +   '<option>LX20260122001 - 进口木薯淀粉业务</option>'
-        +   '<option>LX20260122002 - 玉米预付采购业务</option>'
-        +   '<option>LX20260122003 - 钢铁供应链业务</option>'
-        +   '<option>LX20260122004 - 物流运输业务</option>'
-        +   '<option>LX20260122005 - 仓储服务业务</option>'
-        + '</select></td>'
-        + '<td><input type="text" class="form-input" placeholder="请输入授信额度" style="width: 100%;"></td>'
-        + '<td><input type="text" class="form-input form-input-purple" placeholder="请选择授信有效期" style="width: 100%;"></td>'
-        + '<td style="text-align: center;"><a href="javascript:void(0)" class="delete-row-link" onclick="delQuotaRow(this)">删除行</a></td>'
-        + '</tr>';
-    }
-    function addQuotaRow() {
-      var tbody = document.getElementById('addQuotaTbody');
-      if (!tbody) return;
-      var newIdx = tbody.querySelectorAll('tr').length + 1;
-      tbody.insertAdjacentHTML('beforeend', buildQuotaProjectRow(newIdx));
-    }
-    function delQuotaRow(btn) {
-      var tbody = document.getElementById('addQuotaTbody');
-      if (!tbody) return;
-      var rows = tbody.querySelectorAll('tr');
-      if (rows.length <= 1) {
-        // 最后 1 行不能删（清空内容）
-        var firstRow = rows[0];
-        firstRow.querySelectorAll('input, select').forEach(function(el) { el.value = ''; });
-        return;
-      }
-      btn.closest('tr').remove();
-      // 重排序号
-      tbody.querySelectorAll('tr').forEach(function(tr, i) {
-        tr.querySelector('td').textContent = i + 1;
-      });
-    }
-    function saveAddQuota() {
-      var customer = document.getElementById('addQuotaCustomerName').value;
-      if (!customer) {
-        if (typeof Utils !== 'undefined' && Utils.toast) {
-          Utils.toast('请选择企业名称', 'error');
-        } else {
-          alert('请选择企业名称');
-        }
-        return;
-      }
-      // 校验每行授信额度 + 授信有效期
-      var rows = document.querySelectorAll('#addQuotaTbody tr');
-      var valid = true;
-      rows.forEach(function(tr) {
-        var project = tr.querySelectorAll('select')[0].value;
-        var amount = tr.querySelectorAll('input')[0].value;
-        var period = tr.querySelectorAll('input')[1].value;
-        if (!project || !amount || !period) valid = false;
-      });
-      if (!valid) {
-        if (typeof Utils !== 'undefined' && Utils.toast) {
-          Utils.toast('请完整填写每行的项目编号、授信额度、授信有效期', 'error');
-        } else {
-          alert('请完整填写每行的项目编号、授信额度、授信有效期');
-        }
-        return;
-      }
-      if (typeof Utils !== 'undefined' && Utils.toast) {
-        Utils.toast('新增企业额度成功（mock）', 'success');
-      } else {
-        alert('新增企业额度成功（mock）');
-      }
-      closeAddQuotaModal();
-    }
-  </script>
 <script src="../assets/js/pin-annotation.js"></script>
 </body>
 </html>
