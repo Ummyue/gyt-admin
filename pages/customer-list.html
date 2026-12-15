@@ -52,7 +52,7 @@
     }
     .customer-tap-panel { display: block; }
     .customer-tap-panel[hidden] { display: none; }
-    /* 客户类型 tag 颜色 */
+    /* 项目角色 tag 颜色 */
     .tag-blue { background: #DBEAFE; color: #1E40AF; }
     .tag-orange { background: #FED7AA; color: #9A3412; }
     .tag-green { background: #DCFCE7; color: #166534; }
@@ -158,8 +158,8 @@
                 <input type="text" class="input" placeholder="请输入项目名称">
               </div>
               <div class="cp-filter-item">
-                <span class="cp-filter-label">企业类别</span>
-                <select class="select"><option>请选择企业类别</option><option>上游企业</option><option>下游企业</option><option>第三方物流</option><option>第三方仓储</option></select>
+                <span class="cp-filter-label">项目角色</span>
+                <select class="select"><option>请选择项目角色</option><option>上游客户</option><option>下游客户</option><option>第三方物流</option><option>第三方仓储</option></select>
               </div>
               <div class="cp-filter-item">
                 <span class="cp-filter-label">企业名称</span>
@@ -212,7 +212,7 @@
               <table class="cp-table" style="min-width: 1800px;">
                 <thead>
                   <tr>
-                    <th style="width: 7%;">客户类型</th>
+                    <th style="width: 8%;">项目角色</th>
                     <th style="width: 12%;">企业名称</th>
                     <th style="width: 12%;">关联项目名称</th>
                     <th style="width: 12%;">统一社会信用代码</th>
@@ -268,16 +268,20 @@
             </div>
             <div style="padding: 0 20px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 24px;">
               <div class="cp-filter-item">
-                <span class="cp-filter-label">关联企业</span>
-                <input type="text" class="input" placeholder="请输入关联企业名称">
+                <span class="cp-filter-label">项目原关联企业</span>
+                <input type="text" class="input" placeholder="请输入项目原关联企业">
               </div>
               <div class="cp-filter-item">
-                <span class="cp-filter-label">企业类型</span>
-                <select class="select"><option>请选择企业类型</option><option>上游企业</option><option>下游企业</option><option>第三方物流</option><option>第三方仓储</option></select>
+                <span class="cp-filter-label">项目补录企业</span>
+                <input type="text" class="input" placeholder="请输入项目补录企业">
               </div>
               <div class="cp-filter-item">
-                <span class="cp-filter-label">当前环节</span>
-                <select class="select"><option>请选择当前环节</option><option>客商信息补录</option><option>企业尽调报告</option><option>贸易风控合规报告</option><option>审批详情</option><option>准入完成</option></select>
+                <span class="cp-filter-label">项目角色</span>
+                <select class="select"><option>请选择项目角色</option><option>上游客户</option><option>下游客户</option><option>第三方物流</option><option>第三方仓储</option></select>
+              </div>
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">流程状态</span>
+                <select class="select"><option>请选择流程状态</option><option>待提交</option><option>审核中</option><option>执行中</option><option>已完结</option><option>驳回</option><option>已作废</option></select>
               </div>
               <div class="cp-filter-item">
                 <span class="cp-filter-label">关联项目</span>
@@ -294,14 +298,21 @@
             </div>
           </div>
 
-          <!-- 环节 tab（与补录流程五步一致） -->
-          <div class="cp-block cp-block-tab" id="backfillStageTabs" style="display: flex; align-items: center; gap: 24px; padding: 12px 20px; background: #fff; border-top: 1px dashed var(--border-light); border-bottom: 1px solid var(--border-light);">
-            <div class="cp-tab active" data-stage="all" style="color: var(--color-primary); border-bottom: 2px solid var(--color-primary); padding: 6px 0; cursor: pointer;">全部 <span class="tab-count" data-count-key="all" style="color: var(--color-primary); font-weight: 600;">0</span></div>
-            <div class="cp-tab" data-stage="客商信息补录" style="color: #64748B; padding: 6px 0; cursor: pointer;">客商信息补录 <span class="tab-count" data-count-key="客商信息补录" style="color: #64748B; font-weight: 600;">0</span></div>
-            <div class="cp-tab" data-stage="企业尽调报告" style="color: #64748B; padding: 6px 0; cursor: pointer;">企业尽调报告 <span class="tab-count" data-count-key="企业尽调报告" style="color: #64748B; font-weight: 600;">0</span></div>
-            <div class="cp-tab" data-stage="贸易风控合规报告" style="color: #64748B; padding: 6px 0; cursor: pointer;">贸易风控合规报告 <span class="tab-count" data-count-key="贸易风控合规报告" style="color: #64748B; font-weight: 600;">0</span></div>
-            <div class="cp-tab" data-stage="审批详情" style="color: #64748B; padding: 6px 0; cursor: pointer;">审批详情 <span class="tab-count" data-count-key="审批详情" style="color: #64748B; font-weight: 600;">0</span></div>
-            <div class="cp-tab" data-stage="准入完成" style="color: #64748B; padding: 6px 0; cursor: pointer;">准入完成 <span class="tab-count" data-count-key="准入完成" style="color: #64748B; font-weight: 600;">0</span></div>
+          <!-- 状态 tab（v1.40.3：与「客商信息」状态机完全一致） -->
+          <div class="cp-block cp-block-tab" id="backfillStatusTabs" style="display: flex; align-items: center; gap: 24px; padding: 12px 20px; background: #fff; border-top: 1px dashed var(--border-light); border-bottom: 1px solid var(--border-light);">
+            <div class="cp-tab active" data-status="all" style="color: var(--color-primary); border-bottom: 2px solid var(--color-primary); padding: 6px 0; cursor: pointer;">全部 <span class="tab-count" data-count-key="all" style="color: var(--color-primary); font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-status="待提交" style="color: #1E40AF; padding: 6px 0; cursor: pointer;">待提交 <span class="tab-count" data-count-key="待提交" style="color: #1E40AF; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-status="审核中" style="color: #A16207; padding: 6px 0; cursor: pointer;">审核中 <span class="tab-count" data-count-key="审核中" style="color: #A16207; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-status="执行中" style="color: #15803D; padding: 6px 0; cursor: pointer;">执行中 <span class="tab-count" data-count-key="执行中" style="color: #15803D; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-status="已完结" style="color: #64748B; padding: 6px 0; cursor: pointer;">已完结 <span class="tab-count" data-count-key="已完结" style="color: #64748B; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-status="驳回" style="color: #DC2626; padding: 6px 0; cursor: pointer;">驳回 <span class="tab-count" data-count-key="驳回" style="color: #DC2626; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-status="已作废" style="color: #94A3B8; padding: 6px 0; cursor: pointer;">已作废 <span class="tab-count" data-count-key="已作废" style="color: #94A3B8; font-weight: 600;">0</span></div>
+            <div style="margin-left: auto;">
+              <button type="button" class="btn-link-primary" onclick="openStatusMachineModal()" style="background: none; border: 0; color: var(--color-primary); font-size: 13px; cursor: pointer; padding: 0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                查看状态机说明
+              </button>
+            </div>
           </div>
 
           <!-- 表格 -->
@@ -310,11 +321,12 @@
               <table class="cp-table" style="min-width: 1360px;">
                 <thead>
                   <tr>
-                    <th style="width: 20%;">关联企业</th>
-                    <th style="width: 9%;">企业类型</th>
-                    <th style="width: 16%;">关联项目</th>
-                    <th style="width: 12%;">立项编号</th>
-                    <th style="width: 11%;">当前环节</th>
+                    <th style="width: 17%;">项目原关联企业</th>
+                    <th style="width: 17%;">项目补录企业</th>
+                    <th style="width: 9%;">项目角色</th>
+                    <th style="width: 15%;">关联项目</th>
+                    <th style="width: 11%;">立项编号</th>
+                    <th style="width: 10%;">流程状态</th>
                     <th style="width: 7%;">补录人</th>
                     <th style="width: 10%;">补录时间</th>
                     <th style="width: 140px; min-width: 140px;" class="col-action" style="text-align: right;">操作</th>
@@ -395,93 +407,6 @@
       if (e.key === 'Escape') closeAddMenu();
     });
 
-    // ========== v1.40.0 分支 2：合作客商补录（独立数据） ==========
-    var BACKFILL_MOCK = [
-      { id: 1, company: '河南军牧原国际贸易有限公司', type: '上游企业', project: '豫粮储贸一体化项目', code: 'LX20260122001', stage: '企业尽调报告', owner: '张三', date: '2026-07-20' },
-      { id: 2, company: '郑州铁龙物流有限公司', type: '第三方物流', project: '煤炭汽运短驳项目', code: 'LX20260122005', stage: '贸易风控合规报告', owner: '李四', date: '2026-07-16' },
-      { id: 3, company: '中远海运物流有限公司', type: '第三方物流', project: '进口木料多式联运项目', code: 'LX20260701003', stage: '审批详情', owner: '王五', date: '2026-07-12' },
-      { id: 4, company: '郑州承泽运输有限公司', type: '第三方物流', project: '冻品冷链仓配项目', code: 'LX20260701007', stage: '准入完成', owner: '张三', date: '2026-07-05' },
-      { id: 5, company: '河北粮食产业集团有限公司', type: '上游企业', project: '玉米产地直采项目', code: 'LX20260708002', stage: '客商信息补录', owner: '赵六', date: '2026-07-22' },
-      { id: 6, company: '国能濮阳热电有限公司', type: '下游企业', project: '电煤长协保供项目', code: 'LX20260712001', stage: '企业尽调报告', owner: '孙七', date: '2026-07-21' },
-      { id: 7, company: '郑州信必达国际供应链有限公司', type: '下游企业', project: '钢材集港调运项目', code: 'LX20260615002', stage: '贸易风控合规报告', owner: '周八', date: '2026-06-15' },
-      { id: 8, company: '安阳钢铁集团有限公司', type: '下游企业', project: '铁矿球团年度采购项目', code: 'LX20260610005', stage: '审批详情', owner: '吴九', date: '2026-06-10' }
-    ];
-    var BACKFILL_TYPE_TAG = {
-      '上游企业': 'tag-blue', '下游企业': 'tag-orange', '第三方物流': 'tag-green', '第三方仓储': 'tag-cyan'
-    };
-    var BACKFILL_STAGE_TAG = {
-      '客商信息补录': 'tag-gray', '企业尽调报告': 'tag-yellow', '贸易风控合规报告': 'tag-orange',
-      '审批详情': 'tag-blue', '准入完成': 'tag-green'
-    };
-    var backfillStage = 'all';
-
-    function renderBackfillTable() {
-      var tbody = document.getElementById('backfillTbody');
-      if (!tbody) return;
-      var rows = backfillStage === 'all'
-        ? BACKFILL_MOCK
-        : BACKFILL_MOCK.filter(function(r) { return r.stage === backfillStage; });
-
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 32px 16px; color: var(--text-tertiary); font-size: 13px;">暂无匹配的补录记录</td></tr>';
-      } else {
-        tbody.innerHTML = rows.map(function(r) {
-          var typeTag = BACKFILL_TYPE_TAG[r.type] || 'tag-blue';
-          var stageTag = BACKFILL_STAGE_TAG[r.stage] || 'tag-gray';
-          return '<tr class="cp-row-clickable" data-detail-href="./project-detail.html?no=' + r.code + '">' +
-            '<td>' + r.company + '</td>' +
-            '<td><span class="tag ' + typeTag + '">' + r.type + '</span></td>' +
-            '<td>' + r.project + '</td>' +
-            '<td class="col-num">' + r.code + '</td>' +
-            '<td><span class="tag ' + stageTag + '">' + r.stage + '</span></td>' +
-            '<td>' + r.owner + '</td>' +
-            '<td class="col-num">' + r.date + '</td>' +
-            '<td class="col-action">' +
-              '<a href="./project-detail.html?no=' + r.code + '">查看</a>' +
-              '<a href="./project-apply.html?mode=backfill&amp;no=' + r.code + '">继续办理</a>' +
-            '</td>' +
-          '</tr>';
-        }).join('');
-      }
-
-      var pager = document.getElementById('backfillPagerInfo');
-      if (pager) {
-        var pages = Math.max(1, Math.ceil(rows.length / 10));
-        pager.textContent = '共 ' + rows.length + ' 条记录 · 第 1 / ' + pages + ' 页';
-      }
-
-      var counts = { all: BACKFILL_MOCK.length };
-      BACKFILL_MOCK.forEach(function(r) { counts[r.stage] = (counts[r.stage] || 0) + 1; });
-      document.querySelectorAll('#backfillStageTabs .tab-count').forEach(function(span) {
-        var key = span.getAttribute('data-count-key');
-        span.textContent = counts[key] || 0;
-      });
-
-      tbody.querySelectorAll('.cp-row-clickable').forEach(function(row) {
-        row.addEventListener('click', function(e) {
-          if (e.target.closest('.col-action')) return;
-          var href = row.getAttribute('data-detail-href');
-          if (href) window.location.href = href;
-        });
-        row.style.cursor = 'pointer';
-      });
-    }
-
-    document.querySelectorAll('#backfillStageTabs .cp-tab').forEach(function(tab) {
-      tab.addEventListener('click', function() {
-        document.querySelectorAll('#backfillStageTabs .cp-tab').forEach(function(t) {
-          t.classList.remove('active');
-          t.style.borderBottom = 'none';
-          t.style.color = 'var(--text-tertiary)';
-        });
-        tab.classList.add('active');
-        tab.style.borderBottom = '2px solid var(--color-primary)';
-        tab.style.color = 'var(--color-primary)';
-        backfillStage = tab.getAttribute('data-stage');
-        renderBackfillTable();
-      });
-    });
-
     // v1.40.0：分支切换（两个分支各自独立）
     window.currentBranch = 'admission';
     (function() {
@@ -536,7 +461,6 @@
       if (bhash) switchBranch(bhash[1]);
     })();
 
-    renderBackfillTable();
 
     // 行点击进入详情
     document.querySelectorAll('.cp-row-clickable').forEach(function(row) {
@@ -550,18 +474,18 @@
 
     // ========== v1.7.99.65 真实脱敏 mock 数据（脱敏规则严格遵守） ==========
     var CUSTOMER_MOCK = [
-      { id: 1, type: '上游企业', name: '菏泽德坤煤炭有限公司', project: '木薯淀粉存货类供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '菏泽德坤', legal: '陈行', capital: 10000, region: '中国/山东/菏泽/牡丹区', owner: '吴敬达', ownerPhone: '138 0000 XXXX', contact: '胡孟杰', contactPhone: '138 0001 XXXX', status: '待提交' },
-      { id: 2, type: '下游企业', name: '河南双汇集团有限责任公司', project: '木薯淀粉存货类供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '双汇', legal: '万隆', capital: 80000, region: '中国/河南/漯河/召陵区', owner: '马相杰', ownerPhone: '138 0002 XXXX', contact: '张莉', contactPhone: '138 0003 XXXX', status: '审核中' },
+      { id: 1, type: '上游客户', name: '菏泽德坤煤炭有限公司', project: '木薯淀粉存货类供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '菏泽德坤', legal: '陈行', capital: 10000, region: '中国/山东/菏泽/牡丹区', owner: '吴敬达', ownerPhone: '138 0000 XXXX', contact: '胡孟杰', contactPhone: '138 0001 XXXX', status: '待提交' },
+      { id: 2, type: '下游客户', name: '河南双汇集团有限责任公司', project: '木薯淀粉存货类供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '双汇', legal: '万隆', capital: 80000, region: '中国/河南/漯河/召陵区', owner: '马相杰', ownerPhone: '138 0002 XXXX', contact: '张莉', contactPhone: '138 0003 XXXX', status: '审核中' },
       { id: 3, type: '第三方物流', name: '中远海运物流有限公司', project: '木薯淀粉存货类供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '中远海运', legal: '李建红', capital: 50000, region: '中国/上海/浦东新区', owner: '王海民', ownerPhone: '138 0004 XXXX', contact: '陈刚', contactPhone: '138 0005 XXXX', status: '执行中' },
       { id: 4, type: '第三方仓储', name: '中外运国际仓储中心', project: '玉米预付业务供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '中外运仓储', legal: '李关鹏', capital: 30000, region: '中国/北京/朝阳区', owner: '韩雪', ownerPhone: '138 0006 XXXX', contact: '刘伟', contactPhone: '138 0007 XXXX', status: '执行中' },
-      { id: 5, type: '下游企业', name: '郑州粮食批发市场', project: '玉米预付业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '郑粮', legal: '李伟', capital: 5000, region: '中国/河南/郑州/中原区', owner: '陈刚', ownerPhone: '138 0008 XXXX', contact: '张丽', contactPhone: '138 0009 XXXX', status: '驳回', rejectReason: '下游主体工商经营状态异常' },
-      { id: 6, type: '上游企业', name: '山东金粮农业有限公司', project: '糖粉账期业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '金粮', legal: '李绍远', capital: 15000, region: '中国/山东/济南/历城区', owner: '张志强', ownerPhone: '138 0010 XXXX', contact: '王芳', contactPhone: '138 0011 XXXX', status: '已完结' },
-      { id: 7, type: '上游企业', name: '河北粮食产业集团有限公司', project: '谷物购销业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '河北粮产', legal: '赵建国', capital: 20000, region: '中国/河北/石家庄/裕华区', owner: '李梅', ownerPhone: '138 0012 XXXX', contact: '王磊', contactPhone: '138 0013 XXXX', status: '已作废', voidReason: '上游主体主动放弃' },
-      { id: 8, type: '下游企业', name: '重庆基创建设开发有限公司', project: '糖粉账期业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '基创建设', legal: '黄建明', capital: 28000, region: '中国/重庆/渝北区', owner: '陈波', ownerPhone: '138 0014 XXXX', contact: '王琳', contactPhone: '138 0015 XXXX', status: '执行中' },
+      { id: 5, type: '下游客户', name: '郑州粮食批发市场', project: '玉米预付业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '郑粮', legal: '李伟', capital: 5000, region: '中国/河南/郑州/中原区', owner: '陈刚', ownerPhone: '138 0008 XXXX', contact: '张丽', contactPhone: '138 0009 XXXX', status: '驳回', rejectReason: '下游主体工商经营状态异常' },
+      { id: 6, type: '上游客户', name: '山东金粮农业有限公司', project: '糖粉账期业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '金粮', legal: '李绍远', capital: 15000, region: '中国/山东/济南/历城区', owner: '张志强', ownerPhone: '138 0010 XXXX', contact: '王芳', contactPhone: '138 0011 XXXX', status: '已完结' },
+      { id: 7, type: '上游客户', name: '河北粮食产业集团有限公司', project: '谷物购销业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '河北粮产', legal: '赵建国', capital: 20000, region: '中国/河北/石家庄/裕华区', owner: '李梅', ownerPhone: '138 0012 XXXX', contact: '王磊', contactPhone: '138 0013 XXXX', status: '已作废', voidReason: '上游主体主动放弃' },
+      { id: 8, type: '下游客户', name: '重庆基创建设开发有限公司', project: '糖粉账期业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '基创建设', legal: '黄建明', capital: 28000, region: '中国/重庆/渝北区', owner: '陈波', ownerPhone: '138 0014 XXXX', contact: '王琳', contactPhone: '138 0015 XXXX', status: '执行中' },
       { id: 9, type: '第三方物流', name: '郑州铁龙物流有限公司', project: '木薯淀粉存货类项目', code: '91XXXXXXMAXXXXXXXX', shortName: '铁龙物流', legal: '张建伟', capital: 8000, region: '中国/河南/郑州/管城区', owner: '李强', ownerPhone: '138 0016 XXXX', contact: '张敏', contactPhone: '138 0017 XXXX', status: '待提交' },
-      { id: 10, type: '上游企业', name: '山西省金能物资贸易有限公司', project: '玉米预付业务供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '山西金能', legal: '韩志国', capital: 18000, region: '中国/山西/太原/迎泽区', owner: '王鹏', ownerPhone: '138 0018 XXXX', contact: '刘佳', contactPhone: '138 0019 XXXX', status: '审核中' },
-      { id: 11, type: '下游企业', name: '国能濮阳热电有限公司', project: '谷物购销业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '国能濮阳', legal: '马建国', capital: 35000, region: '中国/河南/濮阳/华龙区', owner: '陈志国', ownerPhone: '138 0020 XXXX', contact: '李娜', contactPhone: '138 0021 XXXX', status: '执行中' },
-      { id: 12, type: '下游企业', name: '国电投河南电力燃料有限公司', project: '木薯淀粉存货类供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '国电投', legal: '韩振华', capital: 60000, region: '中国/河南/郑州/金水区', owner: '马志远', ownerPhone: '138 0022 XXXX', contact: '王静', contactPhone: '138 0023 XXXX', status: '已完结' }
+      { id: 10, type: '上游客户', name: '山西省金能物资贸易有限公司', project: '玉米预付业务供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '山西金能', legal: '韩志国', capital: 18000, region: '中国/山西/太原/迎泽区', owner: '王鹏', ownerPhone: '138 0018 XXXX', contact: '刘佳', contactPhone: '138 0019 XXXX', status: '审核中' },
+      { id: 11, type: '下游客户', name: '国能濮阳热电有限公司', project: '谷物购销业务项目', code: '91XXXXXXMAXXXXXXXX', shortName: '国能濮阳', legal: '马建国', capital: 35000, region: '中国/河南/濮阳/华龙区', owner: '陈志国', ownerPhone: '138 0020 XXXX', contact: '李娜', contactPhone: '138 0021 XXXX', status: '执行中' },
+      { id: 12, type: '下游客户', name: '国电投河南电力燃料有限公司', project: '木薯淀粉存货类供应链项目', code: '91XXXXXXMAXXXXXXXX', shortName: '国电投', legal: '韩振华', capital: 60000, region: '中国/河南/郑州/金水区', owner: '马志远', ownerPhone: '138 0022 XXXX', contact: '王静', contactPhone: '138 0023 XXXX', status: '已完结' }
     ];
 
     // ========== v1.7.99.124 状态机映射（v1.7.99.65 锁 → v1.7.99.124 删「已通过」对齐项目准入 + 执行中加「发起完结」） ==========
@@ -573,9 +497,10 @@
       '驳回':   { cls: 'rejected', color: '#64748B', actions: ['查看', '编辑', '重新提交', '作废'] },
       '已作废': { cls: 'voided', color: '#DC2626', actions: ['查看'] }
     };
+    // v1.40.3：项目角色取值与项目准入（项目角色字段）一致
     var TYPE_TAG = {
-      '上游企业': 'tag-blue',
-      '下游企业': 'tag-orange',
+      '上游客户': 'tag-blue',
+      '下游客户': 'tag-orange',
       '第三方物流': 'tag-green',
       '第三方仓储': 'tag-cyan'
     };
@@ -848,6 +773,89 @@
       var modal = document.getElementById('statusMachineModal');
       if (modal) modal.remove();
     }
+    // ========== v1.40.3 分支 2：项目补录信息（独立数据） ==========
+    var BACKFILL_MOCK = [
+      { id: 1, origin: '河南军牧原国际贸易有限公司', company: '郑州铁龙物流有限公司', type: '第三方物流', project: '豫粮储贸一体化项目', code: 'LX20260122001', status: '审核中', owner: '张三', date: '2026-07-20' },
+      { id: 2, origin: '山东金粮农业有限公司', company: '郑州承泽运输有限公司', type: '第三方物流', project: '煤炭汽运短驳项目', code: 'LX20260122005', status: '审核中', owner: '李四', date: '2026-07-16' },
+      { id: 3, origin: '河北粮食产业集团有限公司', company: '中远海运物流有限公司', type: '第三方物流', project: '进口木料多式联运项目', code: 'LX20260701003', status: '执行中', owner: '王五', date: '2026-07-12' },
+      { id: 4, origin: '菏泽德坤煤炭有限公司', company: '中外运国际仓储中心', type: '第三方仓储', project: '冻品冷链仓配项目', code: 'LX20260701007', status: '已完结', owner: '张三', date: '2026-07-05' },
+      { id: 5, origin: '河南双汇集团有限责任公司', company: '郑州粮食批发市场', type: '下游客户', project: '玉米产地直采项目', code: 'LX20260708002', status: '待提交', owner: '赵六', date: '2026-07-22' },
+      { id: 6, origin: '郑州粮食批发市场', company: '国能濮阳热电有限公司', type: '下游客户', project: '电煤长协保供项目', code: 'LX20260712001', status: '审核中', owner: '孙七', date: '2026-07-21' },
+      { id: 7, origin: '重庆基创建设开发有限公司', company: '郑州信必达国际供应链有限公司', type: '下游客户', project: '钢材集港调运项目', code: 'LX20260615002', status: '驳回', owner: '周八', date: '2026-06-15' },
+      { id: 8, origin: '山西省金能物资贸易有限公司', company: '安阳钢铁集团有限公司', type: '下游客户', project: '铁矿球团年度采购项目', code: 'LX20260610005', status: '已作废', owner: '吴九', date: '2026-06-10' }
+    ];
+    var backfillStatus = 'all';
+
+    function renderBackfillTable() {
+      var tbody = document.getElementById('backfillTbody');
+      if (!tbody) return;
+      var rows = backfillStatus === 'all'
+        ? BACKFILL_MOCK
+        : BACKFILL_MOCK.filter(function(r) { return r.status === backfillStatus; });
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 32px 16px; color: var(--text-tertiary); font-size: 13px;">暂无匹配的补录记录</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(function(r) {
+          var typeTag = TYPE_TAG[r.type] || 'tag-blue';
+          var meta = CUSTOMER_STATUS_META[r.status] || CUSTOMER_STATUS_META['待提交'];
+          return '<tr class="cp-row-clickable" data-detail-href="./project-detail.html?no=' + r.code + '">' +
+            '<td>' + r.origin + '</td>' +
+            '<td>' + r.company + '</td>' +
+            '<td><span class="tag ' + typeTag + '">' + r.type + '</span></td>' +
+            '<td>' + r.project + '</td>' +
+            '<td class="col-num">' + r.code + '</td>' +
+            '<td class="col-status"><span class="status-tag ' + meta.cls + '"><span class="dot"></span>' + r.status + '</span></td>' +
+            '<td>' + r.owner + '</td>' +
+            '<td class="col-num">' + r.date + '</td>' +
+            '<td class="col-action">' +
+              '<a href="./project-detail.html?no=' + r.code + '">查看</a>' +
+              '<a href="./project-apply.html?mode=backfill&amp;no=' + r.code + '">继续办理</a>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      var pager = document.getElementById('backfillPagerInfo');
+      if (pager) {
+        var pages = Math.max(1, Math.ceil(rows.length / 10));
+        pager.textContent = '共 ' + rows.length + ' 条记录 · 第 1 / ' + pages + ' 页';
+      }
+
+      // 状态 tab 计数（与客商信息同一套状态机）
+      var counts = { all: BACKFILL_MOCK.length };
+      BACKFILL_MOCK.forEach(function(r) { counts[r.status] = (counts[r.status] || 0) + 1; });
+      document.querySelectorAll('#backfillStatusTabs .tab-count').forEach(function(span) {
+        var key = span.getAttribute('data-count-key');
+        span.textContent = counts[key] || 0;
+      });
+
+      tbody.querySelectorAll('.cp-row-clickable').forEach(function(row) {
+        row.addEventListener('click', function(e) {
+          if (e.target.closest('.col-action')) return;
+          var href = row.getAttribute('data-detail-href');
+          if (href) window.location.href = href;
+        });
+        row.style.cursor = 'pointer';
+      });
+    }
+
+    document.querySelectorAll('#backfillStatusTabs .cp-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('#backfillStatusTabs .cp-tab').forEach(function(t) {
+          t.classList.remove('active');
+          t.style.borderBottom = 'none';
+        });
+        tab.classList.add('active');
+        tab.style.borderBottom = '2px solid var(--color-primary)';
+        backfillStatus = tab.getAttribute('data-status');
+        renderBackfillTable();
+      });
+    });
+
+    // 初始渲染（放在 TYPE_TAG / CUSTOMER_STATUS_META 定义之后）
+    renderBackfillTable();
+
   </script>
   </div>
   <!-- /main-content -->
