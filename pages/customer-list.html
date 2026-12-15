@@ -204,14 +204,22 @@
           </div>
         </div>
 
-        <!-- 业务分类 tap（v1.7.99.15：客户基础信息 / 客户额度信息 双 tap 切换） -->
-        <div class="tab-action-bar" style="margin-bottom: 0; justify-content: flex-start;">
-          <div class="tab-action-tab active" data-tap="basic">客户基础信息</div>
-          <div class="tab-action-tab" data-tap="quota">客户额度信息</div>
+        <!-- v1.40.0：两个分支独立 tap（分支1 新增客商准入 / 分支2 合作客商补录） -->
+        <div class="tab-action-bar" id="branchTabs" style="margin-bottom: 0; justify-content: flex-start;">
+          <div class="tab-action-tab active" data-branch="admission">新增客商准入</div>
+          <div class="tab-action-tab" data-branch="backfill">合作客商补录</div>
         </div>
       </div>
 
       <div style="flex: 1; padding: 16px 24px 80px; overflow-y: auto;">
+        <!-- ========== 分支 1：新增客商准入（客户基础信息 / 客户额度信息） ========== -->
+        <div class="branch-panel" data-branch-panel="admission">
+          <!-- 业务分类 tap（客户基础信息 / 客户额度信息 双 tap 切换） -->
+          <div class="tab-action-bar" style="margin-bottom: 12px; justify-content: flex-start;">
+            <div class="tab-action-tab active" data-tap="basic">客户基础信息</div>
+            <div class="tab-action-tab" data-tap="quota">客户额度信息</div>
+          </div>
+
         <!-- ========== Tap 1：客户基础信息 ========== -->
         <div class="customer-tap-panel" data-tap-panel="basic">
           <!-- 筛选区 -->
@@ -473,6 +481,94 @@
           </div>
         </div>
         <!-- /tap 2 -->
+        </div>
+
+        <!-- ========== 分支 2：合作客商补录（独立数据、独立筛选与分页） ========== -->
+        <div class="branch-panel" data-branch-panel="backfill" hidden>
+          <!-- 筛选区（独立） -->
+          <div class="card" data-filter-panel style="margin-bottom: 0; padding: 0; border-radius: 8px 8px 0 0;">
+            <div style="padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <span style="font-size: 13px; color: var(--text-tertiary);">当前搜索：</span>
+              <span data-filter-chips class="filter-chips"></span>
+              <span class="filter-empty-hint" style="font-size: 13px; color: var(--text-tertiary);">（无筛选条件）</span>
+              <button class="clear-all-btn" type="button" style="display: none;" onclick="clearAllFilters(this)">清除全部</button>
+              <div style="flex: 1;"></div>
+              <a style="font-size: 13px; color: var(--color-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                数据导出
+              </a>
+            </div>
+            <div style="padding: 0 20px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 24px;">
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">关联企业</span>
+                <input type="text" class="input" placeholder="请输入关联企业名称">
+              </div>
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">企业类型</span>
+                <select class="select"><option>请选择企业类型</option><option>上游企业</option><option>下游企业</option><option>第三方物流</option><option>第三方仓储</option></select>
+              </div>
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">当前环节</span>
+                <select class="select"><option>请选择当前环节</option><option>客商信息补录</option><option>企业尽调报告</option><option>贸易风控合规报告</option><option>审批详情</option><option>准入完成</option></select>
+              </div>
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">关联项目</span>
+                <input type="text" class="input" placeholder="请输入关联项目名称">
+              </div>
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">立项编号</span>
+                <input type="text" class="input" placeholder="请输入立项编号">
+              </div>
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">补录人</span>
+                <input type="text" class="input" placeholder="请输入补录人">
+              </div>
+            </div>
+          </div>
+
+          <!-- 环节 tab（与补录流程五步一致） -->
+          <div class="cp-block cp-block-tab" id="backfillStageTabs" style="display: flex; align-items: center; gap: 24px; padding: 12px 20px; background: #fff; border-top: 1px dashed var(--border-light); border-bottom: 1px solid var(--border-light);">
+            <div class="cp-tab active" data-stage="all" style="color: var(--color-primary); border-bottom: 2px solid var(--color-primary); padding: 6px 0; cursor: pointer;">全部 <span class="tab-count" data-count-key="all" style="color: var(--color-primary); font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-stage="客商信息补录" style="color: #64748B; padding: 6px 0; cursor: pointer;">客商信息补录 <span class="tab-count" data-count-key="客商信息补录" style="color: #64748B; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-stage="企业尽调报告" style="color: #64748B; padding: 6px 0; cursor: pointer;">企业尽调报告 <span class="tab-count" data-count-key="企业尽调报告" style="color: #64748B; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-stage="贸易风控合规报告" style="color: #64748B; padding: 6px 0; cursor: pointer;">贸易风控合规报告 <span class="tab-count" data-count-key="贸易风控合规报告" style="color: #64748B; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-stage="审批详情" style="color: #64748B; padding: 6px 0; cursor: pointer;">审批详情 <span class="tab-count" data-count-key="审批详情" style="color: #64748B; font-weight: 600;">0</span></div>
+            <div class="cp-tab" data-stage="准入完成" style="color: #64748B; padding: 6px 0; cursor: pointer;">准入完成 <span class="tab-count" data-count-key="准入完成" style="color: #64748B; font-weight: 600;">0</span></div>
+          </div>
+
+          <!-- 表格 -->
+          <div class="card" style="border-radius: 0 0 8px 8px; border-top: none; padding: 0; overflow: hidden;">
+            <div style="overflow-x: auto;">
+              <table class="cp-table" style="min-width: 1360px;">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">关联企业</th>
+                    <th style="width: 9%;">企业类型</th>
+                    <th style="width: 16%;">关联项目</th>
+                    <th style="width: 12%;">立项编号</th>
+                    <th style="width: 11%;">当前环节</th>
+                    <th style="width: 7%;">补录人</th>
+                    <th style="width: 10%;">补录时间</th>
+                    <th style="width: 140px; min-width: 140px;" class="col-action" style="text-align: right;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="backfillTbody">
+                  <!-- v1.40.0：由 JS 渲染（见 BACKFILL_MOCK + renderBackfillTable） -->
+                </tbody>
+              </table>
+            </div>
+            <div style="padding: 14px 20px; display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--border-light);">
+              <span style="font-size: 13px; color: var(--text-tertiary);" id="backfillPagerInfo">共 0 条记录 · 第 1 / 1 页</span>
+              <div style="flex: 1;"></div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button style="padding: 4px 10px; border: 1px solid var(--border-default); background: #fff; border-radius: 4px; cursor: pointer;">&lt;</button>
+                <button style="padding: 4px 10px; border: 1px solid var(--color-primary); background: var(--color-primary); color: #fff; border-radius: 4px; cursor: pointer;">1</button>
+                <button style="padding: 4px 10px; border: 1px solid var(--border-default); background: #fff; border-radius: 4px; cursor: pointer;">&gt;</button>
+                <span style="font-size: 13px; color: var(--text-tertiary); margin-left: 8px;">10 条/页</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -501,6 +597,8 @@
         if (activePanel) activePanel.hidden = false;
         // v1.7.99.15.2: tap 切换时同步切换右上角按钮
         var addCaret = document.getElementById('addBtnCaret');
+        // v1.40.0：客户额度 tap 只在「新增客商准入」分支下有效
+        if (window.currentBranch && window.currentBranch !== 'admission') return;
         if (target === 'quota') {
           addBtnText.textContent = '新增客户额度';
           // v1.7.99.135：客户额度 tap 改造（按 user 2026-08-05 反馈"新增企业额度如图2标记点，点击后补做图1弹窗"）—— 弹窗而非跳转
@@ -524,6 +622,7 @@
       // URL hash 支持：#tap=quota 直接跳到 tap 2
       var hash = location.hash.match(/tap=([\w-]+)/);
       if (hash) switchTap(hash[1]);
+      window.switchTap = switchTap;
     })();
 
     // v1.40.0：新增客商下拉菜单（两个分支）
@@ -543,6 +642,149 @@
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') closeAddMenu();
     });
+
+    // ========== v1.40.0 分支 2：合作客商补录（独立数据） ==========
+    var BACKFILL_MOCK = [
+      { id: 1, company: '河南军牧原国际贸易有限公司', type: '上游企业', project: '豫粮储贸一体化项目', code: 'LX20260122001', stage: '企业尽调报告', owner: '张三', date: '2026-07-20' },
+      { id: 2, company: '郑州铁龙物流有限公司', type: '第三方物流', project: '煤炭汽运短驳项目', code: 'LX20260122005', stage: '贸易风控合规报告', owner: '李四', date: '2026-07-16' },
+      { id: 3, company: '中远海运物流有限公司', type: '第三方物流', project: '进口木料多式联运项目', code: 'LX20260701003', stage: '审批详情', owner: '王五', date: '2026-07-12' },
+      { id: 4, company: '郑州承泽运输有限公司', type: '第三方物流', project: '冻品冷链仓配项目', code: 'LX20260701007', stage: '准入完成', owner: '张三', date: '2026-07-05' },
+      { id: 5, company: '河北粮食产业集团有限公司', type: '上游企业', project: '玉米产地直采项目', code: 'LX20260708002', stage: '客商信息补录', owner: '赵六', date: '2026-07-22' },
+      { id: 6, company: '国能濮阳热电有限公司', type: '下游企业', project: '电煤长协保供项目', code: 'LX20260712001', stage: '企业尽调报告', owner: '孙七', date: '2026-07-21' },
+      { id: 7, company: '郑州信必达国际供应链有限公司', type: '下游企业', project: '钢材集港调运项目', code: 'LX20260615002', stage: '贸易风控合规报告', owner: '周八', date: '2026-06-15' },
+      { id: 8, company: '安阳钢铁集团有限公司', type: '下游企业', project: '铁矿球团年度采购项目', code: 'LX20260610005', stage: '审批详情', owner: '吴九', date: '2026-06-10' }
+    ];
+    var BACKFILL_TYPE_TAG = {
+      '上游企业': 'tag-blue', '下游企业': 'tag-orange', '第三方物流': 'tag-green', '第三方仓储': 'tag-cyan'
+    };
+    var BACKFILL_STAGE_TAG = {
+      '客商信息补录': 'tag-gray', '企业尽调报告': 'tag-yellow', '贸易风控合规报告': 'tag-orange',
+      '审批详情': 'tag-blue', '准入完成': 'tag-green'
+    };
+    var backfillStage = 'all';
+
+    function renderBackfillTable() {
+      var tbody = document.getElementById('backfillTbody');
+      if (!tbody) return;
+      var rows = backfillStage === 'all'
+        ? BACKFILL_MOCK
+        : BACKFILL_MOCK.filter(function(r) { return r.stage === backfillStage; });
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 32px 16px; color: var(--text-tertiary); font-size: 13px;">暂无匹配的补录记录</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(function(r) {
+          var typeTag = BACKFILL_TYPE_TAG[r.type] || 'tag-blue';
+          var stageTag = BACKFILL_STAGE_TAG[r.stage] || 'tag-gray';
+          return '<tr class="cp-row-clickable" data-detail-href="./project-detail.html?no=' + r.code + '">' +
+            '<td>' + r.company + '</td>' +
+            '<td><span class="tag ' + typeTag + '">' + r.type + '</span></td>' +
+            '<td>' + r.project + '</td>' +
+            '<td class="col-num">' + r.code + '</td>' +
+            '<td><span class="tag ' + stageTag + '">' + r.stage + '</span></td>' +
+            '<td>' + r.owner + '</td>' +
+            '<td class="col-num">' + r.date + '</td>' +
+            '<td class="col-action">' +
+              '<a href="./project-detail.html?no=' + r.code + '">查看</a>' +
+              '<a href="./project-apply.html?mode=backfill&amp;no=' + r.code + '">继续办理</a>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      var pager = document.getElementById('backfillPagerInfo');
+      if (pager) {
+        var pages = Math.max(1, Math.ceil(rows.length / 10));
+        pager.textContent = '共 ' + rows.length + ' 条记录 · 第 1 / ' + pages + ' 页';
+      }
+
+      var counts = { all: BACKFILL_MOCK.length };
+      BACKFILL_MOCK.forEach(function(r) { counts[r.stage] = (counts[r.stage] || 0) + 1; });
+      document.querySelectorAll('#backfillStageTabs .tab-count').forEach(function(span) {
+        var key = span.getAttribute('data-count-key');
+        span.textContent = counts[key] || 0;
+      });
+
+      tbody.querySelectorAll('.cp-row-clickable').forEach(function(row) {
+        row.addEventListener('click', function(e) {
+          if (e.target.closest('.col-action')) return;
+          var href = row.getAttribute('data-detail-href');
+          if (href) window.location.href = href;
+        });
+        row.style.cursor = 'pointer';
+      });
+    }
+
+    document.querySelectorAll('#backfillStageTabs .cp-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('#backfillStageTabs .cp-tab').forEach(function(t) {
+          t.classList.remove('active');
+          t.style.borderBottom = 'none';
+          t.style.color = 'var(--text-tertiary)';
+        });
+        tab.classList.add('active');
+        tab.style.borderBottom = '2px solid var(--color-primary)';
+        tab.style.color = 'var(--color-primary)';
+        backfillStage = tab.getAttribute('data-stage');
+        renderBackfillTable();
+      });
+    });
+
+    // v1.40.0：分支切换（两个分支各自独立）
+    window.currentBranch = 'admission';
+    (function() {
+      var branchTabs = document.querySelectorAll('#branchTabs .tab-action-tab');
+      var panels = document.querySelectorAll('.branch-panel[data-branch-panel]');
+      var addBtn = document.getElementById('addBtn');
+      var addBtnText = document.getElementById('addBtnText');
+      var addCaret = document.getElementById('addBtnCaret');
+
+      function switchBranch(target) {
+        branchTabs.forEach(function(t) {
+          var on = t.getAttribute('data-branch') === target;
+          t.classList.toggle('active', on);
+        });
+        panels.forEach(function(p) {
+          p.hidden = p.getAttribute('data-branch-panel') !== target;
+        });
+        window.currentBranch = target;
+
+        // 两个分支各自独立：页面标题与面包屑同步
+        var pageTitle = document.querySelector('.page-h1');
+        var crumb = document.querySelector('.breadcrumb .current');
+        var branchName = target === 'backfill' ? '合作客商补录' : '客户管理';
+        if (pageTitle) pageTitle.textContent = branchName;
+        if (crumb) crumb.textContent = branchName;
+
+        if (target === 'backfill') {
+          // 补录分支：直接进入合作客商补录表单
+          addBtnText.textContent = '新增客商补录';
+          addBtn.setAttribute('href', './project-apply.html?mode=backfill');
+          addBtn.removeAttribute('onclick');
+          if (addCaret) addCaret.style.display = 'none';
+          closeAddMenu();
+        } else {
+          // 准入分支：新增客商 → 下拉两个分支
+          addBtnText.textContent = '新增客商';
+          addBtn.setAttribute('href', 'javascript:void(0)');
+          addBtn.setAttribute('onclick', 'toggleAddMenu(event); return false;');
+          if (addCaret) addCaret.style.display = '';
+          if (window.switchTap) window.switchTap('basic');
+        }
+      }
+      window.switchBranch = switchBranch;
+
+      branchTabs.forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          switchBranch(tab.getAttribute('data-branch'));
+        });
+      });
+
+      var bhash = location.hash.match(/branch=([\w-]+)/);
+      if (bhash) switchBranch(bhash[1]);
+    })();
+
+    renderBackfillTable();
 
     // 行点击进入详情
     document.querySelectorAll('.cp-row-clickable').forEach(function(row) {
