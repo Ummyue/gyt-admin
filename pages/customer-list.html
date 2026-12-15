@@ -180,10 +180,10 @@
           <span class="separator">/</span>
           <span>客商准入</span>
           <span class="separator">/</span>
-          <span class="current">客户管理</span>
+          <span class="current">客商信息</span>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
-          <h1 class="page-h1" style="margin: 0;">客户管理</h1>
+          <h1 class="page-h1" style="margin: 0;">客商信息</h1>
           <div class="cust-add-wrap">
             <a class="btn btn-primary" id="addBtn" href="javascript:void(0)" onclick="toggleAddMenu(event); return false;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
@@ -204,23 +204,18 @@
           </div>
         </div>
 
-        <!-- v1.40.0：两个分支独立 tap（分支1 新增客商准入 / 分支2 合作客商补录） -->
+        <!-- v1.40.1：tap 统一为一行（客商信息 / 项目补录信息） -->
         <div class="tab-action-bar" id="branchTabs" style="margin-bottom: 0; justify-content: flex-start;">
-          <div class="tab-action-tab active" data-branch="admission">新增客商准入</div>
-          <div class="tab-action-tab" data-branch="backfill">合作客商补录</div>
+          <div class="tab-action-tab active" data-branch="admission">客商信息</div>
+          <div class="tab-action-tab" data-branch="backfill">项目补录信息</div>
         </div>
       </div>
 
       <div style="flex: 1; padding: 16px 24px 80px; overflow-y: auto;">
-        <!-- ========== 分支 1：新增客商准入（客户基础信息 / 客户额度信息） ========== -->
+        <!-- ========== 分支 1：客商信息（原客户基础信息） ========== -->
         <div class="branch-panel" data-branch-panel="admission">
-          <!-- 业务分类 tap（客户基础信息 / 客户额度信息 双 tap 切换） -->
-          <div class="tab-action-bar" style="margin-bottom: 12px; justify-content: flex-start;">
-            <div class="tab-action-tab active" data-tap="basic">客户基础信息</div>
-            <div class="tab-action-tab" data-tap="quota">客户额度信息</div>
-          </div>
 
-        <!-- ========== Tap 1：客户基础信息 ========== -->
+        <!-- ========== 客商信息 ========== -->
         <div class="customer-tap-panel" data-tap-panel="basic">
           <!-- 筛选区 -->
           <div class="card" data-filter-panel style="margin-bottom: 0; padding: 0; border-radius: 8px 8px 0 0;">
@@ -230,6 +225,9 @@
               <span class="filter-empty-hint" style="font-size: 13px; color: var(--text-tertiary);">（无筛选条件）</span>
               <button class="clear-all-btn" type="button" style="display: none;" onclick="clearAllFilters(this)">清除全部</button>
               <div style="flex: 1;"></div>
+              <!-- v1.40.1：额度入口（原「客户额度信息」tap 移除后改为工具条入口，弹窗行为不变） -->
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openAddQuotaModal(); return false;" style="font-size: 13px; padding: 4px 12px;">新增客户额度</button>
+              <a href="./customer-quota.html" style="font-size: 13px; color: var(--color-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">客户额度管理</a>
               <a style="font-size: 13px; color: var(--color-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
                 数据导出
@@ -332,7 +330,7 @@
         </div>
         <!-- /tap 1 -->
 
-        <!-- ========== Tap 2：客户额度信息 ========== -->
+        <!-- ========== 客户额度信息（v1.40.1：不再单列 tap，入口见上方工具条） ========== -->
         <div class="customer-tap-panel" data-tap-panel="quota" hidden>
           <div class="card" data-filter-panel style="margin-bottom: 0; padding: 0; border-radius: 8px 8px 0 0;">
             <div style="padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
@@ -597,7 +595,7 @@
         if (activePanel) activePanel.hidden = false;
         // v1.7.99.15.2: tap 切换时同步切换右上角按钮
         var addCaret = document.getElementById('addBtnCaret');
-        // v1.40.0：客户额度 tap 只在「新增客商准入」分支下有效
+        // v1.40.1：客户额度信息不再单列 tap，额度入口见工具条
         if (window.currentBranch && window.currentBranch !== 'admission') return;
         if (target === 'quota') {
           addBtnText.textContent = '新增客户额度';
@@ -619,9 +617,7 @@
           switchTap(tab.getAttribute('data-tap'));
         });
       });
-      // URL hash 支持：#tap=quota 直接跳到 tap 2
-      var hash = location.hash.match(/tap=([\w-]+)/);
-      if (hash) switchTap(hash[1]);
+      // v1.40.1：客户额度 tap 已并入工具条入口，不再支持 #tap=quota
       window.switchTap = switchTap;
     })();
 
@@ -752,7 +748,7 @@
         // 两个分支各自独立：页面标题与面包屑同步
         var pageTitle = document.querySelector('.page-h1');
         var crumb = document.querySelector('.breadcrumb .current');
-        var branchName = target === 'backfill' ? '合作客商补录' : '客户管理';
+        var branchName = target === 'backfill' ? '项目补录信息' : '客商信息';
         if (pageTitle) pageTitle.textContent = branchName;
         if (crumb) crumb.textContent = branchName;
 
