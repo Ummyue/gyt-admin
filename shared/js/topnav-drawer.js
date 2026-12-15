@@ -26,8 +26,8 @@
       icon: '📋',
       subMenus: [
         { label: '项目准入', file: 'project-list.html' },
-        // v1.37.0：客户准入 → 企业准入（菜单名）
-        { label: '企业准入', file: 'customer-list.html' },
+        // v1.37.0：客户准入 → 企业准入（菜单名）；v1.40.0：企业准入 → 客商准入
+        { label: '客商准入', file: 'customer-list.html' },
         { label: '黑名单管理', file: 'blacklist.html' }
       ]
     },
@@ -159,7 +159,9 @@
           children: [
             { label: '库点信息管理', file: 'warehouse-point.html' },
             { label: '仓房管理', file: 'warehouse-warehouse.html' },
-            { label: '品类配置', file: 'warehouse-category.html' }
+            { label: '品类配置', file: 'warehouse-category.html' },
+            // v1.40.0：风控词库管理（词库维护）
+            { label: '风控词库管理', file: 'risk-word-library.html' }
           ]
         }
       ]

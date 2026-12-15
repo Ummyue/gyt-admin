@@ -95,11 +95,11 @@ window.PERMISSION_TREE = [
         "mergedMenus": []
       },
       {
-        "label": "企业准入",
+        "label": "客商准入",
         "path_label": "客户准入",
         "file": "customer-list.html",
         "buttons": [
-          "新增客户",
+          "新增客商",
           "数据导出",
           "查看状态机说明",
           "编辑",

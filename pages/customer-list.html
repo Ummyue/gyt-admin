@@ -8,6 +8,33 @@
   <link rel="stylesheet" href="../assets/css/list-page.css">
   <link rel="stylesheet" href="../assets/css/pin-annotation.css">
   <style>
+    /* v1.40.0：新增客商下拉菜单 */
+    .cust-add-wrap { position: relative; }
+    .cust-add-wrap .btn { display: inline-flex; align-items: center; gap: 6px; }
+    .cust-add-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 268px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 60;
+    }
+    .cust-add-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 12px;
+      border-radius: var(--radius-default);
+      text-decoration: none;
+    }
+    .cust-add-item:hover { background: var(--color-primary-lighter); }
+    .cust-add-item-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .cust-add-item-desc { font-size: 11px; color: var(--text-tertiary); }
+
     /* tap 切换模块 */
     .tab-action-tab {
       padding: 10px 18px;
@@ -151,16 +178,30 @@
         <div class="breadcrumb">
           <span>准入管理</span>
           <span class="separator">/</span>
-          <span>企业准入</span>
+          <span>客商准入</span>
           <span class="separator">/</span>
           <span class="current">客户管理</span>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
           <h1 class="page-h1" style="margin: 0;">客户管理</h1>
-          <a class="btn btn-primary" id="addBtn" href="./customer-apply.html">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            <span id="addBtnText">新增客户</span>
-          </a>
+          <div class="cust-add-wrap">
+            <a class="btn btn-primary" id="addBtn" href="javascript:void(0)" onclick="toggleAddMenu(event); return false;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="addBtnText">新增客商</span>
+              <svg id="addBtnCaret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+            </a>
+            <!-- v1.40.0：新增客商下拉两个分支 -->
+            <div class="cust-add-menu" id="addMenu" hidden>
+              <a class="cust-add-item" href="./customer-apply.html">
+                <span class="cust-add-item-title">新增客商准入</span>
+                <span class="cust-add-item-desc">新建客商档案，走完整准入流程</span>
+              </a>
+              <a class="cust-add-item" href="./project-apply.html?mode=backfill">
+                <span class="cust-add-item-title">合作客商补录</span>
+                <span class="cust-add-item-desc">已有合作客商补录关联企业，走风控与审批</span>
+              </a>
+            </div>
+          </div>
         </div>
 
         <!-- 业务分类 tap（v1.7.99.15：客户基础信息 / 客户额度信息 双 tap 切换） -->
@@ -459,15 +500,20 @@
         var activePanel = document.querySelector('.customer-tap-panel[data-tap-panel="' + target + '"]');
         if (activePanel) activePanel.hidden = false;
         // v1.7.99.15.2: tap 切换时同步切换右上角按钮
+        var addCaret = document.getElementById('addBtnCaret');
         if (target === 'quota') {
           addBtnText.textContent = '新增客户额度';
           // v1.7.99.135：客户额度 tap 改造（按 user 2026-08-05 反馈"新增企业额度如图2标记点，点击后补做图1弹窗"）—— 弹窗而非跳转
           addBtn.setAttribute('href', 'javascript:void(0)');
           addBtn.setAttribute('onclick', 'openAddQuotaModal(); return false;');
+          if (addCaret) addCaret.style.display = 'none';
+          closeAddMenu();
         } else {
-          addBtnText.textContent = '新增客户';
-          addBtn.setAttribute('href', './customer-apply.html');
-          addBtn.removeAttribute('onclick');
+          // v1.40.0：新增客商 → 下拉两个分支（新增客商准入 / 合作客商补录）
+          addBtnText.textContent = '新增客商';
+          addBtn.setAttribute('href', 'javascript:void(0)');
+          addBtn.setAttribute('onclick', 'toggleAddMenu(event); return false;');
+          if (addCaret) addCaret.style.display = '';
         }
       }
       tabs.forEach(function(tab) {
@@ -479,6 +525,24 @@
       var hash = location.hash.match(/tap=([\w-]+)/);
       if (hash) switchTap(hash[1]);
     })();
+
+    // v1.40.0：新增客商下拉菜单（两个分支）
+    function toggleAddMenu(e) {
+      if (e) e.stopPropagation();
+      var menu = document.getElementById('addMenu');
+      if (!menu) return;
+      menu.hidden = !menu.hidden;
+    }
+    function closeAddMenu() {
+      var menu = document.getElementById('addMenu');
+      if (menu) menu.hidden = true;
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.cust-add-wrap')) closeAddMenu();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeAddMenu();
+    });
 
     // 行点击进入详情
     document.querySelectorAll('.cp-row-clickable').forEach(function(row) {

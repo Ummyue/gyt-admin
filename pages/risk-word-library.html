@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>风控词库管理 - 豫港通 v1.7.99.120</title>
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  <link rel="stylesheet" href="../assets/css/list-page.css">
+  <style>
+    .page-body { padding: 20px 24px; }
+
+    /* ===== rwl- 前缀：风控词库管理页面私有样式 ===== */
+    .rwl-hidden { display: none !important; }
+
+    /* 品类：颜色小圆点 + 名称 */
+    .rwl-cat { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .rwl-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    /* 词条：过长省略，hover title 看全文 */
+    .rwl-words {
+      display: inline-block; max-width: 340px; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+    }
+
+    /* 操作列 */
+    .rwl-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
+    .rwl-actions a { color: var(--color-primary); text-decoration: none; font-size: 12px; cursor: pointer; }
+    .rwl-actions a:hover { text-decoration: underline; }
+    .rwl-actions a.rwl-danger { color: #DC2626; }
+
+    /* 空状态 */
+    .rwl-empty { padding: 40px 16px; text-align: center; color: var(--text-tertiary); font-size: 13px; }
+
+    /* 操作成功后的行高亮 */
+    .rwl-row-flash { animation: rwlFlash 1.8s ease-out; }
+    @keyframes rwlFlash {
+      0%   { background: var(--color-warning-light); }
+      100% { background: transparent; }
+    }
+
+    /* 提示条（轻提示）：置于 topbar 之下，避免遮挡顶栏控件 */
+    .rwl-toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      padding: 9px 18px; border-radius: var(--radius-default); font-size: 13px;
+      color: #fff; z-index: 9999; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      max-width: 80vw; text-align: center;
+    }
+    .rwl-toast-success { background: var(--color-success); }
+    .rwl-toast-warning { background: var(--color-warning); }
+    .rwl-toast-danger  { background: var(--color-danger); }
+    .rwl-toast-info    { background: var(--color-primary); }
+
+    /* 表单 */
+    .rwl-form-stack { display: flex; flex-direction: column; gap: 14px; }
+    .rwl-form-stack .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .rwl-form-stack .form-label { font-size: 13px; color: var(--text-secondary); }
+    .rwl-form-stack .form-label .required { color: var(--color-danger); margin-right: 2px; }
+    .rwl-form-stack .input,
+    .rwl-form-stack .select,
+    .rwl-form-stack .textarea { font-size: 13px; }
+    .rwl-hint { font-size: 12px; color: var(--text-tertiary); }
+    .rwl-error { font-size: 12px; color: var(--color-danger); min-height: 16px; }
+    .rwl-words-preview {
+      font-size: 12px; color: var(--text-secondary); background: var(--bg-page);
+      border: 1px dashed var(--border-default); border-radius: var(--radius-default);
+      padding: 6px 10px; min-height: 30px; word-break: break-all;
+    }
+    /* 确认删除弹窗文案 */
+    .rwl-confirm-text { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+    .rwl-confirm-text strong { color: var(--text-primary); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 16px;">豫</div>
+      <span>豫港通</span>
+    </div>
+    <div class="topbar-menu">
+      <a class="topbar-menu-item" href="./workbench.html" data-menu-key="工作台">工作台</a>
+      <a class="topbar-menu-item" href="./project-list.html" data-menu-key="准入管理">准入管理</a>
+      <a class="topbar-menu-item" href="./contract-purchase.html" data-menu-key="数字供应链">数字供应链</a>
+      <a class="topbar-menu-item" href="./warehouse-inbound.html" data-menu-key="仓储管理">仓储管理</a>
+      <a class="topbar-menu-item" href="./cockpit.html" data-menu-key="数据中心">数据中心</a>
+      <a class="topbar-menu-item" href="./warning-list.html" data-menu-key="预警中心">预警中心</a>
+      <a class="topbar-menu-item" href="./account-personal.html" data-menu-key="账户中心">账户中心</a>
+      <button class="topbar-changelog-btn" onclick="window.open('./changelog.html', '_blank')" title="查看高保真原型版本变更记录">📋 版本变更记录</button>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-icon-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="badge"></span>
+      </div>
+      <div class="topbar-user">
+        <div class="topbar-user-avatar">张</div>
+        <div>
+          <div class="topbar-user-name">张爽</div>
+          <div class="topbar-user-org">港通供应链</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex;">
+    <div class="sidemenu" id="leftSidemenu"></div>
+
+    <div class="main-content" style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+      <div class="page-body" style="flex: 1; overflow-y: auto; background: var(--bg-page);">
+
+        <!-- 面包屑 -->
+        <div class="breadcrumb-inline">
+          <a href="#">仓储管理</a>
+          <span class="sep">/</span>
+          <a href="#">系统管理</a>
+          <span class="sep">/</span>
+          <span class="current">风控词库管理</span>
+        </div>
+
+        <!-- 标题 + 创建词库 -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+          <h1 class="page-h1" style="margin: 0;">风控词库管理</h1>
+          <button class="btn btn-primary" id="rwlCreateBtn" onclick="rwlOpenCreate()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            创建词库
+          </button>
+        </div>
+
+        <!-- 合并 panel：筛选 / 表格 / 分页 -->
+        <div class="cp-panel" data-filter-panel>
+
+          <!-- 区块 1：筛选区（品类 / 检查项 / 关键词） -->
+          <div class="cp-block">
+            <div class="cp-filter-summary">
+              <div class="cp-filter-summary-left">
+                当前搜索：<span data-filter-chips class="filter-chips"></span><span class="filter-empty-hint">（无筛选条件）</span>
+                <button type="button" class="clear-all-btn" style="display: none;" onclick="clearAllFilters(this)">清除全部</button>
+              </div>
+            </div>
+            <div class="cp-filter">
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">品类</span>
+                <select class="select" id="rwlFilterCategory" onchange="rwlRender()">
+                  <option value="">全部品类</option>
+                </select>
+              </div>
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">检查项</span>
+                <select class="select" id="rwlFilterCheckItem" onchange="rwlRender()">
+                  <option value="">全部检查项</option>
+                </select>
+              </div>
+              <div class="cp-filter-item">
+                <span class="cp-filter-label">关键词</span>
+                <input type="text" class="input" id="rwlFilterKeyword" placeholder="品类 / 检查项 / 词条" oninput="rwlRender()">
+              </div>
+            </div>
+          </div>
+
+          <!-- 区块 2：词库列表（序号 / 品类 / 检查项 / 词条 / 操作） -->
+          <div class="cp-block" style="padding: 0;">
+            <div class="cp-table-wrap">
+              <table class="cp-table">
+                <thead>
+                  <tr>
+                    <th style="width: 8%;" class="col-num">序号</th>
+                    <th style="width: 12%;">品类</th>
+                    <th style="width: 16%;">检查项</th>
+                    <th>词条</th>
+                    <th class="col-action" style="width: 16%; text-align: right;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="rwlTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 区块 3：分页 -->
+          <div class="cp-block">
+            <div class="cp-pagination">
+              <div id="rwlPageInfo">共 0 条记录 · 第 1 / 1 页</div>
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <div class="cp-pagination-pages" id="rwlPageBtns"></div>
+                <select class="cp-pagination-size" id="rwlPageSize" onchange="rwlChangePageSize(this.value)">
+                  <option value="10">10 条/页</option>
+                  <option value="20">20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <span class="cp-pagination-jump">跳至 <input type="number" min="1" value="1" id="rwlJumpInput" onchange="rwlJumpTo(this.value)"> 页</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!-- /cp-panel -->
+
+      </div>
+    </div>
+  </div>
+  <!-- /main-content -->
+
+  <!-- 创建 / 编辑词库弹窗（同一弹窗复用）：modal 置于 modal-backdrop 内，沿用设计系统的居中布局 -->
+  <div class="modal-backdrop rwl-hidden" id="rwlFormBackdrop" onclick="if (event.target === this) rwlCloseForm();">
+  <div class="modal" id="rwlFormModal" role="dialog" aria-labelledby="rwlFormTitle" style="width: 520px;">
+    <div class="modal-header">
+      <div class="modal-title" id="rwlFormTitle">创建词库</div>
+      <span style="cursor: pointer; color: var(--text-tertiary); font-size: 20px; line-height: 1;" onclick="rwlCloseForm()" title="关闭">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="rwl-form-stack">
+        <div class="form-field">
+          <label class="form-label" for="rwlFormCategory"><span class="required">*</span>品类：</label>
+          <select class="select" id="rwlFormCategory">
+            <option value="">请选择品类</option>
+          </select>
+          <div class="rwl-error" id="rwlCategoryError"></div>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rwlFormCheckItem"><span class="required">*</span>检查项：</label>
+          <select class="select" id="rwlFormCheckItem">
+            <option value="">请选择检查项</option>
+          </select>
+          <div class="rwl-error" id="rwlCheckItemError"></div>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="rwlFormWords"><span class="required">*</span>词条：</label>
+          <textarea class="textarea" id="rwlFormWords" rows="4" placeholder="多个词条用顿号「、」分隔，如：融资、循环贸易" oninput="rwlUpdateWordsPreview()"></textarea>
+          <div class="rwl-hint">多个词条以顿号「、」分隔，保存时自动去重</div>
+          <div class="rwl-words-preview" id="rwlWordsPreview">未填写词条</div>
+          <div class="rwl-error" id="rwlWordsError"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="rwlCloseForm()">取消</button>
+      <button class="btn btn-primary" id="rwlFormSubmitBtn" onclick="rwlSubmit()">保存</button>
+    </div>
+  </div>
+  </div>
+
+  <!-- 删除二次确认弹窗 -->
+  <div class="modal-backdrop rwl-hidden" id="rwlDeleteBackdrop" onclick="if (event.target === this) rwlCloseDelete();">
+  <div class="modal" id="rwlDeleteModal" role="dialog" aria-labelledby="rwlDeleteTitle" style="width: 420px;">
+    <div class="modal-header">
+      <div class="modal-title" id="rwlDeleteTitle">删除确认</div>
+      <span style="cursor: pointer; color: var(--text-tertiary); font-size: 20px; line-height: 1;" onclick="rwlCloseDelete()" title="关闭">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="rwl-confirm-text" id="rwlDeleteText"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="rwlCloseDelete()">取消</button>
+      <button class="btn btn-danger" id="rwlDeleteConfirmBtn" onclick="rwlConfirmDelete()">删除</button>
+    </div>
+  </div>
+  </div>
+
+  <script src="../shared/js/topnav-drawer.js"></script>
+  <script src="../shared/js/left-sidemenu.js"></script>
+  <script src="../shared/js/filter-chips.js"></script>
+  <script>
+    // ================================================================
+    // 风控词库管理（静态原型：数据仅存于内存，刷新后回到 mock 数据）
+    // ================================================================
+
+    // 品类（含平台配色小圆点）
+    var RWL_CATEGORIES = [
+      { name: '淀粉',   color: '#1E40AF' },
+      { name: '谷物',   color: '#F59E0B' },
+      { name: '农产品', color: '#10B981' },
+      { name: '钢材',   color: '#334155' },
+      { name: '煤炭',   color: '#64748B' },
+      { name: '木料',   color: '#A16207' },
+      { name: '冻品',   color: '#0EA5E9' }
+    ];
+
+    // 风控检查项
+    var RWL_CHECK_ITEMS = [
+      '虚假贸易', '关联方交易', '重复开票', '异常流向', '价格异常',
+      '物流单证异常', '冷链温控异常', '资金闭环', '资质异常'
+    ];
+
+    // mock 词库数据
+    var RWL_LIST = [
+      { id: 1, category: '淀粉',   checkItem: '虚假贸易',     words: ['融资', '循环贸易', '空转资金'] },
+      { id: 2, category: '谷物',   checkItem: '关联方交易',   words: ['同一实际控制人'] },
+      { id: 3, category: '农产品', checkItem: '价格异常',     words: ['偏离市场均价', '异常低价'] },
+      { id: 4, category: '钢材',   checkItem: '重复开票',     words: ['一票多货', '同票多货'] },
+      { id: 5, category: '钢材',   checkItem: '资金闭环',     words: ['回款闭环', '贸易背景不实'] },
+      { id: 6, category: '煤炭',   checkItem: '异常流向',     words: ['境外回流'] },
+      { id: 7, category: '木料',   checkItem: '物流单证异常', words: ['运单缺失', '过磅单缺失'] },
+      { id: 8, category: '冻品',   checkItem: '冷链温控异常', words: ['温度超标', '断链记录'] }
+    ];
+
+    var RWL_STATE = { page: 1, pageSize: 10, editingId: null, deletingId: null, nextId: 9 };
+
+    // ----------------------------------------------------------------
+    // 工具
+    // ----------------------------------------------------------------
+    function rwlEsc(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function rwlCategoryColor(name) {
+      for (var i = 0; i < RWL_CATEGORIES.length; i++) {
+        if (RWL_CATEGORIES[i].name === name) return RWL_CATEGORIES[i].color;
+      }
+      return '#94A3B8';
+    }
+
+    /** 词条按顿号拆分：去空项、去重 */
+    function rwlSplitWords(text) {
+      var raw = String(text || '').split(/[、,，\n；;]/);
+      var seen = {};
+      var out = [];
+      for (var i = 0; i < raw.length; i++) {
+        var w = raw[i].trim();
+        if (!w) continue;
+        if (Object.prototype.hasOwnProperty.call(seen, w)) continue;
+        seen[w] = true;
+        out.push(w);
+      }
+      return out;
+    }
+
+    /** 轻提示 */
+    function rwlToast(msg, type) {
+      var el = document.createElement('div');
+      el.className = 'rwl-toast rwl-toast-' + (type || 'info');
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2200);
+    }
+    // 与全站 Utils.toast 约定对齐（部分页面引用 Utils.toast）
+    window.Utils = window.Utils || { toast: rwlToast };
+
+    // ----------------------------------------------------------------
+    // 筛选 + 渲染
+    // ----------------------------------------------------------------
+    function rwlGetFiltered() {
+      var cat = (document.getElementById('rwlFilterCategory').value || '').trim();
+      var chk = (document.getElementById('rwlFilterCheckItem').value || '').trim();
+      var kw = (document.getElementById('rwlFilterKeyword').value || '').trim().toLowerCase();
+      return RWL_LIST.filter(function (row) {
+        if (cat && row.category !== cat) return false;
+        if (chk && row.checkItem !== chk) return false;
+        if (kw) {
+          var hay = (row.category + ' ' + row.checkItem + ' ' + row.words.join(' ')).toLowerCase();
+          if (hay.indexOf(kw) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function rwlRender() {
+      var all = rwlGetFiltered();
+      var totalPages = Math.max(1, Math.ceil(all.length / RWL_STATE.pageSize));
+      if (RWL_STATE.page > totalPages) RWL_STATE.page = totalPages;
+      var start = (RWL_STATE.page - 1) * RWL_STATE.pageSize;
+      var rows = all.slice(start, start + RWL_STATE.pageSize);
+
+      var tbody = document.getElementById('rwlTableBody');
+      tbody.innerHTML = rows.map(function (row, idx) {
+        var wordsText = row.words.join('、');
+        return '<tr class="rwl-row" data-id="' + row.id + '">' +
+          '<td class="col-num">' + (start + idx + 1) + '</td>' +
+          '<td><span class="rwl-cat"><span class="rwl-dot" style="background:' + rwlCategoryColor(row.category) + ';"></span>' + rwlEsc(row.category) + '</span></td>' +
+          '<td>' + rwlEsc(row.checkItem) + '</td>' +
+          '<td><span class="rwl-words" title="' + rwlEsc(wordsText) + '">' + rwlEsc(wordsText) + '</span></td>' +
+          '<td class="col-action" style="text-align: right;">' +
+            '<div class="rwl-actions">' +
+              '<a onclick="rwlOpenEdit(' + row.id + ')">编辑</a>' +
+              '<a class="rwl-danger" onclick="rwlOpenDelete(' + row.id + ')">删除</a>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="5"><div class="rwl-empty">暂无匹配的词库</div></td></tr>';
+
+      rwlRenderPagination(all.length, totalPages);
+    }
+
+    function rwlRenderPagination(total, totalPages) {
+      document.getElementById('rwlPageInfo').textContent =
+        '共 ' + total + ' 条记录 · 第 ' + RWL_STATE.page + ' / ' + totalPages + ' 页';
+
+      var btns = ['<div class="cp-pagination-page' + (RWL_STATE.page === 1 ? ' disabled' : '') + '" onclick="rwlGoPage(' + (RWL_STATE.page - 1) + ')">‹</div>'];
+      for (var i = 1; i <= totalPages; i++) {
+        btns.push('<div class="cp-pagination-page' + (i === RWL_STATE.page ? ' active' : '') + '" onclick="rwlGoPage(' + i + ')">' + i + '</div>');
+      }
+      btns.push('<div class="cp-pagination-page' + (RWL_STATE.page === totalPages ? ' disabled' : '') + '" onclick="rwlGoPage(' + (RWL_STATE.page + 1) + ')">›</div>');
+      document.getElementById('rwlPageBtns').innerHTML = btns.join('');
+
+      var jump = document.getElementById('rwlJumpInput');
+      if (jump && document.activeElement !== jump) jump.value = RWL_STATE.page;
+    }
+
+    function rwlGoPage(p) {
+      var totalPages = Math.max(1, Math.ceil(rwlGetFiltered().length / RWL_STATE.pageSize));
+      if (p < 1 || p > totalPages) return;
+      RWL_STATE.page = p;
+      rwlRender();
+    }
+
+    function rwlJumpTo(value) {
+      var totalPages = Math.max(1, Math.ceil(rwlGetFiltered().length / RWL_STATE.pageSize));
+      var p = parseInt(value, 10);
+      if (isNaN(p)) p = 1;
+      if (p < 1) p = 1;
+      if (p > totalPages) p = totalPages;
+      RWL_STATE.page = p;
+      rwlRender();
+    }
+
+    function rwlChangePageSize(value) {
+      RWL_STATE.pageSize = parseInt(value, 10) || 10;
+      RWL_STATE.page = 1;
+      rwlRender();
+    }
+
+    // ----------------------------------------------------------------
+    // 创建 / 编辑
+    // ----------------------------------------------------------------
+    function rwlOpenCreate() {
+      RWL_STATE.editingId = null;
+      document.getElementById('rwlFormTitle').textContent = '创建词库';
+      document.getElementById('rwlFormCategory').value = '';
+      document.getElementById('rwlFormCheckItem').value = '';
+      document.getElementById('rwlFormWords').value = '';
+      document.getElementById('rwlCategoryError').textContent = '';
+      document.getElementById('rwlCheckItemError').textContent = '';
+      document.getElementById('rwlWordsError').textContent = '';
+      rwlUpdateWordsPreview();
+      document.getElementById('rwlFormModal').classList.remove('rwl-hidden');
+      document.getElementById('rwlFormBackdrop').classList.remove('rwl-hidden');
+    }
+
+    function rwlOpenEdit(id) {
+      var row = null;
+      for (var i = 0; i < RWL_LIST.length; i++) { if (RWL_LIST[i].id === id) { row = RWL_LIST[i]; break; } }
+      if (!row) return;
+      RWL_STATE.editingId = id;
+      document.getElementById('rwlFormTitle').textContent = '编辑词库';
+      document.getElementById('rwlFormCategory').value = row.category;
+      document.getElementById('rwlFormCheckItem').value = row.checkItem;
+      document.getElementById('rwlFormWords').value = row.words.join('、');
+      document.getElementById('rwlCategoryError').textContent = '';
+      document.getElementById('rwlCheckItemError').textContent = '';
+      document.getElementById('rwlWordsError').textContent = '';
+      rwlUpdateWordsPreview();
+      document.getElementById('rwlFormModal').classList.remove('rwl-hidden');
+      document.getElementById('rwlFormBackdrop').classList.remove('rwl-hidden');
+    }
+
+    function rwlCloseForm() {
+      document.getElementById('rwlFormModal').classList.add('rwl-hidden');
+      document.getElementById('rwlFormBackdrop').classList.add('rwl-hidden');
+      RWL_STATE.editingId = null;
+    }
+
+    function rwlUpdateWordsPreview() {
+      var words = rwlSplitWords(document.getElementById('rwlFormWords').value);
+      var box = document.getElementById('rwlWordsPreview');
+      box.textContent = words.length ? ('已识别 ' + words.length + ' 个词条：' + words.join('、')) : '未填写词条';
+    }
+
+    function rwlSubmit() {
+      var category = document.getElementById('rwlFormCategory').value;
+      var checkItem = document.getElementById('rwlFormCheckItem').value;
+      var words = rwlSplitWords(document.getElementById('rwlFormWords').value);
+
+      var catErr = document.getElementById('rwlCategoryError');
+      var chkErr = document.getElementById('rwlCheckItemError');
+      var wordErr = document.getElementById('rwlWordsError');
+      catErr.textContent = '';
+      chkErr.textContent = '';
+      wordErr.textContent = '';
+
+      var ok = true;
+      if (!category) { catErr.textContent = '请选择品类'; ok = false; }
+      if (!checkItem) { chkErr.textContent = '请选择检查项'; ok = false; }
+      if (!words.length) { wordErr.textContent = '请至少填写一个词条'; ok = false; }
+      if (!ok) {
+        rwlToast('请完善必填项', 'warning');
+        return;
+      }
+
+      if (RWL_STATE.editingId) {
+        for (var i = 0; i < RWL_LIST.length; i++) {
+          if (RWL_LIST[i].id === RWL_STATE.editingId) {
+            RWL_LIST[i].category = category;
+            RWL_LIST[i].checkItem = checkItem;
+            RWL_LIST[i].words = words;
+            break;
+          }
+        }
+        rwlRender();
+        rwlFlash(RWL_STATE.editingId);
+        rwlToast('词库已更新', 'success');
+      } else {
+        var newRow = { id: RWL_STATE.nextId++, category: category, checkItem: checkItem, words: words };
+        RWL_LIST.unshift(newRow);
+        RWL_STATE.page = 1;
+        rwlRender();
+        rwlFlash(newRow.id);
+        rwlToast('词库已创建', 'success');
+      }
+      rwlCloseForm();
+    }
+
+    /** 操作后行高亮反馈 */
+    function rwlFlash(id) {
+      var tr = document.querySelector('#rwlTableBody tr[data-id="' + id + '"]');
+      if (!tr) return;
+      tr.classList.remove('rwl-row-flash');
+      // 强制回流，保证连续操作时动画可重放
+      void tr.offsetWidth;
+      tr.classList.add('rwl-row-flash');
+      setTimeout(function () { tr.classList.remove('rwl-row-flash'); }, 1900);
+    }
+
+    // ----------------------------------------------------------------
+    // 删除（二次确认）
+    // ----------------------------------------------------------------
+    function rwlOpenDelete(id) {
+      var row = null;
+      for (var i = 0; i < RWL_LIST.length; i++) { if (RWL_LIST[i].id === id) { row = RWL_LIST[i]; break; } }
+      if (!row) return;
+      RWL_STATE.deletingId = id;
+      document.getElementById('rwlDeleteText').innerHTML =
+        '确定删除词库「<strong>' + rwlEsc(row.category) + ' / ' + rwlEsc(row.checkItem) + '</strong>」？<br>' +
+        '词条：' + rwlEsc(row.words.join('、')) + '<br>' +
+        '<span style="color: var(--text-tertiary);">删除后该词条不再参与风控检查。</span>';
+      document.getElementById('rwlDeleteModal').classList.remove('rwl-hidden');
+      document.getElementById('rwlDeleteBackdrop').classList.remove('rwl-hidden');
+    }
+
+    function rwlCloseDelete() {
+      document.getElementById('rwlDeleteModal').classList.add('rwl-hidden');
+      document.getElementById('rwlDeleteBackdrop').classList.add('rwl-hidden');
+      RWL_STATE.deletingId = null;
+    }
+
+    function rwlConfirmDelete() {
+      if (!RWL_STATE.deletingId) { rwlCloseDelete(); return; }
+      var id = RWL_STATE.deletingId;
+      for (var i = 0; i < RWL_LIST.length; i++) {
+        if (RWL_LIST[i].id === id) { RWL_LIST.splice(i, 1); break; }
+      }
+      rwlCloseDelete();
+      rwlRender();
+      rwlToast('词库已删除', 'success');
+    }
+
+    // ----------------------------------------------------------------
+    // 初始化：填充下拉 + 首屏渲染
+    // ----------------------------------------------------------------
+    (function rwlInit() {
+      var filterCat = document.getElementById('rwlFilterCategory');
+      var formCat = document.getElementById('rwlFormCategory');
+      var filterChk = document.getElementById('rwlFilterCheckItem');
+      var formChk = document.getElementById('rwlFormCheckItem');
+
+      RWL_CATEGORIES.forEach(function (c) {
+        var o1 = document.createElement('option');
+        o1.value = c.name; o1.textContent = c.name;
+        filterCat.appendChild(o1);
+
+        var o2 = document.createElement('option');
+        o2.value = c.name; o2.textContent = c.name;
+        formCat.appendChild(o2);
+      });
+
+      RWL_CHECK_ITEMS.forEach(function (name) {
+        var o1 = document.createElement('option');
+        o1.value = name; o1.textContent = name;
+        filterChk.appendChild(o1);
+
+        var o2 = document.createElement('option');
+        o2.value = name; o2.textContent = name;
+        formChk.appendChild(o2);
+      });
+
+      rwlRender();
+    })();
+  </script>
+</body>
+</html>
